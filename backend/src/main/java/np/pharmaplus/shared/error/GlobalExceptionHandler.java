@@ -13,12 +13,13 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-
+import java.util.Set;
 /**
  * One place that turns exceptions into RFC 7807 "problem" JSON
  * (~ app.UseExceptionHandler + ProblemDetails in ASP.NET Core).
@@ -34,11 +35,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    /** Standard problem fields: BusinessException details may never overwrite these. */
+    private static final Set<String> RESERVED_KEYS = Set.of("type", "title", "status", "detail", "instance", "code", "errors");
+
     @ExceptionHandler(BusinessException.class)
     public ProblemDetail handleBusiness(BusinessException ex) {
         ProblemDetail pd = ProblemDetail.forStatusAndDetail(ex.errorCode().status(), ex.getMessage());
-        pd.setProperty("code", ex.errorCode().code());
-        ex.details().forEach(pd::setProperty);
+        ex.details().forEach((key, value) -> {
+            if (!RESERVED_KEYS.contains(key)) {
+                pd.setProperty(key, value);
+            }
+        });
+        pd.setProperty("code", ex.errorCode().code());   // set last: a detail can never overwrite it
         log.info("Business rule rejected request: {} - {}", ex.errorCode().code(), ex.getMessage());
         return pd;
     }
@@ -97,6 +105,38 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         pd.setProperty("code", CommonErrors.VALIDATION_FAILED.code());
         pd.setProperty("errors", errors);
         return handleExceptionInternal(ex, pd, headers, status, request);
+    }
+
+    /**
+     * Every problem response Spring MVC builds itself (bad URL, wrong method, unreadable JSON,
+     * type mismatch ...) passes through here. Give each one a stable "code" like ours, and don't
+     * reveal framework wording such as "No static resource ...".
+     */
+    @Override
+    protected ResponseEntity<Object> handleExceptionInternal(
+            Exception ex, Object body, HttpHeaders headers, HttpStatusCode statusCode, WebRequest request) {
+
+        ResponseEntity<Object> response = super.handleExceptionInternal(ex, body, headers, statusCode, request);
+        if (response != null && response.getBody() instanceof ProblemDetail pd) {
+            if (pd.getProperties() == null || !pd.getProperties().containsKey("code")) {
+                pd.setProperty("code", codeFor(statusCode));
+            }
+            if (ex instanceof NoResourceFoundException) {
+                pd.setDetail("The requested resource was not found.");
+            }
+        }
+        return response;
+    }
+
+    private static String codeFor(HttpStatusCode status) {
+        return switch (status.value()) {
+            case 400 -> "BAD_REQUEST";
+            case 404 -> "NOT_FOUND";
+            case 405 -> "METHOD_NOT_ALLOWED";
+            case 406 -> "NOT_ACCEPTABLE";
+            case 415 -> "UNSUPPORTED_MEDIA_TYPE";
+            default -> "HTTP_" + status.value();
+        };
     }
 
     /** Last resort: log everything, tell the client nothing internal. */

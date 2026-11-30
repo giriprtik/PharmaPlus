@@ -222,6 +222,7 @@ Registers one `Clock` bean (UTC) for the whole app, and defines `TimeConfig.NEPA
 ### Rules it guarantees
 - One source of "now" for the whole application.
 - Stored timestamps are UTC instants.
+- The clock ticks in whole milliseconds, matching `DATETIME2(3)`: timestamps in responses equal what's stored.
 
 ### Before you change it
 - [ ] **Never call `Instant.now()`, `LocalDate.now()` or `LocalDateTime.now()` without a clock**
@@ -232,6 +233,7 @@ Registers one `Clock` bean (UTC) for the whole app, and defines `TimeConfig.NEPA
 - [ ] **Don't change the bean to the Nepal zone** to "fix" a display issue. Convert at the edge
       (UI/report), keep storage UTC.
 - [ ] BS calendar conversion does **not** belong here. It goes in the calendar module (Step 5).
+- [ ] **Changing timestamp column precision** (e.g. `DATETIME2(6)`) means changing the tick here too, and vice versa.
 
 ### Tests
 None directly. Tests that depend on time create `Clock.fixed(...)` and pass it in.
@@ -312,6 +314,8 @@ public enum InventoryErrors implements ErrorCode {
 - [ ] **Never make `BusinessException` a checked exception.** `@Transactional` would stop rolling back on it.
 - [ ] **`details` and the message are shown to users.** No SQL, stack traces, internal IDs of other parties, or personal data.
 - [ ] **400 vs 422:** malformed input = `VALIDATION_FAILED` (400); valid input that breaks a rule = `BUSINESS_RULE_VIOLATION` or a module code (422/409).
+- [ ] **Detail keys must not be `code`, `status`, `title`, `detail`, `instance`, `type` or `errors`.**
+      They'd be ignored. Use descriptive keys (`conflictingCode`, `currentVersion`, `locationType`).
 
 ### Tests
 Covered by `ErrorHandlingIntegrationTest` (File 12).
@@ -342,13 +346,17 @@ Every REST controller, automatically (`@RestControllerAdvice`). Nothing calls it
 | `DataIntegrityViolationException`, SQL error 2627/2601 (duplicate key) | 409 | `CONFLICT` (constraint details logged only) |
 | `DataIntegrityViolationException`, any other (CHECK, FK, NOT NULL) | 500 | `INTERNAL_ERROR`: validation missed something, a bug |
 | `MethodArgumentNotValidException` (`@Valid`) | 400 | `VALIDATION_FAILED` + `errors: [{field, message}]` |
-| Spring MVC exceptions (bad JSON, 404 URL, 405 method) | 4xx | none (base class `ResponseEntityExceptionHandler`) |
+| Spring MVC exceptions (bad JSON, unknown URL, wrong method, type mismatch) | 4xx | `BAD_REQUEST` / `NOT_FOUND` / `METHOD_NOT_ALLOWED` / `UNSUPPORTED_MEDIA_TYPE` / `HTTP_<status>` (added in `handleExceptionInternal`) |
 | Anything else | 500 | `INTERNAL_ERROR`, generic message, full stack trace logged at ERROR |
 
 ### Rules it guarantees
 - Clients never see stack traces, SQL, class names or exception messages from unexpected errors.
 - Business rejections log at INFO; unexpected exceptions log at ERROR.
 - All invalid fields are returned in one response.
+- **Every** error response has a `code`, including Spring MVC's own.
+- `BusinessException` details can't overwrite standard fields (`type`, `title`, `status`, `detail`,
+  `instance`, `code`, `errors`): they're skipped, and `code` is always set last.
+- Framework wording ("No static resource ...") is replaced with a plain message.
 
 ### Before you change it
 - [ ] **Step 4 (security) must add handlers** for `AccessDeniedException` (403) and

@@ -23,6 +23,7 @@ Security/production gaps live in [standards.md → Known production gaps](standa
 | F14 | Maven Failsafe split: `test` = unit, `verify` = integration | Fast feedback without Docker | When the suite gets slow |
 | F15 | Counters (POS tills) as part of organization | Needed by cash sessions | POS step |
 | F16 | PAN correction procedure (admin-only, audited) | PAN is immutable today | When first needed |
+| F17 | Consider `PATCH` (partial update) if PUT's "send every field" proves error-prone for clients | Omitted fields are cleared by PUT | Revisit with frontend |
 
 ## Business questions to confirm (questionnaire)
 | # | Question | Affects | Questionnaire |
@@ -42,3 +43,6 @@ Security/production gaps live in [standards.md → Known production gaps](standa
 | --- | --- | --- |
 | — | Race on duplicate codes → 409 instead of 500 | Step 3, File 6a |
 | — | `LocationType` and limits moved to `api` (module boundary) | Step 3, File 5a |
+| — | Error `code` could be overwritten by a detail key → reserved keys skipped, `code` set last | Step 3, live walkthrough |
+| — | Spring MVC errors had no `code` and leaked "No static resource" → codes added, wording replaced | Step 3, live walkthrough |
+| — | Clock microseconds vs `DATETIME2(3)` → clock ticks in milliseconds | Step 3, live walkthrough |

@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.ZoneId;
 
 /**
@@ -21,8 +22,12 @@ public class TimeConfig {
 
     public static final ZoneId NEPAL = ZoneId.of("Asia/Kathmandu");
 
+        /**
+     * Ticks in whole milliseconds: timestamp columns are DATETIME2(3). A microsecond clock would
+     * return 09:25:51.213594 in responses while SQL Server stores (rounds to) 09:25:51.214.
+     */
     @Bean
     public Clock clock() {
-        return Clock.systemUTC();
+        return Clock.tick(Clock.systemUTC(), Duration.ofMillis(1));
     }
 }

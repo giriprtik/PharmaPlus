@@ -222,7 +222,7 @@ class OrganizationService {
 
     private static BusinessException duplicateCode(String what, String code) {
         return new BusinessException(OrganizationErrors.DUPLICATE_CODE,
-                what + " code " + code + " is already in use", Map.of("code", code));
+                what + " code " + code + " is already in use", Map.of("conflictingCode", code));
     }
 
     private static BusinessException parentInactive(String what, String code) {

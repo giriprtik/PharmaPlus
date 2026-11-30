@@ -294,3 +294,5 @@ Errors: see `OrganizationService` rules and `GlobalExceptionHandler`.
 - [ ] Always write `@PathVariable("name")` explicitly.
 - [ ] Creates return `201` + `Location`; updates are `PUT` with the full editable set + `version`.
 - [ ] ⚠️ **No authentication yet** (gap G1). Never expose this beyond your machine before Step 4.
+- [ ] **PUT replaces every editable field.** Omitted optional fields become `null` (that's how B6 in the
+      live walkthrough wiped phone/email). Clients must load the current record and send all fields back.
