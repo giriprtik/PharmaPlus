@@ -1,1 +1,5 @@
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/PharmaPlusApplication.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/shared/domain/Money.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/shared/domain/MoneyConverter.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/shared/domain/Qty.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/shared/domain/QtyConverter.java
