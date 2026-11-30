@@ -93,16 +93,31 @@ git init && git add . && git commit -m "Step 1: Spring Boot skeleton, SQL Server
 ```
 
 ---
+## Running tests
+Docker Desktop must be running for integration tests.
+```bash
+cd backend
+./mvnw test                                   # everything (unit + integration)
+./mvnw test -Dtest='MoneyTest,QtyTest'        # unit tests only, no Docker, seconds
+./mvnw test -Dtest=ErrorHandlingIntegrationTest   # one class
+```
+What each test covers: [docs/code-guide/testing.md](docs/code-guide/testing.md).
+---
 
 ## Roadmap
-| Step | Builds | You'll learn |
-| --- | --- | --- |
-| 1 | Skeleton, DB, Flyway, audit table | Boot, config, migrations, least privilege |
-| 2 | Shared kernel: `Money`, `Qty`, `BaseEntity`, error format + first Testcontainers test | Value objects, records, RFC 7807, integration tests |
-| 3 | Organization: company, branch, location (first full vertical slice) | Entity, repository, service, controller, DTO, validation |
-| 4 | Identity: users, roles, permissions, scopes, login (JWT) | Spring Security, `@PreAuthorize` |
-| 5 | Audit + correlation ID + numbering (`doc_series`) | AOP, filters, `UPDLOCK` |
-| 6 | Product + pack units + generic | Aggregates, unit conversion |
-| 7 | Batch + stock ledger + balance + FEFO allocator | The core engine: transactions, locking, concurrency tests |
-| 8 | Goods receipt (GRN) posting | Posting engine template, idempotency, outbox |
-| 9+ | Distribution, POS, hospital, accounting | Reusing the engine |
+Each step is a small vertical slice: code + tests + a code-guide section, committed and pushed.
+
+| Step | Builds | You'll learn | Status |
+| --- | --- | --- | --- |
+| 1 | Skeleton, SQL Server in Docker, Flyway V001 `audit_log`, two DB logins | Boot, config, migrations, least privilege | ✅ Done |
+| 2 | Shared kernel: `Money`, `Qty`, converters, `BaseEntity`, `Clock`, auditing, error handling + first tests | Value objects, records, JPA auditing, RFC 7807, Testcontainers | ✅ Done |
+| 3 | Organization: company, branch, location (first full vertical slice) + schema guard test | Entity, repository, service, controller, DTO, validation | |
+| 4 | Identity: users, roles, permissions, scopes, login (JWT) | Spring Security, `@PreAuthorize` | |
+| 5 | Platform: audit + correlation ID + BS calendar & fiscal year + numbering (`doc_series`) | AOP, filters, AD↔BS lookup table, `UPDLOCK` | |
+| 6 | Product + pack units + generic | Aggregates, unit conversion | |
+| 7 | Batch + stock ledger + balance + FEFO allocator (+ `UnitCost` decision) | Core engine: transactions, locking, concurrency tests | |
+| 8 | Goods receipt (GRN) posting | Posting template, idempotency, outbox | |
+| 9+ | Distribution, POS, hospital profile, returns, accounting, tax reports | Reusing the engine | |
+
+Detailed design for every step: [docs/architecture/PharmaPlus_Architecture.md](docs/architecture/PharmaPlus_Architecture.md) (§10.3 build order).
+What each file does: [docs/code-guide/README.md](docs/code-guide/README.md).

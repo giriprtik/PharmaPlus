@@ -1,0 +1,59 @@
+# PharmaPlus Code Guide
+
+What each source file does, the rules it guarantees, and what to check before
+changing it. Written alongside the code, one section per file.
+
+- Architecture and diagrams: [../architecture/PharmaPlus_Architecture.md](../architecture/PharmaPlus_Architecture.md)
+- Run instructions: [../../README.md](../../README.md)
+
+## How to use this guide
+- **Read [standards.md](standards.md) first.** Every file follows it.
+- **Deferred something? Add it to [follow-ups.md](follow-ups.md)** with an owner step, in the same commit.
+- **Before changing a file**, read its section, especially *Before you change it*.
+- **When you add a file**, add a section using the template below, in the same commit.
+- **When you change a rule**, update the section in the same commit as the code.
+
+## Where files go
+| Kind | Folder | Can use test libraries? |
+| --- | --- | --- |
+| Production code | `backend/src/main/java/np/pharmaplus/...` | No |
+| Config, migrations | `backend/src/main/resources/...` | n/a |
+| Tests | `backend/src/test/java/np/pharmaplus/...` (same package as the class tested) | Yes |
+
+A test in `src/main/java` fails to compile with "package org.junit.jupiter.api does not exist",
+because test-scoped dependencies (`<scope>test</scope>` in `pom.xml`) are only visible to `src/test/java`.
+## Index
+| Module | Doc | Files covered |
+| --- | --- | --- |
+| Shared kernel | [shared-kernel.md](shared-kernel.md) |`Money`, `Qty`, `MoneyConverter`, `QtyConverter`, `BaseEntity`,  `JpaAuditingConfig`, `ErrorCode`, `CommonErrors`, `BusinessException`, `GlobalExceptionHandler`, `Text`|
+| Testing | [testing.md](testing.md) | `AbstractIntegrationTest`, `DatabaseSetupIntegrationTest`, `ErrorHandlingIntegrationTest` |
+| Standards | [standards.md](standards.md) | (rules for every file) |
+| Organization | [organization.md](organization.md) | `V002__organization.sql`, `LocationType`, `Company`, `Branch`, `Location`, repositories, `OrganizationLimits`, DTOs, `OrganizationErrors`, `OrganizationMapper`, `OrganizationService`, `OrganizationController` |
+| Follow-ups | [follow-ups.md](follow-ups.md) | open decisions, deferred work, business questions |
+
+## Section template
+Copy this for each new file:
+
+    ## `ClassName`
+    **Path:** `backend/src/main/java/...`
+    **Added in:** Step N
+
+    ### What it does
+    One or two sentences.
+
+    ### Used by
+    Which modules or classes depend on it.
+
+    ### Rules it guarantees
+    The invariants this file enforces. If any of these break, something downstream is wrong.
+
+    ### Before you change it
+    - [ ] Checklist of things to verify or decide before editing.
+
+    ### Tests
+    Which test classes cover it, and how to run them.
+
+    ### Decisions and open questions
+    Why it's built this way; links to ADRs or questionnaire items.
+
+
