@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.Version;
 import org.hibernate.Hibernate;
+import org.hibernate.annotations.Nationalized;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;
@@ -46,6 +47,7 @@ public abstract class BaseEntity {
     private Instant createdAt;
 
     @CreatedBy
+    @Nationalized   // NVARCHAR column (Hibernate assumes VARCHAR for String otherwise)
     @Column(name = "created_by", nullable = false, updatable = false, length = 100)
     private String createdBy;
 
@@ -54,6 +56,7 @@ public abstract class BaseEntity {
     private Instant updatedAt;
 
     @LastModifiedBy
+    @Nationalized
     @Column(name = "updated_by", nullable = false, length = 100)
     private String updatedBy;
 
