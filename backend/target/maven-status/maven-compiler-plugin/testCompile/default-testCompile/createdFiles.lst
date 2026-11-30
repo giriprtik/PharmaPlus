@@ -1,0 +1,10 @@
+np/pharmaplus/shared/error/ErrorHandlingIntegrationTest$ErrorDemoController.class
+np/pharmaplus/organization/internal/OrganizationIntegrationTest.class
+np/pharmaplus/platform/DatabaseSetupIntegrationTest.class
+np/pharmaplus/support/AbstractIntegrationTest.class
+np/pharmaplus/shared/error/ErrorHandlingIntegrationTest$ErrorDemoController$CreateThing.class
+np/pharmaplus/shared/error/ErrorHandlingIntegrationTest.class
+np/pharmaplus/shared/domain/MoneyTest.class
+np/pharmaplus/platform/SchemaGuardIntegrationTest.class
+np/pharmaplus/shared/domain/TextTest.class
+np/pharmaplus/shared/domain/QtyTest.class
