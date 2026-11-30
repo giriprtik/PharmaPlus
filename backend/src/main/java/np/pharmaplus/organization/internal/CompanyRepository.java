@@ -16,7 +16,8 @@ import java.util.Optional;
  */
 interface CompanyRepository extends Repository<Company, Long> {
 
-    Company save(Company company);
+    /** Flush = write now, inside the service: real version/timestamps in the response, constraint errors surface here. */
+    Company saveAndFlush(Company company);
 
     Optional<Company> findById(Long id);
 

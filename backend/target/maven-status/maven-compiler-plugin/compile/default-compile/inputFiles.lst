@@ -3,6 +3,7 @@
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/organization/api/CompanyDtos.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/organization/api/LocationDtos.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/organization/api/LocationType.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/organization/api/OrganizationErrors.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/organization/api/OrganizationLimits.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/organization/internal/Branch.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/organization/internal/BranchRepository.java

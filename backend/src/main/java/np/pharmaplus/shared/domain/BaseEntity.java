@@ -13,9 +13,12 @@ import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
+import np.pharmaplus.shared.error.BusinessException;
+import np.pharmaplus.shared.error.CommonErrors;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.Instant;
+import java.util.Map;
 
 /**
  * Columns every table has. Entities extend this; it is NOT a table itself
@@ -68,6 +71,19 @@ public abstract class BaseEntity {
     public String getUpdatedBy()  { return updatedBy; }
 
     public boolean isNew() { return id == null; }
+
+    /**
+     * Optimistic locking for edits coming from a client: call this BEFORE changing anything.
+     * Hibernate's @Version only compares with the version it just loaded; this compares with
+     * the version the client last saw. Mismatch -> 409 CONCURRENT_MODIFICATION.
+     */
+    public void assertVersion(Integer expected) {
+        if (expected == null || expected != version) {
+            throw new BusinessException(CommonErrors.CONCURRENT_MODIFICATION,
+                    "This record was changed by someone else. Reload it and try again.",
+                    Map.of("currentVersion", version));
+        }
+    }
 
     /**
      * Two entities are equal when they are the same type with the same id.

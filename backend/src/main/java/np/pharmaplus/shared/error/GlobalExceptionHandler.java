@@ -2,6 +2,7 @@ package np.pharmaplus.shared.error;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -48,6 +50,35 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 "This record was changed by someone else. Reload it and try again.");
         pd.setProperty("code", CommonErrors.CONCURRENT_MODIFICATION.code());
         return pd;
+    }
+
+     /**
+     * A database constraint rejected the write. Only unique-key violations (two users saving the
+     * same code at the same moment) are a normal 409. Anything else (CHECK, FK, NOT NULL) means
+     * invalid data got past validation: a bug, so it's treated as a 500.
+     * Constraint names and values are logged, never sent to the client.
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrity(DataIntegrityViolationException ex) {
+        Integer sqlError = sqlErrorCode(ex);
+        boolean duplicateKey = sqlError != null && (sqlError == 2627 || sqlError == 2601);   // SQL Server: unique constraint / unique index
+        if (!duplicateKey) {
+            return handleUnexpected(ex);
+        }
+        log.warn("Duplicate key rejected: {}", ex.getMostSpecificCause().getMessage());
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(CommonErrors.CONFLICT.status(),
+                "This conflicts with existing data, for example a code that is already in use. Reload and try again.");
+        pd.setProperty("code", CommonErrors.CONFLICT.code());
+        return pd;
+    }
+
+    private static Integer sqlErrorCode(Throwable ex) {
+        for (Throwable t = ex; t != null; t = t.getCause()) {
+            if (t instanceof SQLException sql) {
+                return sql.getErrorCode();
+            }
+        }
+        return null;
     }
 
     /** @Valid failed on a request body: return every bad field at once. */

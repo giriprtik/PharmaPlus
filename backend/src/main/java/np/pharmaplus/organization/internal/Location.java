@@ -18,7 +18,7 @@ import np.pharmaplus.organization.api.OrganizationLimits;
 import np.pharmaplus.shared.domain.BaseEntity;
 import np.pharmaplus.shared.domain.Text;
 import np.pharmaplus.shared.error.BusinessException;
-import np.pharmaplus.shared.error.CommonErrors;
+import np.pharmaplus.organization.api.OrganizationErrors;
 
 /**
  * Where stock physically sits inside a branch (shelf area, store room, ward, quarantine cage).
@@ -80,7 +80,7 @@ public class Location extends BaseEntity {
      */
     public void allowSale() {
         if (!type.canAllowSale()) {
-            throw new BusinessException(CommonErrors.BUSINESS_RULE_VIOLATION,
+            throw new BusinessException(OrganizationErrors.SALE_NOT_ALLOWED,
                     "Sales are not allowed from a " + type + " location",
                     Map.of("locationType", type.name()));
         }

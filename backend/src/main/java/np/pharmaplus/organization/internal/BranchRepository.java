@@ -11,8 +11,11 @@ import java.util.Optional;
  */
 interface BranchRepository extends Repository<Branch, Long> {
 
-    Branch save(Branch branch);
+    Branch saveAndFlush(Branch branch);
 
+    /** Used to stop a company being deactivated while it still has active branches. */
+    boolean existsByCompanyIdAndActiveTrue(Long companyId);
+    
     /** "companyId" = the company relationship's id; Spring Data reads it from the FK column, no join. */
     Optional<Branch> findByIdAndCompanyId(Long id, Long companyId);
 
