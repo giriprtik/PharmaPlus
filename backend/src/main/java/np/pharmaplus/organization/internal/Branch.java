@@ -6,6 +6,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import np.pharmaplus.organization.api.OrganizationLimits;
 import np.pharmaplus.shared.domain.BaseEntity;
 import np.pharmaplus.shared.domain.Text;
 import org.hibernate.annotations.Nationalized;
@@ -20,11 +21,11 @@ import java.util.Objects;
 @Table(name = "branch")
 public class Branch extends BaseEntity {
 
-    public static final int CODE_MAX = 20;
-    public static final int NAME_MAX = 200;
-    public static final int LICENSE_MAX = 50;
-    public static final int ADDRESS_MAX = 300;
-    public static final int PHONE_MAX = 20;
+    public static final int CODE_MAX = OrganizationLimits.CODE_MAX;
+    public static final int NAME_MAX = OrganizationLimits.BRANCH_NAME_MAX;
+    public static final int LICENSE_MAX = OrganizationLimits.LICENSE_MAX;
+    public static final int ADDRESS_MAX = OrganizationLimits.ADDRESS_MAX;
+    public static final int PHONE_MAX = OrganizationLimits.PHONE_MAX;
 
     /**
      * LAZY: loading a branch does NOT load its company until you call getCompany().

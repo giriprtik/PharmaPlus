@@ -1,4 +1,4 @@
-package np.pharmaplus.organization.internal;
+package np.pharmaplus.organization.api;
 
 /**
  * Where stock can sit. MUST match ck_location_type in V002__organization.sql:

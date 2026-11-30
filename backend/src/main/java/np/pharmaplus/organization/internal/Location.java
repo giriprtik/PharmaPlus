@@ -1,5 +1,10 @@
 package np.pharmaplus.organization.internal;
 
+import java.util.Map;
+import java.util.Objects;
+
+import org.hibernate.annotations.Nationalized;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -8,14 +13,12 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import np.pharmaplus.organization.api.LocationType;
+import np.pharmaplus.organization.api.OrganizationLimits;
 import np.pharmaplus.shared.domain.BaseEntity;
 import np.pharmaplus.shared.domain.Text;
 import np.pharmaplus.shared.error.BusinessException;
 import np.pharmaplus.shared.error.CommonErrors;
-import org.hibernate.annotations.Nationalized;
-
-import java.util.Map;
-import java.util.Objects;
 
 /**
  * Where stock physically sits inside a branch (shelf area, store room, ward, quarantine cage).
@@ -25,8 +28,8 @@ import java.util.Objects;
 @Table(name = "location")
 public class Location extends BaseEntity {
 
-    public static final int CODE_MAX = 20;
-    public static final int NAME_MAX = 100;
+    public static final int CODE_MAX = OrganizationLimits.CODE_MAX;
+    public static final int NAME_MAX = OrganizationLimits.LOCATION_NAME_MAX;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "branch_id", nullable = false, updatable = false)
@@ -45,7 +48,7 @@ public class Location extends BaseEntity {
      * become a sales shelf; create a new location instead.
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "location_type", nullable = false, updatable = false, length = 30)
+    @Column(name = "location_type", nullable = false, updatable = false, length = OrganizationLimits.LOCATION_TYPE_MAX)
     private LocationType type;
 
     @Column(name = "allows_sale", nullable = false)

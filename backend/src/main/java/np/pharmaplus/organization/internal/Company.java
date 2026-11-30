@@ -3,6 +3,7 @@ package np.pharmaplus.organization.internal;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import np.pharmaplus.organization.api.OrganizationLimits;
 import np.pharmaplus.shared.domain.BaseEntity;
 import np.pharmaplus.shared.domain.Text;
 import org.hibernate.annotations.Nationalized;
@@ -17,13 +18,13 @@ import org.hibernate.annotations.Nationalized;
 @Table(name = "company")
 public class Company extends BaseEntity {
 
-    public static final int CODE_MAX = 20;
-    public static final int NAME_MAX = 200;
-    public static final int PAN_LENGTH = 9;
-    public static final int LICENSE_MAX = 50;
-    public static final int ADDRESS_MAX = 300;
-    public static final int PHONE_MAX = 20;
-    public static final int EMAIL_MAX = 254;
+    public static final int CODE_MAX = OrganizationLimits.CODE_MAX;
+    public static final int NAME_MAX = OrganizationLimits.COMPANY_NAME_MAX;
+    public static final int PAN_LENGTH = OrganizationLimits.PAN_LENGTH;
+    public static final int LICENSE_MAX = OrganizationLimits.LICENSE_MAX;
+    public static final int ADDRESS_MAX = OrganizationLimits.ADDRESS_MAX;
+    public static final int PHONE_MAX = OrganizationLimits.PHONE_MAX;
+    public static final int EMAIL_MAX = OrganizationLimits.EMAIL_MAX;
 
     /** Business key. Immutable: it appears on documents and in document numbers. */
     @Column(name = "code", nullable = false, updatable = false, length = CODE_MAX)
