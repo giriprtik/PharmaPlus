@@ -33,6 +33,8 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC           # store instants in UTC, display in Asia/Kathmandu
+        type:
+          preferred_instant_jdbc_type: TIMESTAMP   # Instant -> DATETIME2 (default would be DATETIMEOFFSET)
 
 server:
   port: ${PP_PORT:8080}
