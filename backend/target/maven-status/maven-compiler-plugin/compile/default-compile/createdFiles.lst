@@ -7,6 +7,8 @@ np/pharmaplus/shared/domain/Text.class
 np/pharmaplus/shared/error/GlobalExceptionHandler.class
 np/pharmaplus/organization/api/CompanyDtos.class
 np/pharmaplus/PharmaPlusApplication.class
+np/pharmaplus/identity/internal/Permission.class
+np/pharmaplus/identity/internal/Role.class
 np/pharmaplus/organization/internal/OrganizationService.class
 np/pharmaplus/organization/api/LocationDtos$UpdateLocationRequest.class
 np/pharmaplus/shared/domain/Money.class
@@ -16,6 +18,7 @@ np/pharmaplus/shared/time/TimeConfig.class
 np/pharmaplus/shared/error/BusinessException.class
 np/pharmaplus/organization/api/OrganizationErrors.class
 np/pharmaplus/shared/persistence/JpaAuditingConfig.class
+np/pharmaplus/identity/api/IdentityLimits.class
 np/pharmaplus/organization/api/CompanyDtos$CompanyResponse.class
 np/pharmaplus/shared/error/ErrorCode.class
 np/pharmaplus/organization/api/OrganizationLimits.class

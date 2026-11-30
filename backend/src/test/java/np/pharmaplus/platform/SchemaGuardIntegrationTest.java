@@ -37,6 +37,9 @@ class SchemaGuardIntegrationTest extends AbstractIntegrationTest {
     /** Append-only tables: no version/updated_* columns by design. Add stock_ledger etc. here when created. */
     private static final Set<String> APPEND_ONLY = Set.of("audit_log");
 
+    /** Pure many-to-many link tables: only two FK columns + a composite PK (written by Hibernate as-is). */
+    private static final Set<String> LINK_TABLES = Set.of("role_permission");
+
     @Autowired
     JdbcTemplate jdbc;
 
@@ -44,7 +47,7 @@ class SchemaGuardIntegrationTest extends AbstractIntegrationTest {
     void mutableTablesHaveTheBaseEntityColumns() {
         List<String> problems = new ArrayList<>();
         for (String table : ourTables()) {
-            if (APPEND_ONLY.contains(table)) continue;
+            if (APPEND_ONLY.contains(table) || LINK_TABLES.contains(table)) continue;
             Map<String, Map<String, Object>> cols = columnsOf(table);
             expect(problems, table, cols, "id", "bigint", null);
             expect(problems, table, cols, "version", "int", null);
