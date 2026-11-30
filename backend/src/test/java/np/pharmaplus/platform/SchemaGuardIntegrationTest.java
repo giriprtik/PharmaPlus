@@ -11,6 +11,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -26,8 +27,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @SpringBootTest
 class SchemaGuardIntegrationTest extends AbstractIntegrationTest {
 
-    /** Flyway's own table: not ours, not checked. */
-    private static final String FLYWAY = "flyway_schema_history";
+    /**
+     * Framework-owned tables: their schema is dictated by the library (Flyway, Spring Session),
+     * not by us, so our standards don't apply. Add a table here ONLY if a framework requires its exact shape.
+     */
+    private static final String FRAMEWORK_TABLES_SQL =
+            "('flyway_schema_history', 'SPRING_SESSION', 'SPRING_SESSION_ATTRIBUTES')";
 
     /** Append-only tables: no version/updated_* columns by design. Add stock_ledger etc. here when created. */
     private static final Set<String> APPEND_ONLY = Set.of("audit_log");
@@ -59,10 +64,10 @@ class SchemaGuardIntegrationTest extends AbstractIntegrationTest {
         List<Map<String, Object>> wrong = jdbc.queryForList("""
                 SELECT TABLE_NAME, COLUMN_NAME, NUMERIC_PRECISION, NUMERIC_SCALE
                 FROM INFORMATION_SCHEMA.COLUMNS
-                WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME <> ?
+                WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME NOT IN %s
                   AND DATA_TYPE IN ('decimal', 'numeric')
                   AND NOT (NUMERIC_PRECISION = ? AND NUMERIC_SCALE = ?)
-                """, FLYWAY, Money.COLUMN_PRECISION, Money.COLUMN_SCALE);
+                """.formatted(FRAMEWORK_TABLES_SQL), Money.COLUMN_PRECISION, Money.COLUMN_SCALE);
         assertThat(wrong).as("Money/Qty columns must be DECIMAL(19,4) (standards §1). "
                 + "A deliberate exception (e.g. UnitCost) needs an ADR and an allow-list entry here").isEmpty();
     }
@@ -72,9 +77,9 @@ class SchemaGuardIntegrationTest extends AbstractIntegrationTest {
         List<Map<String, Object>> wrong = jdbc.queryForList("""
                 SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE
                 FROM INFORMATION_SCHEMA.COLUMNS
-                WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME <> ?
+                WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME NOT IN %s
                   AND DATA_TYPE IN ('float', 'real', 'money', 'smallmoney', 'datetime', 'smalldatetime', 'text', 'ntext', 'image')
-                """, FLYWAY);
+                """.formatted(FRAMEWORK_TABLES_SQL));
         assertThat(wrong).as("Forbidden types (standards §1 Types)").isEmpty();
     }
 
@@ -85,9 +90,9 @@ class SchemaGuardIntegrationTest extends AbstractIntegrationTest {
                 SELECT OBJECT_NAME(parent_object_id) + '.' + name
                 FROM sys.objects
                 WHERE type IN ('PK', 'UQ', 'F', 'C', 'D')
-                  AND OBJECT_NAME(parent_object_id) <> ?
-                  AND name LIKE '%[_][_]%'
-                """, String.class, FLYWAY);
+                  AND OBJECT_NAME(parent_object_id) NOT IN %s
+                  AND name LIKE '%%[_][_]%%'
+                """.formatted(FRAMEWORK_TABLES_SQL), String.class);
         assertThat(autoNamed).as("Every constraint must be named pk_/fk_/uq_/ck_/df_ (standards §1 Naming)").isEmpty();
     }
 
@@ -95,8 +100,9 @@ class SchemaGuardIntegrationTest extends AbstractIntegrationTest {
     void noCascadingForeignKeys() {
         List<String> cascading = jdbc.queryForList("""
                 SELECT name FROM sys.foreign_keys
-                WHERE delete_referential_action <> 0 OR update_referential_action <> 0
-                """, String.class);
+                WHERE (delete_referential_action <> 0 OR update_referential_action <> 0)
+                  AND OBJECT_NAME(parent_object_id) NOT IN %s
+                """.formatted(FRAMEWORK_TABLES_SQL), String.class);
         assertThat(cascading).as("No ON DELETE/UPDATE CASCADE (standards §1 Rules)").isEmpty();
     }
 
@@ -152,12 +158,12 @@ class SchemaGuardIntegrationTest extends AbstractIntegrationTest {
     private List<String> ourTables() {
         return jdbc.queryForList("""
                 SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES
-                WHERE TABLE_SCHEMA = 'dbo' AND TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME <> ?
-                """, String.class, FLYWAY);
+                WHERE TABLE_SCHEMA = 'dbo' AND TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME NOT IN %s
+                """.formatted(FRAMEWORK_TABLES_SQL), String.class);
     }
 
     private Map<String, Map<String, Object>> columnsOf(String table) {
-        Map<String, Map<String, Object>> byName = new java.util.HashMap<>();
+        Map<String, Map<String, Object>> byName = new HashMap<>();
         jdbc.queryForList("""
                 SELECT COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, DATETIME_PRECISION, IS_NULLABLE
                 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = ?

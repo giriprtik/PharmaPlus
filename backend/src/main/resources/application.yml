@@ -25,6 +25,10 @@ spring:
     locations: classpath:db/migration
     validate-on-migrate: true
 
+  session:
+    jdbc:
+      initialize-schema: never   # Flyway owns the session tables (V003); Spring must never create or alter them
+
   jpa:
     open-in-view: false            # no lazy-loading from controllers; keeps transactions honest
     hibernate:

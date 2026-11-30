@@ -46,6 +46,18 @@
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
 
+        <!-- Authentication, authorization, CSRF, session protection  (~ ASP.NET Core Identity + authorization) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!-- HTTP sessions stored in SQL Server: survive restarts, can be revoked per user, shared by several app nodes -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-session-jdbc</artifactId>
+        </dependency>
+
         <!-- JPA/Hibernate  (~ EF Core). We use it for writes; hot queries will use JDBC (~ Dapper) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

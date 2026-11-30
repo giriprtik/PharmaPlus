@@ -29,6 +29,7 @@ np/pharmaplus/organization/api/LocationDtos$CreateLocationRequest.class
 np/pharmaplus/organization/api/BranchDtos$UpdateBranchRequest.class
 np/pharmaplus/organization/internal/BranchRepository.class
 np/pharmaplus/organization/internal/LocationRepository.class
+np/pharmaplus/identity/internal/SecurityConfig.class
 np/pharmaplus/shared/domain/QtyConverter.class
 np/pharmaplus/organization/api/BranchDtos$CreateBranchRequest.class
 np/pharmaplus/organization/api/BranchDtos$BranchResponse.class
