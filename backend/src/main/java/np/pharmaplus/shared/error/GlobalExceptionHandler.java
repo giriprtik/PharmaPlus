@@ -1,0 +1,81 @@
+package np.pharmaplus.shared.error;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * One place that turns exceptions into RFC 7807 "problem" JSON
+ * (~ app.UseExceptionHandler + ProblemDetails in ASP.NET Core).
+ *
+ * Every error response has a stable "code" field. Internal details
+ * (stack traces, SQL, class names) are logged, never sent to the client.
+ *
+ * Extending ResponseEntityExceptionHandler gives standard handling for
+ * Spring MVC's own exceptions (bad JSON, wrong HTTP method, unknown URL ...).
+ */
+@RestControllerAdvice
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(BusinessException.class)
+    public ProblemDetail handleBusiness(BusinessException ex) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(ex.errorCode().status(), ex.getMessage());
+        pd.setProperty("code", ex.errorCode().code());
+        ex.details().forEach(pd::setProperty);
+        log.info("Business rule rejected request: {} - {}", ex.errorCode().code(), ex.getMessage());
+        return pd;
+    }
+
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ProblemDetail handleOptimisticLock(OptimisticLockingFailureException ex) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(
+                CommonErrors.CONCURRENT_MODIFICATION.status(),
+                "This record was changed by someone else. Reload it and try again.");
+        pd.setProperty("code", CommonErrors.CONCURRENT_MODIFICATION.code());
+        return pd;
+    }
+
+    /** @Valid failed on a request body: return every bad field at once. */
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+
+        List<Map<String, String>> errors = ex.getBindingResult().getFieldErrors().stream()
+                .map(fe -> Map.of(
+                        "field", fe.getField(),
+                        "message", Objects.requireNonNullElse(fe.getDefaultMessage(), "is invalid")))
+                .toList();
+
+        ProblemDetail pd = ex.getBody();
+        pd.setDetail("One or more fields are invalid.");
+        pd.setProperty("code", CommonErrors.VALIDATION_FAILED.code());
+        pd.setProperty("errors", errors);
+        return handleExceptionInternal(ex, pd, headers, status, request);
+    }
+
+    /** Last resort: log everything, tell the client nothing internal. */
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleUnexpected(Exception ex) {
+        log.error("Unhandled exception", ex);
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(
+                CommonErrors.INTERNAL_ERROR.status(),
+                "Something went wrong. Please try again or contact support.");
+        pd.setProperty("code", CommonErrors.INTERNAL_ERROR.code());
+        return pd;
+    }
+}
