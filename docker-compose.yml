@@ -1,0 +1,28 @@
+# Local SQL Server for development (~ the LocalDB you'd use in .NET).
+# Start:  docker compose up -d
+# Stop:   docker compose down        (data survives in the named volume)
+# Reset:  docker compose down -v     (deletes all data)
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: pp-sql
+    platform: linux/amd64          # Apple Silicon (M1/M2): runs under Rosetta. Enable it in Docker Desktop.
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${PP_SA_PASSWORD:-ChangeMe_Sa#2026}"
+      MSSQL_PID: "Express"         # behave like Express (10 GB data-file cap), our likely production edition
+      TZ: "Asia/Kathmandu"
+    ports:
+      - "1433:1433"
+    volumes:
+      - pp-sql-data:/var/opt/mssql
+      - ./ops/sql:/ops:ro          # lets you run the setup script from inside the container
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  pp-sql-data:

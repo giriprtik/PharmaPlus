@@ -1,0 +1,53 @@
+# application.yml  ~  appsettings.json
+# Profile-specific overrides live in application-{profile}.yml
+# (~ appsettings.Development.json). Activate with SPRING_PROFILES_ACTIVE=local.
+# ${NAME:default} reads an environment variable, falling back to the default.
+
+spring:
+  application:
+    name: pharmaplus
+
+  # Runtime connection: the least-privilege login (read/write data only, no DDL).
+  datasource:
+    url: ${PP_DB_URL:jdbc:sqlserver://localhost:1433;databaseName=PharmaPlus;encrypt=true;trustServerCertificate=true}
+    username: ${PP_DB_APP_USER:pp_app}
+    password: ${PP_DB_APP_PASSWORD}          # no default on purpose: fail fast if missing
+    hikari:
+      maximum-pool-size: 10
+      pool-name: pp-pool
+
+  # Migrations run with a SEPARATE, more privileged login (Rev 2, section 6.2).
+  # Flyway reuses the datasource URL but connects as pp_migrator.
+  flyway:
+    enabled: true
+    user: ${PP_DB_MIGRATOR_USER:pp_migrator}
+    password: ${PP_DB_MIGRATOR_PASSWORD}
+    locations: classpath:db/migration
+    validate-on-migrate: true
+
+  jpa:
+    open-in-view: false            # no lazy-loading from controllers; keeps transactions honest
+    hibernate:
+      ddl-auto: validate           # Hibernate NEVER changes the schema. Flyway owns it.
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC           # store instants in UTC, display in Asia/Kathmandu
+
+server:
+  port: ${PP_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+# Our own settings live under "pharmaplus". Profiles switch features on (Rev 2, section 1).
+pharmaplus:
+  profile:
+    distribution: true
+    retail: true
+    hospital: false
+  his:
+    mode: manual                   # PatientLookup seam: manual today, "his" later
