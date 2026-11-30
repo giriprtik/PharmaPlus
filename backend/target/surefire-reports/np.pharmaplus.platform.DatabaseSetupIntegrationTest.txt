@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: np.pharmaplus.platform.DatabaseSetupIntegrationTest
 -------------------------------------------------------------------------------
-Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.54 s -- in np.pharmaplus.platform.DatabaseSetupIntegrationTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.01 s -- in np.pharmaplus.platform.DatabaseSetupIntegrationTest
