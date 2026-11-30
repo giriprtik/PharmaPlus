@@ -19,6 +19,13 @@ public final class Text {
     /** Same rule as the ck_*_code constraints in the database. */
     private static final Pattern CODE = Pattern.compile("^[A-Z0-9_-]{2,20}$");
 
+    /**
+     * For DTO @Pattern: same rule, but accepts lower case and surrounding spaces,
+     * because code() trims and upper-cases before storing (" ktm-01 " -> "KTM-01").
+     */
+    public static final String CODE_INPUT_REGEX = "\\s*[A-Za-z0-9_-]{2,20}\\s*";
+    public static final String CODE_INPUT_MESSAGE = "must be 2-20 characters: letters, digits, _ or -";
+
     private Text() { }   // static helpers only
 
     /** Trims, upper-cases and validates a business code: " ktm-01 " -> "KTM-01". */
