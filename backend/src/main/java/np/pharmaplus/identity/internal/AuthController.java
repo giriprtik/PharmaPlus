@@ -1,0 +1,126 @@
+package np.pharmaplus.identity.internal;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+import np.pharmaplus.identity.api.AuthDtos.CurrentUser;
+import np.pharmaplus.identity.api.AuthDtos.LoginRequest;
+import np.pharmaplus.identity.api.IdentityErrors;
+import np.pharmaplus.identity.api.PharmaUserPrincipal;
+import np.pharmaplus.shared.error.BusinessException;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.context.SecurityContextHolderStrategy;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
+import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
+import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.csrf.CsrfLogoutHandler;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.Clock;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * JSON login for the SPA. The steps in login() happen in this exact order:
+ * authenticate -> rotate session ID + CSRF token -> save context in session -> stamp login time.
+ */
+@RestController
+@RequestMapping("/api/v1/auth")
+class AuthController {
+
+    static final String INVALID_CREDENTIALS_MESSAGE = "Invalid username or password.";
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
+
+    private final AuthenticationManager authenticationManager;
+    private final SessionAuthenticationStrategy sessionStrategy;
+    private final SecurityContextRepository contextRepository;
+    private final SecurityContextLogoutHandler logoutHandler = new SecurityContextLogoutHandler();
+    private final CsrfLogoutHandler csrfLogoutHandler;
+    private final SecurityContextHolderStrategy holder = SecurityContextHolder.getContextHolderStrategy();
+    private final Clock clock;
+
+    AuthController(AuthenticationManager authenticationManager, SessionAuthenticationStrategy sessionStrategy,
+                   SecurityContextRepository contextRepository, CsrfTokenRepository csrfCookieRepository, Clock clock) {
+        this.authenticationManager = authenticationManager;
+        this.sessionStrategy = sessionStrategy;
+        this.contextRepository = contextRepository;
+        this.logoutHandler.setSecurityContextRepository(contextRepository);
+        this.csrfLogoutHandler = new CsrfLogoutHandler(csrfCookieRepository);
+        this.clock = clock;
+    }
+
+    /** Loading the token makes Spring write the XSRF-TOKEN cookie. The SPA reads the cookie, not this body. */
+    @GetMapping("/csrf")
+    ResponseEntity<Void> csrf(CsrfToken token) {
+        token.getToken();
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/login")
+    CurrentUser login(@Valid @RequestBody LoginRequest body, HttpServletRequest request, HttpServletResponse response) {
+        Authentication authentication;
+        try {
+            authentication = authenticationManager.authenticate(
+                    UsernamePasswordAuthenticationToken.unauthenticated(body.username(), body.password()));
+        } catch (AuthenticationException failed) {
+            // Wrong password, unknown user, inactive, locked: all look identical from outside.
+            throw new BusinessException(IdentityErrors.INVALID_CREDENTIALS, INVALID_CREDENTIALS_MESSAGE);
+        } catch (IllegalArgumentException unreadableHash) {
+            // The stored hash has a missing or unknown {algorithm} prefix. That's a data problem for an admin,
+            // but the caller must see a normal failure: a 500 would reveal that this username exists.
+            // The username is normalised before logging (no raw input, so no newlines injected into logs).
+            log.error("Login failed: stored password hash for user '{}' is unreadable: {}",
+                    AppUser.normalizeUsername(body.username()), unreadableHash.getMessage());
+            throw new BusinessException(IdentityErrors.INVALID_CREDENTIALS, INVALID_CREDENTIALS_MESSAGE);
+        }
+
+        sessionStrategy.onAuthentication(authentication, request, response);   // new session ID + new CSRF token
+
+        SecurityContext context = holder.createEmptyContext();
+        context.setAuthentication(authentication);
+        holder.setContext(context);
+        contextRepository.saveContext(context, request, response);              // Spring Security 7: explicit save
+
+        request.getSession().setAttribute(AbsoluteSessionTimeoutFilter.AUTHENTICATED_AT, clock.instant());
+        writeNewCsrfCookie(request);
+
+        return toCurrentUser((PharmaUserPrincipal) authentication.getPrincipal());
+    }
+
+    @GetMapping("/me")
+    CurrentUser me(@AuthenticationPrincipal PharmaUserPrincipal principal) {
+        return toCurrentUser(principal);
+    }
+
+    @PostMapping("/logout")
+    ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response, Authentication authentication) {
+        csrfLogoutHandler.logout(request, response, authentication);
+        logoutHandler.logout(request, response, authentication);   // invalidates session (row deleted, cookie expired)
+        return ResponseEntity.noContent().build();
+    }
+
+    /** The CSRF strategy replaced the token lazily; load it so the new cookie goes out with this response. */
+    private static void writeNewCsrfCookie(HttpServletRequest request) {
+        if (request.getAttribute(CsrfToken.class.getName()) instanceof CsrfToken token) {
+            token.getToken();
+        }
+    }
+
+    private static CurrentUser toCurrentUser(PharmaUserPrincipal p) {
+        return new CurrentUser(p.getUserId(), p.getUsername(), p.getDisplayName(),
+                p.isMustChangePassword(), p.permissions());
+    }
+}

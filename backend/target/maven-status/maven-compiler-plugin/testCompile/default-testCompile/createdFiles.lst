@@ -10,5 +10,6 @@ np/pharmaplus/shared/error/ErrorHandlingIntegrationTest$ErrorDemoController.clas
 np/pharmaplus/platform/DatabaseSetupIntegrationTest.class
 np/pharmaplus/shared/error/ErrorHandlingIntegrationTest.class
 np/pharmaplus/shared/domain/MoneyTest.class
+np/pharmaplus/identity/internal/AuthIntegrationTest.class
 np/pharmaplus/identity/internal/AbsoluteSessionTimeoutFilterTest.class
 np/pharmaplus/shared/domain/TextTest.class

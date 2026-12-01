@@ -1,9 +1,11 @@
+np/pharmaplus/identity/api/AuthDtos$CurrentUser.class
 np/pharmaplus/organization/internal/Location.class
 np/pharmaplus/shared/domain/Text.class
 np/pharmaplus/identity/api/AccessScope.class
 np/pharmaplus/shared/error/GlobalExceptionHandler.class
 np/pharmaplus/PharmaPlusApplication.class
 np/pharmaplus/identity/internal/UserRoleScope.class
+np/pharmaplus/identity/api/AuthDtos.class
 np/pharmaplus/organization/api/LocationDtos$UpdateLocationRequest.class
 np/pharmaplus/identity/internal/UserRoleScope$1.class
 np/pharmaplus/organization/api/LocationDtos.class
@@ -38,7 +40,9 @@ np/pharmaplus/shared/domain/Money.class
 np/pharmaplus/organization/internal/Branch.class
 np/pharmaplus/identity/internal/PasswordConfig.class
 np/pharmaplus/shared/error/BusinessException.class
+np/pharmaplus/identity/api/AuthDtos$LoginRequest.class
 np/pharmaplus/shared/persistence/JpaAuditingConfig.class
+np/pharmaplus/identity/api/IdentityErrors.class
 np/pharmaplus/identity/api/IdentityLimits.class
 np/pharmaplus/organization/api/CompanyDtos$CompanyResponse.class
 np/pharmaplus/identity/internal/AppUserRepository.class
@@ -48,7 +52,9 @@ np/pharmaplus/shared/error/CommonErrors.class
 np/pharmaplus/identity/internal/AppUser.class
 np/pharmaplus/organization/api/BranchDtos$UpdateBranchRequest.class
 np/pharmaplus/identity/internal/RoleRepository.class
+np/pharmaplus/identity/internal/AuthenticationConfig.class
 np/pharmaplus/shared/domain/QtyConverter.class
 np/pharmaplus/identity/api/PharmaUserPrincipal.class
 np/pharmaplus/organization/api/BranchDtos$BranchResponse.class
+np/pharmaplus/identity/internal/AuthController.class
 np/pharmaplus/organization/api/BranchDtos.class

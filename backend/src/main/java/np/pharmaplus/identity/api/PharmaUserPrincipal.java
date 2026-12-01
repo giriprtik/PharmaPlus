@@ -65,6 +65,11 @@ public final class PharmaUserPrincipal implements UserDetails, CredentialsContai
         return scopesByPermission.containsKey(permission);
     }
 
+    /** Every permission with its scopes (immutable). Used by GET /auth/me. */
+    public Map<String, Set<AccessScope>> permissions() {
+        return scopesByPermission;
+    }
+
     public Long getUserId()              { return userId; }
     public String getDisplayName()       { return displayName; }
     public boolean isMustChangePassword() { return mustChangePassword; }

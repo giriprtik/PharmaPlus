@@ -15,6 +15,8 @@ public final class IdentityLimits {
     public static final int EMAIL_MAX = 254;
     /** Room for any DelegatingPasswordEncoder format ({bcrypt}..., {argon2}...). */
     public static final int PASSWORD_HASH_MAX = 255;
+    /** Upper bound on a password typed at login (stops huge payloads). The real policy (72 bytes UTF-8) is File 7. */
+    public static final int PASSWORD_INPUT_MAX = 128;
 
     public static final int ROLE_CODE_MAX = 20;
     public static final int ROLE_NAME_MAX = 100;

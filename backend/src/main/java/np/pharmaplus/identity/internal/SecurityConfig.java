@@ -13,6 +13,7 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.security.web.savedrequest.NullRequestCache;
+import org.springframework.security.web.context.SecurityContextRepository;
 
 import java.time.Clock;
 
@@ -31,12 +32,17 @@ import java.time.Clock;
 class SecurityConfig {
 
     @Bean
-    SecurityFilterChain apiSecurity(HttpSecurity http, SessionPolicyProperties policy, Clock clock) throws Exception {
+    SecurityFilterChain apiSecurity(HttpSecurity http, SessionPolicyProperties policy, Clock clock,
+                                    SecurityContextRepository securityContextRepository) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
                 .requestMatchers("/error").permitAll()          // so real errors aren't masked as 403
+                .requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
                 .anyRequest().authenticated())
+
+            .securityContext(context -> context.securityContextRepository(securityContextRepository))
 
             .csrf(csrf -> csrf.spa())
 
