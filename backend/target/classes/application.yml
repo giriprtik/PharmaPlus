@@ -42,6 +42,14 @@ spring:
 
 server:
   port: ${PP_PORT:8080}
+  servlet:
+    session:
+      timeout: ${pharmaplus.security.session-idle-timeout}
+      cookie:
+        name: PP_SESSION
+        http-only: true
+        secure: ${pharmaplus.security.cookie-secure}
+        same-site: strict
 
 management:
   endpoints:
@@ -57,3 +65,8 @@ pharmaplus:
     hospital: false
   his:
     mode: manual                   # PatientLookup seam: manual today, "his" later
+  security:
+    session-idle-timeout: ${PP_SESSION_IDLE_TIMEOUT:10m}
+    session-max-age: ${PP_SESSION_MAX_AGE:24h}      # 0 = unlimited (ADR-013: admin setting later, F20)
+    cookie-secure: ${PP_COOKIE_SECURE:true}         # false ONLY for local http
+

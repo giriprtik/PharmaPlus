@@ -1,13 +1,13 @@
 package np.pharmaplus.identity.api;
 
+import java.io.Serializable;
 import java.util.Objects;
-
 /**
  * WHERE a role applies: everywhere, or one company / branch / location.
  * Used by authorization checks (Step 4, File 10) and by user-management DTOs.
  */
-public record AccessScope(Level level, Long id) {
-
+public record AccessScope(Level level, Long id) implements Serializable {
+    
     public enum Level { GLOBAL, COMPANY, BRANCH, LOCATION }
 
     public AccessScope {

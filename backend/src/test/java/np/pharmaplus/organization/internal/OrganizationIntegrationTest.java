@@ -338,7 +338,7 @@ class OrganizationIntegrationTest extends AbstractIntegrationTest {
     private HttpResponse<String> put(String path, String json) throws Exception  { return send("PUT", path, json); }
 
     private HttpResponse<String> send(String method, String path, String json) throws Exception {
-        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+        HttpRequest request = asAdmin(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)))
                 .header("Content-Type", "application/json")
                 .method(method, json == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(json))
                 .build();

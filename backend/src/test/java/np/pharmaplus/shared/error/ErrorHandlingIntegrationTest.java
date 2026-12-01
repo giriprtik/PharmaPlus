@@ -59,7 +59,7 @@ class ErrorHandlingIntegrationTest extends AbstractIntegrationTest {
     @Test
     void invalidBodyBecomes400ListingEveryBadField() throws Exception {
         HttpResponse<String> res = http.send(
-                HttpRequest.newBuilder(uri("/test/errors/validate"))
+                asAdmin(HttpRequest.newBuilder(uri("/test/errors/validate")))
                         .header("Content-Type", "application/json")
                         .POST(HttpRequest.BodyPublishers.ofString("{\"name\":\"\",\"qty\":0}"))
                         .build(),
@@ -86,7 +86,7 @@ class ErrorHandlingIntegrationTest extends AbstractIntegrationTest {
     // ---- helpers -------------------------------------------------------------
 
     private HttpResponse<String> get(String path) throws Exception {
-        return http.send(HttpRequest.newBuilder(uri(path)).build(), HttpResponse.BodyHandlers.ofString());
+        return http.send(asAdmin(HttpRequest.newBuilder(uri(path))).build(), HttpResponse.BodyHandlers.ofString());
     }
 
     private URI uri(String path) {

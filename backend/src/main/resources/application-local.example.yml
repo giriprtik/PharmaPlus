@@ -22,3 +22,7 @@ logging:
 
 server:
   address: 127.0.0.1   # listen on this Mac only (no authentication until Step 4)
+
+pharmaplus:
+  security:
+    cookie-secure: false   # local http://localhost only. NEVER in production.
