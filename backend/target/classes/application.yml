@@ -86,3 +86,10 @@ pharmaplus:
       password: ${PP_BOOTSTRAP_ADMIN_PASSWORD:}
       display-name: ${PP_BOOTSTRAP_ADMIN_DISPLAY_NAME:System Administrator}
 
+springdoc:
+  api-docs:
+    enabled: ${PP_API_DOCS_ENABLED:false}     # NEVER true in production
+  swagger-ui:
+    enabled: ${PP_API_DOCS_ENABLED:false}
+    csrf:
+      enabled: true                           # "Try it out" sends X-XSRF-TOKEN from the cookie

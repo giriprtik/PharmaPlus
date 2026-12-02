@@ -21,3 +21,9 @@ server:
 pharmaplus:
   security:
     cookie-secure: false   # local http://localhost only. NEVER in production.
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

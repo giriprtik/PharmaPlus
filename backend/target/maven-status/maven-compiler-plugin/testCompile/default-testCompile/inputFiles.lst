@@ -18,4 +18,6 @@
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/shared/error/ErrorHandlingIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/shared/persistence/AuditingIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/shared/persistence/JpaAuditingConfigTest.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/shared/web/ApiDocsDisabledIntegrationTest.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/shared/web/ApiDocsEnabledIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/support/AbstractIntegrationTest.java

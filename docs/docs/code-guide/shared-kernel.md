@@ -402,3 +402,18 @@ Entity constructors and update methods: Company, Branch, Location; later Product
 
 ### Tests
 TextTest(unit):./mvnw -q test -Dtest=TextTest. Code limits vs OrganizationLimitsare also checked in SchemaGuardIntegrationTest
+
+---
+
+## `OpenApiConfig` (+ docs security chain in `SecurityConfig`)
+**Path:** `backend/src/main/java/np/pharmaplus/shared/web/OpenApiConfig.java`
+**Added in:** Step 5, File 3
+
+springdoc-openapi (3.x = Boot 4 line). `/v3/api-docs` (OpenAPI JSON) and `/swagger-ui.html`, generated from controllers + DTOs.
+**Off by default** (`PP_API_DOCS_ENABLED`, default `false`); on in `application-local.yml`. Docs paths have their own
+`@Order(1)` security chain: public, stateless, CSP allowing Swagger UI's own scripts; the API keeps `default-src 'none'`.
+Used by the frontend to generate TypeScript types (Step 5, File 5).
+
+### Before you change it
+- [ ] Never enable in production.
+- [ ] Keep `springdoc.version` on the line matching the Spring Boot major.

@@ -9,6 +9,7 @@ np/pharmaplus/identity/api/ScopeAccessTest$1.class
 np/pharmaplus/shared/error/ErrorHandlingIntegrationTest.class
 np/pharmaplus/shared/domain/MoneyTest.class
 np/pharmaplus/identity/internal/AuthIntegrationTest.class
+np/pharmaplus/shared/web/ApiDocsEnabledIntegrationTest.class
 np/pharmaplus/identity/internal/PasswordPolicyTest.class
 np/pharmaplus/shared/domain/TextTest.class
 np/pharmaplus/organization/internal/OrganizationIntegrationTest.class
@@ -23,3 +24,4 @@ np/pharmaplus/shared/persistence/AuditingIntegrationTest.class
 np/pharmaplus/identity/internal/ActuatorSecurityIntegrationTest.class
 np/pharmaplus/organization/internal/OrganizationAccessIntegrationTest.class
 np/pharmaplus/identity/internal/AbsoluteSessionTimeoutFilterTest.class
+np/pharmaplus/shared/web/ApiDocsDisabledIntegrationTest.class

@@ -15,7 +15,7 @@ import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.security.web.savedrequest.NullRequestCache;
-
+import org.springframework.core.annotation.Order;
 import java.time.Clock;
 
 /**
@@ -32,6 +32,26 @@ import java.time.Clock;
 @Configuration
 @EnableConfigurationProperties(SessionPolicyProperties.class)
 class SecurityConfig {
+
+    /**
+     * OpenAPI JSON + Swagger UI (only exist when springdoc is enabled: local/dev).
+     * Own chain: public, no session, and a CSP that lets Swagger UI load its own scripts/styles.
+     * Checked BEFORE the main chain (@Order(1)); the main chain keeps default-src 'none' for the API.
+     */
+    @Bean
+    @Order(1)
+    SecurityFilterChain apiDocsSecurity(HttpSecurity http) throws Exception {
+        http
+            .securityMatcher("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**")
+            .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .requestCache(cache -> cache.requestCache(new NullRequestCache()))
+            .headers(headers -> headers
+                .contentSecurityPolicy(csp -> csp.policyDirectives(
+                    "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'"))
+                .referrerPolicy(ref -> ref.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)));
+        return http.build();
+    }
 
     @Bean
     SecurityFilterChain apiSecurity(HttpSecurity http, SessionPolicyProperties policy, Clock clock,

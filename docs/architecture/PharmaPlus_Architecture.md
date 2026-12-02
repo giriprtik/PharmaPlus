@@ -1424,3 +1424,21 @@ The architecture above holds whatever the answers are. The questionnaire answers
 8. **Returns/recall, accounting, tax reports** (§7.5, §8.10)
 
 The Mermaid source in this doc can be copied as-is into `/docs/architecture/*.md` in the repo, where GitHub and GitLab render it natively.
+
+## Tech stack conformance (client specification)
+| Requirement | How PharmaPlus meets it | Where |
+| --- | --- | --- |
+| Java 21 LTS | Java 21 | `backend/pom.xml` |
+| Spring Boot (Java 21 compatible) | Spring Boot 4.1 | `backend/pom.xml` |
+| Spring Data JPA / Hibernate; JDBC for optimised queries | JPA for aggregates; JdbcTemplate/native SQL for hot paths | repositories, `JdbcOrganizationHierarchy`, lockout SQL |
+| Microsoft SQL Server | SQL Server 2022 (Express to start; Standard for larger customers, archive DB F22) | `docker-compose.yml`, ADR-012 |
+| React + TypeScript | Vite + React + TypeScript | `frontend/` |
+| Material UI or Ant Design | Ant Design | `frontend/src/theme.ts` |
+| REST with OpenAPI/Swagger | springdoc-openapi; enabled in local/dev only | `OpenApiConfig` |
+| Spring Security; OAuth 2.0/JWT or secure sessions | Secure server-side sessions for the browser (ADR-011); OAuth 2.0 client credentials planned for machine clients (F21) | `identity` module |
+| Flyway or Liquibase | Flyway, SQL-first | `db/migration` |
+| Maven or Gradle; pin and review dependencies | Maven + Boot BOM + lock file; Dependabot and CI review | `pom.xml`, `package-lock.json`, `.github/` (Step 5, File 4) |
+| Redis, scheduling/queues as needed | Not needed yet (sessions in SQL Server); decided per need in the platform step | ADR-011 |
+| JUnit 5, Mockito, Spring Boot Test, Testcontainers | All in use | `backend/src/test` |
+| Docker, Nginx reverse proxy; Windows/Linux hosting | Docker images + Nginx serving SPA and `/api` same-origin; app officially on Linux + Docker, SQL Server on either (to confirm with client) | Step 5, File 10 |
+| Git with protected branches and reviewed merges | GitHub branch protection + PRs with required CI | Step 5, File 4 |

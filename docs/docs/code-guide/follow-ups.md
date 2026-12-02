@@ -66,6 +66,7 @@ Decisions: [ADR-011](../adr/ADR-011-browser-sessions.md) sessions · [ADR-012](.
 | F58 | Scope-filtered lists: `GET /companies` for non-GLOBAL users, and branch/location lists showing only in-scope rows | Lists are GLOBAL-only or whole-company today | With the UI step |
 | F59 | Actuator on an internal-only `management.server.port`; expose `metrics`/`prometheus` there only if needed | Defence in depth for cloud deployment | Deployment ADR |
 | F60 | Break-glass runbook: reset one admin to a temporary password + must-change when no admin can log in | Bootstrap only runs on an empty user table | Before first customer |
+| F61 | Describe problem-JSON error responses (4xx/5xx with `code`) in the OpenAPI document | Generated clients can type errors too | With the API client or later |
 
 ## Business questions
 ### Open
@@ -116,6 +117,7 @@ Minimum password length: 10 (current default) or 15 (NIST for password-only logi
 | F51 runbook: clear SPRING_SESSION when the principal changes | avoid broken sessions after upgrades |
 | F34 end sessions on role change / deactivation | revocation takes effect immediately |
 | Bootstrap variables removed after first start | temporary password must not linger |
+| `PP_API_DOCS_ENABLED` unset/false | the API map must not be public |
 
 ## Done
 | # | Item | Closed in |

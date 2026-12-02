@@ -6,6 +6,7 @@ np/pharmaplus/shared/error/GlobalExceptionHandler.class
 np/pharmaplus/PharmaPlusApplication.class
 np/pharmaplus/identity/internal/UserRoleScope.class
 np/pharmaplus/identity/internal/PasswordService.class
+np/pharmaplus/shared/web/OpenApiConfig.class
 np/pharmaplus/identity/api/AuthDtos.class
 np/pharmaplus/organization/api/LocationDtos$UpdateLocationRequest.class
 np/pharmaplus/identity/internal/UserRoleScope$1.class

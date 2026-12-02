@@ -305,3 +305,14 @@ custom principals (`createSession`) and empty write bodies: **400 = past securit
 | `halfConfiguredFailsStartup` / `weakPasswordFailsStartup_withoutRevealingIt` | fail fast, no secret in the message |
 | `anotherInstanceCreatingItFirstIsNotAnError` | race between instances |
 | `propertiesNeverPrintThePassword` | masked `toString()` |
+
+---
+
+## `ApiDocsDisabledIntegrationTest`, `ApiDocsEnabledIntegrationTest`
+**Added in:** Step 5, File 3
+
+| Test | Proves |
+| --- | --- |
+| `apiDocsAndSwaggerUiDoNotExistByDefault` | production default: 404 |
+| `specDescribesOurEndpointsAndSessionAuth` | spec has our paths + cookie auth |
+| `swaggerUiLoadsWithItsOwnCsp` / `apiResponsesKeepTheStrictCsp` | relaxed CSP only on docs paths |
