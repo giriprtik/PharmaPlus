@@ -1,13 +1,24 @@
-import { Button, Flex, Result, Spin, Typography } from 'antd'
+import { Button, Flex, Result, Spin } from 'antd'
 import { useTranslation } from 'react-i18next'
+import { Route, Routes } from 'react-router'
+import { AppLayout } from './app/AppLayout'
+import { ChangePasswordPage } from './auth/ChangePasswordPage'
 import { LoginPage } from './auth/LoginPage'
-import { useLogout, useMe } from './auth/useAuth'
+import { Permission } from './auth/permissions'
+import { RequirePermission } from './auth/RequirePermission'
+import { useMe } from './auth/useAuth'
+import { CompaniesPage } from './organization/CompaniesPage'
+import { HomePage } from './pages/HomePage'
+import { NotFoundPage } from './pages/NotFoundPage'
 
-/** Temporary: login → "signed in" page → sign out. Routing and the real shell arrive in File 9. */
+/**
+ * Who sees what:
+ *  loading → spinner · server unreachable → retry · logged out → login (any URL; you stay on it after login)
+ *  must change password → that page only · otherwise → the app with its routes.
+ */
 export default function App() {
   const { t } = useTranslation()
   const me = useMe()
-  const logout = useLogout()
 
   if (me.isPending) {
     return (
@@ -31,13 +42,25 @@ export default function App() {
     return <LoginPage />
   }
 
+  if (me.data.mustChangePassword) {
+    return <ChangePasswordPage forced />
+  }
+
   return (
-    <Flex vertical align="center" justify="center" gap="middle" style={{ minHeight: '100vh' }}>
-      <Typography.Title>{t('app.name')}</Typography.Title>
-      <Typography.Text>{t('home.signedInAs', { name: me.data.displayName })}</Typography.Text>
-      <Button onClick={() => logout.mutate()} loading={logout.isPending}>
-        {t('home.logout')}
-      </Button>
-    </Flex>
+    <Routes>
+      <Route element={<AppLayout user={me.data} />}>
+        <Route index element={<HomePage />} />
+        <Route
+          path="companies/*"
+          element={
+            <RequirePermission permission={Permission.ORGANIZATION_READ}>
+              <CompaniesPage />
+            </RequirePermission>
+          }
+        />
+        <Route path="account/password" element={<ChangePasswordPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   )
 }

@@ -11,7 +11,7 @@ export function readCsrfToken(): string | undefined {
 
 /** Asks the backend for a fresh token (it arrives as a cookie), then reads it. */
 export async function refreshCsrfToken(): Promise<string> {
-  await fetch('/api/v1/auth/csrf', { credentials: 'same-origin' })
+  await fetch('/api/v1/auth/csrf', { credentials: 'same-origin', signal: AbortSignal.timeout(15_000) })
   const token = readCsrfToken()
   if (!token) {
     throw new ApiError({ status: 0, code: 'CSRF_UNAVAILABLE', detail: 'Could not obtain a security token.' })

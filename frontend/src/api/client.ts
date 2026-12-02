@@ -4,6 +4,14 @@ import { ApiError, toProblem } from './errors'
 import type { paths } from './schema'
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
+export const REQUEST_TIMEOUT_MS = 15_000
+
+/** When the server last received a request from us. Its idle timer restarts on every request. */
+let lastServerActivity = Date.now()
+
+export function getLastServerActivity(): number {
+  return lastServerActivity
+}
 
 /** Every write carries the CSRF header (value from the XSRF-TOKEN cookie). */
 const csrfHeader: Middleware = {
@@ -22,7 +30,8 @@ const csrfHeader: Middleware = {
 export const api = createClient<paths>({
   baseUrl: window.location.origin,                   // same origin: the dev proxy / Nginx route /api
   credentials: 'same-origin',
-  fetch: (request) => globalThis.fetch(request),     // looked up per call (lets tests stub fetch)
+  // Looked up per call (lets tests stub fetch). No request may hang: 15 s, then NETWORK_ERROR.
+  fetch: (request) => globalThis.fetch(request, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) }),
 })
 api.use(csrfHeader)
 
@@ -54,6 +63,7 @@ export async function call<T>(send: () => Promise<Result<T>>, isRetry = false): 
   } catch (networkFailure) {
     throw new ApiError({ status: 0, code: 'NETWORK_ERROR', detail: String(networkFailure) })
   }
+  lastServerActivity = Date.now()
 
   if (result.response.ok) {
     return result.data as T
