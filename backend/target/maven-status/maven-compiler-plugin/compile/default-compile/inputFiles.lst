@@ -1,9 +1,13 @@
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/PharmaPlusApplication.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/AccessScope.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/AuthDtos.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/HttpAuthorizationRules.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/IdentityErrors.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/IdentityLimits.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/OrganizationHierarchy.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/PharmaUserPrincipal.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/ScopeAccess.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/ScopeTarget.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/AbsoluteSessionTimeoutFilter.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/AppUser.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/AppUserRepository.java
@@ -18,6 +22,7 @@
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/PasswordPolicyProperties.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/PasswordService.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/Permission.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/ProblemSecurityHandlers.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/Role.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/RoleRepository.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/SecurityConfig.java
@@ -35,8 +40,10 @@
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/organization/internal/BranchRepository.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/organization/internal/Company.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/organization/internal/CompanyRepository.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/organization/internal/JdbcOrganizationHierarchy.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/organization/internal/Location.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/organization/internal/LocationRepository.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/organization/internal/OrganizationAccessRules.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/organization/internal/OrganizationController.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/organization/internal/OrganizationMapper.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/organization/internal/OrganizationService.java

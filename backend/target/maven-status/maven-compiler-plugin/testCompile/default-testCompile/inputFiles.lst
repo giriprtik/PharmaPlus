@@ -1,3 +1,4 @@
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/api/ScopeAccessTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/AbsoluteSessionTimeoutFilterTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/AuthIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/IdentityUserDetailsServiceIntegrationTest.java
@@ -5,6 +6,7 @@
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/PasswordConfigTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/PasswordPolicyTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/SecurityConfigIntegrationTest.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/organization/internal/OrganizationAccessIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/organization/internal/OrganizationIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/platform/DatabaseSetupIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/platform/SchemaGuardIntegrationTest.java

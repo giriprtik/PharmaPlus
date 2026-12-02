@@ -10,6 +10,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.session.Session;
 import org.springframework.session.SessionRepository;
 import org.springframework.session.web.http.CookieSerializer;
+import com.jayway.jsonpath.JsonPath;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -108,6 +109,27 @@ class SecurityConfigIntegrationTest extends AbstractIntegrationTest {
                 v -> assertThat(v).contains("default-src 'none'"));
         assertThat(response.headers().firstValue("Cache-Control")).hasValueSatisfying(
                 v -> assertThat(v).contains("no-store"));
+    }
+
+    @Test
+    void unauthenticatedIsProblemJsonWithCode() throws Exception {
+        HttpResponse<String> response = send(request(SOME_COMPANY).GET());
+
+        assertThat(response.statusCode()).isEqualTo(401);
+        assertThat(response.headers().firstValue("Content-Type")).hasValueSatisfying(
+                v -> assertThat(v).startsWith("application/problem+json"));
+        assertThat((String) JsonPath.read(response.body(), "$.code")).isEqualTo("UNAUTHENTICATED");
+    }
+
+    @Test
+    void missingCsrfIsProblemJsonWithItsOwnCode() throws Exception {
+        HttpResponse<String> response = send(request("/api/v1/companies")
+                .header("Cookie", sessionCookie(adminSession()))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("{}")));
+
+        assertThat(response.statusCode()).isEqualTo(403);
+        assertThat((String) JsonPath.read(response.body(), "$.code")).isEqualTo("CSRF_TOKEN_INVALID");
     }
 
     private HttpRequest.Builder request(String path) {

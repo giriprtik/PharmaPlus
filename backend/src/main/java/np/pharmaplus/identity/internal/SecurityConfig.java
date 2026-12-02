@@ -1,20 +1,20 @@
 package np.pharmaplus.identity.internal;
 
+import np.pharmaplus.identity.api.HttpAuthorizationRules;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.context.SecurityContextHolderFilter;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.security.web.savedrequest.NullRequestCache;
-import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.security.web.access.intercept.AuthorizationFilter;
 
 import java.time.Clock;
 
@@ -22,11 +22,12 @@ import java.time.Clock;
  * The security rules for every HTTP request.
  *
  *  - Deny by default: everything needs a logged-in session except the listed public paths.
- *    WHO may do WHAT is checked per endpoint with permissions (File 10).
+ *    WHO may do WHAT: each module's HttpAuthorizationRules (permissions + scopes), ending in denyAll() for its prefix.
  *  - Sessions: server-side in SQL Server (ADR-011). Cookie flags and idle timeout: application.yml.
  *    Absolute timeout: AbsoluteSessionTimeoutFilter.
  *  - CSRF: cookie-to-header for the SPA. The browser JS reads XSRF-TOKEN and sends X-XSRF-TOKEN on writes.
- *  - Errors: 401 when not logged in, 403 when not allowed. Problem JSON bodies come in File 8.
+ *  - Errors: problem JSON via ProblemSecurityHandlers -> GlobalExceptionHandler
+ *    (UNAUTHENTICATED, ACCESS_DENIED, CSRF_TOKEN_INVALID, PASSWORD_CHANGE_REQUIRED).
  */
 @Configuration
 @EnableConfigurationProperties(SessionPolicyProperties.class)
@@ -34,14 +35,19 @@ class SecurityConfig {
 
     @Bean
     SecurityFilterChain apiSecurity(HttpSecurity http, SessionPolicyProperties policy, Clock clock,
-                                    SecurityContextRepository securityContextRepository) throws Exception {
+                                    SecurityContextRepository securityContextRepository,
+                                    ProblemSecurityHandlers problems,
+                                    ObjectProvider<HttpAuthorizationRules> moduleRules) throws Exception {
         http
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
-                .requestMatchers("/error").permitAll()          // so real errors aren't masked as 403
-                .requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
-                .anyRequest().authenticated())
+            .authorizeHttpRequests(auth -> {
+                auth
+                    .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
+                    .requestMatchers("/error").permitAll()          // so real errors aren't masked as 403
+                    .requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll();
+                moduleRules.orderedStream().forEach(rules -> rules.configure(auth));   // each module's URLs
+                auth.anyRequest().authenticated();                                     // e.g. /api/v1/auth/me
+            })
 
             .securityContext(context -> context.securityContextRepository(securityContextRepository))
 
@@ -54,13 +60,14 @@ class SecurityConfig {
             // Default would save every rejected request in a NEW session = a DB row per anonymous 401.
             .requestCache(cache -> cache.requestCache(new NullRequestCache()))
 
-            // No HTML login page, no basic auth, no default /logout. JSON login/logout come in File 6.
+            // No HTML login page, no basic auth, no default /logout. JSON login/logout: AuthController.
             .formLogin(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable)
             .logout(AbstractHttpConfigurer::disable)
 
             .exceptionHandling(ex -> ex
-                .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                .authenticationEntryPoint(problems)       // 401 UNAUTHENTICATED
+                .accessDeniedHandler(problems))           // 403 ACCESS_DENIED / CSRF_TOKEN_INVALID
 
             .headers(headers -> headers
                 .contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'none'; frame-ancestors 'none'"))
@@ -68,7 +75,7 @@ class SecurityConfig {
 
             .addFilterAfter(new AbsoluteSessionTimeoutFilter(policy.sessionMaxAge(), clock),
                             SecurityContextHolderFilter.class)
-            .addFilterAfter(new PasswordChangeRequiredFilter(), AuthorizationFilter.class);
+            .addFilterAfter(new PasswordChangeRequiredFilter(problems), AuthorizationFilter.class);
 
         return http.build();
     }

@@ -14,7 +14,17 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-
+import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.csrf.CsrfException;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +47,38 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     /** Standard problem fields: BusinessException details may never overwrite these. */
     private static final Set<String> RESERVED_KEYS = Set.of("type", "title", "status", "detail", "instance", "code", "errors");
+
+    // ---- Security (Step 4, File 9) ----------------------------------------------------------
+    // Reached from Spring Security's filters via ProblemSecurityHandlers, and from controllers.
+    // Without these, an AccessDeniedException would hit the catch-all → 500.
+
+    private static final Logger SECURITY_LOG = LoggerFactory.getLogger("np.pharmaplus.security");
+
+    @ExceptionHandler(AuthenticationException.class)
+    ResponseEntity<ProblemDetail> handleUnauthenticated(AuthenticationException ex) {
+        return securityProblem(CommonErrors.UNAUTHENTICATED, "Please log in to continue.");
+    }
+
+    @ExceptionHandler(CsrfException.class)
+    ResponseEntity<ProblemDetail> handleCsrf(CsrfException ex, HttpServletRequest request) {
+        SECURITY_LOG.warn("CSRF token missing or invalid: {} {}", request.getMethod(), request.getRequestURI());
+        return securityProblem(CommonErrors.CSRF_TOKEN_INVALID,
+                "Your security token is missing or expired. Refresh the page and try again.");
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity<ProblemDetail> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        SECURITY_LOG.warn("Access denied: {} {} for {}", request.getMethod(), request.getRequestURI(),
+                auth == null ? "anonymous" : auth.getName());
+        return securityProblem(CommonErrors.ACCESS_DENIED, "You do not have permission to do this.");
+    }
+
+    private static ResponseEntity<ProblemDetail> securityProblem(CommonErrors code, String detail) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(code.status(), detail);
+        problem.setProperty("code", code.name());
+        return ResponseEntity.status(code.status()).contentType(MediaType.APPLICATION_PROBLEM_JSON).body(problem);
+    }
 
     @ExceptionHandler(BusinessException.class)
     public ProblemDetail handleBusiness(BusinessException ex) {
