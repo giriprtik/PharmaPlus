@@ -131,6 +131,7 @@ database and make later migrations impossible to write.
 - [ ] Committed; pushed at the end of the step
 - [ ] Every business rule has a test named after the rule and its result (`deactivatingX_withY_is422`)
 - [ ] Every bug found gets a regression test, marked `// Regression` with the reason
+- Merged through a PR with `backend` and `frontend` checks green.
 ---
 
 ## Known production gaps (tracked, not forgotten)
