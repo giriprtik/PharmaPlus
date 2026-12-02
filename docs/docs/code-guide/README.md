@@ -31,7 +31,7 @@ because test-scoped dependencies (`<scope>test</scope>` in `pom.xml`) are only v
 | Testing | [testing.md](testing.md) | `AbstractIntegrationTest` (incl. `asAdmin`), `DatabaseSetupIntegrationTest`, `ErrorHandlingIntegrationTest`, `SchemaGuardIntegrationTest`, `PasswordConfigTest`, `IdentityUserDetailsServiceIntegrationTest`, `AbsoluteSessionTimeoutFilterTest`, `SecurityConfigIntegrationTest`, `AuthIntegrationTest`, `PasswordPolicyTest`, `PasswordChangeIntegrationTest`, `JpaAuditingConfigTest`, `AuditingIntegrationTest`, `ScopeAccessTest`, `OrganizationAccessIntegrationTest`, `ActuatorSecurityIntegrationTest`, `FirstAdminBootstrapTest` |
 | Standards | [standards.md](standards.md) | (rules for every file) |
 | Follow-ups | [follow-ups.md](follow-ups.md) | open decisions, deferred work, business questions |
-| Frontend | [frontend.md](frontend.md) | `vite.config.ts` (dev proxy), `App.tsx` (temporary), `index.css` |
+| Frontend | [frontend.md](frontend.md) | `vite.config.ts` (dev proxy), `App.tsx` (temporary), `index.css`, `theme.ts`, `AppProviders`, `i18n/` (`en.ts`, `index.ts`, `i18next.d.ts`) |
 
 ## Section template
 Copy this for each new file:
