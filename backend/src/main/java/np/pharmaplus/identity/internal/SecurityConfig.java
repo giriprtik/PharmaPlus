@@ -14,6 +14,7 @@ import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.security.web.savedrequest.NullRequestCache;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 
 import java.time.Clock;
 
@@ -66,7 +67,8 @@ class SecurityConfig {
                 .referrerPolicy(ref -> ref.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))
 
             .addFilterAfter(new AbsoluteSessionTimeoutFilter(policy.sessionMaxAge(), clock),
-                            SecurityContextHolderFilter.class);
+                            SecurityContextHolderFilter.class)
+            .addFilterAfter(new PasswordChangeRequiredFilter(), AuthorizationFilter.class);
 
         return http.build();
     }

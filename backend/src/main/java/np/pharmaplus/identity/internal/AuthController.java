@@ -28,10 +28,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.authentication.BadCredentialsException;
+import np.pharmaplus.identity.api.AuthDtos.ChangePasswordRequest;
 
 import java.time.Clock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
 
 /**
  * JSON login for the SPA. The steps in login() happen in this exact order:
@@ -51,9 +54,19 @@ class AuthController {
     private final CsrfLogoutHandler csrfLogoutHandler;
     private final SecurityContextHolderStrategy holder = SecurityContextHolder.getContextHolderStrategy();
     private final Clock clock;
+    private final LoginAttemptService loginAttempts;
+    private final PasswordService passwords;
+    private final UserSessions userSessions;
+    private final IdentityUserDetailsService userDetailsService;
 
     AuthController(AuthenticationManager authenticationManager, SessionAuthenticationStrategy sessionStrategy,
-                   SecurityContextRepository contextRepository, CsrfTokenRepository csrfCookieRepository, Clock clock) {
+                   SecurityContextRepository contextRepository, CsrfTokenRepository csrfCookieRepository, Clock clock,
+                   LoginAttemptService loginAttempts, PasswordService passwords, UserSessions userSessions,
+                   IdentityUserDetailsService userDetailsService) {
+        this.loginAttempts = loginAttempts;
+        this.passwords = passwords;
+        this.userSessions = userSessions;
+        this.userDetailsService = userDetailsService;
         this.authenticationManager = authenticationManager;
         this.sessionStrategy = sessionStrategy;
         this.contextRepository = contextRepository;
@@ -71,11 +84,20 @@ class AuthController {
 
     @PostMapping("/login")
     CurrentUser login(@Valid @RequestBody LoginRequest body, HttpServletRequest request, HttpServletResponse response) {
+        if (PasswordPolicy.exceedsBcryptLimit(body.password())) {
+            // Can never be a valid password; don't let it reach bcrypt.
+            loginAttempts.recordFailure(body.username());
+            throw new BusinessException(IdentityErrors.INVALID_CREDENTIALS, INVALID_CREDENTIALS_MESSAGE);
+        }
+
         Authentication authentication;
         try {
             authentication = authenticationManager.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(body.username(), body.password()));
         } catch (AuthenticationException failed) {
+            if (failed instanceof BadCredentialsException) {      // wrong password (or unknown user): count it
+                loginAttempts.recordFailure(body.username());
+            }
             // Wrong password, unknown user, inactive, locked: all look identical from outside.
             throw new BusinessException(IdentityErrors.INVALID_CREDENTIALS, INVALID_CREDENTIALS_MESSAGE);
         } catch (IllegalArgumentException unreadableHash) {
@@ -95,6 +117,8 @@ class AuthController {
         contextRepository.saveContext(context, request, response);              // Spring Security 7: explicit save
 
         request.getSession().setAttribute(AbsoluteSessionTimeoutFilter.AUTHENTICATED_AT, clock.instant());
+        PharmaUserPrincipal principal = (PharmaUserPrincipal) authentication.getPrincipal();
+        loginAttempts.recordSuccess(principal.getUserId(), principal.getUsername());
         writeNewCsrfCookie(request);
 
         return toCurrentUser((PharmaUserPrincipal) authentication.getPrincipal());
@@ -103,6 +127,32 @@ class AuthController {
     @GetMapping("/me")
     CurrentUser me(@AuthenticationPrincipal PharmaUserPrincipal principal) {
         return toCurrentUser(principal);
+    }
+
+
+    /**
+     * Change your own password. Order matters:
+     * change (commit) -> end OTHER sessions (while this one still has its old ID) -> rotate this ID -> refresh principal.
+     */
+    @PostMapping("/password")
+    CurrentUser changePassword(@Valid @RequestBody ChangePasswordRequest body,
+                               @AuthenticationPrincipal PharmaUserPrincipal principal,
+                               HttpServletRequest request, HttpServletResponse response) {
+        passwords.changePassword(principal.getUserId(), body.currentPassword(), body.newPassword());
+
+        String thisSession = request.getSession().getId();
+        userSessions.endOtherSessions(principal.getUsername(), thisSession);
+        request.changeSessionId();
+
+        PharmaUserPrincipal refreshed = (PharmaUserPrincipal) userDetailsService.loadUserByUsername(principal.getUsername());
+        refreshed.eraseCredentials();
+        SecurityContext context = holder.createEmptyContext();
+        context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                refreshed, null, refreshed.getAuthorities()));
+        holder.setContext(context);
+        contextRepository.saveContext(context, request, response);
+
+        return toCurrentUser(refreshed);
     }
 
     @PostMapping("/logout")

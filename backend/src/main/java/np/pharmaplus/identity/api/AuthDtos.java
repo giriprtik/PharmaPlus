@@ -22,6 +22,16 @@ public final class AuthDtos {
         }
     }
 
+    public record ChangePasswordRequest(
+        @NotBlank @Size(max = IdentityLimits.PASSWORD_INPUT_MAX) String currentPassword,
+        @NotBlank @Size(max = IdentityLimits.PASSWORD_INPUT_MAX) String newPassword) {
+
+    @Override
+    public String toString() {
+        return "ChangePasswordRequest[currentPassword=***, newPassword=***]";
+    }
+}
+
     /** What the SPA needs to show the user and decide which screens and buttons to enable. */
     public record CurrentUser(
             Long userId,

@@ -17,11 +17,14 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
 import java.util.List;
 
+
 /** The pieces the login endpoint uses. SecurityConfig uses the same SecurityContextRepository. */
 @Configuration
+@EnableConfigurationProperties({LoginPolicyProperties.class, PasswordPolicyProperties.class})
 class AuthenticationConfig {
 
     /**

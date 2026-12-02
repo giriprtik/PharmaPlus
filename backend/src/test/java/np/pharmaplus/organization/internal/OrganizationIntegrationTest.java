@@ -52,7 +52,7 @@ class OrganizationIntegrationTest extends AbstractIntegrationTest {
         assertThat(res.headers().firstValue("Location")).hasValue("http://localhost:" + port + COMPANIES + "/" + id);
         assertThat(str(res, "$.code")).isEqualTo(code);              // trimmed + upper-cased
         assertThat(num(res, "$.version")).isZero();
-        assertThat(str(res, "$.createdBy")).isEqualTo("system");
+        assertThat(str(res, "$.createdBy")).isEqualTo("test.admin");
         assertThat(str(res, "$.createdAt")).isNotBlank();
     }
 

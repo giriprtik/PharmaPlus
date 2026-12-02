@@ -25,4 +25,7 @@ public final class IdentityLimits {
 
     /** Who revoked a grant: same size as the audit columns. */
     public static final int REVOKED_BY_MAX = 100;
+
+    /** bcrypt only reads the first 72 BYTES. A Nepali letter is 3 bytes in UTF-8. */
+    public static final int PASSWORD_MAX_BYTES = 72;
 }

@@ -23,12 +23,13 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
-
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.IntStream;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Real login over HTTP against real SQL Server sessions. */
@@ -195,6 +196,90 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
                 "UPDATE app_user SET password_hash = '$2y$12$abcdefghijklmnopqrstuv' WHERE id = ?", user.getId()))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
+
+        // ---- lockout (File 7) ------------------------------------------------------
+
+        @Test
+        void fiveWrongPasswordsLockTheAccount_evenForTheRightPassword() throws Exception {
+            AppUser user = createStaffUser();
+            for (int i = 0; i < 5; i++) {
+                assertThat(login(user.getUsername(), "Wrong-Password-1", null).statusCode()).isEqualTo(401);
+            }
+    
+            assertThat(login(user.getUsername(), PASSWORD, null).statusCode()).isEqualTo(401);
+            assertThat(row(user).get("locked_until")).isNotNull();
+        }
+    
+        @Test
+        void successResetsEarlierFailures() throws Exception {
+            AppUser user = createStaffUser();
+            for (int i = 0; i < 4; i++) {
+                login(user.getUsername(), "Wrong-Password-1", null);
+            }
+    
+            assertThat(login(user.getUsername(), PASSWORD, null).statusCode()).isEqualTo(200);
+            assertThat(row(user).get("failed_login_count")).isEqualTo(0);
+            assertThat(row(user).get("last_login_at")).isNotNull();
+        }
+    
+        @Test
+        void expiredLockAllowsLoginAgain() throws Exception {
+            AppUser user = createStaffUser();
+            jdbc.update("UPDATE app_user SET locked_until = DATEADD(minute, -1, SYSUTCDATETIME()) WHERE id = ?", user.getId());
+    
+            assertThat(login(user.getUsername(), PASSWORD, null).statusCode()).isEqualTo(200);
+            assertThat(row(user).get("locked_until")).isNull();
+        }
+    
+        @Test
+        void failuresWhileLockedDoNotExtendTheLock() throws Exception {
+            AppUser user = createStaffUser();
+            for (int i = 0; i < 5; i++) {
+                login(user.getUsername(), "Wrong-Password-1", null);
+            }
+            Object lockedUntil = row(user).get("locked_until");
+    
+            login(user.getUsername(), "Wrong-Password-1", null);
+    
+            assertThat(row(user).get("locked_until")).isEqualTo(lockedUntil);
+        }
+    
+        @Test
+        void afterTheLockExpiresTheUserGetsFreshAttempts() throws Exception {
+            AppUser user = createStaffUser();
+            for (int i = 0; i < 5; i++) {
+                login(user.getUsername(), "Wrong-Password-1", null);
+            }
+            jdbc.update("UPDATE app_user SET locked_until = DATEADD(minute, -1, SYSUTCDATETIME()) WHERE id = ?", user.getId());
+    
+            login(user.getUsername(), "Wrong-Password-1", null);              // 1 of 5, not an instant re-lock
+    
+            assertThat(row(user).get("failed_login_count")).isEqualTo(1);
+            assertThat(login(user.getUsername(), PASSWORD, null).statusCode()).isEqualTo(200);
+        }
+    
+        @Test
+        void parallelWrongPasswordsAreAllCounted() {
+            AppUser user = createStaffUser();
+    
+            CompletableFuture<?>[] attempts = IntStream.range(0, 5)
+                    .mapToObj(i -> CompletableFuture.runAsync(() -> {
+                        try {
+                            login(user.getUsername(), "Wrong-Password-1", null);
+                        } catch (Exception e) {
+                            throw new IllegalStateException(e);
+                        }
+                    }))
+                    .toArray(CompletableFuture[]::new);
+            CompletableFuture.allOf(attempts).join();
+    
+            assertThat(row(user).get("locked_until")).isNotNull();             // no lost updates
+        }
+    
+        private Map<String, Object> row(AppUser user) {
+            return jdbc.queryForMap(
+                    "SELECT failed_login_count, locked_until, last_login_at FROM app_user WHERE id = ?", user.getId());
+        }
 
     // ---- helpers ---------------------------------------------------------------
 

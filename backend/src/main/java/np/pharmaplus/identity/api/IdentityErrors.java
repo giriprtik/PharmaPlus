@@ -7,7 +7,16 @@ import org.springframework.http.HttpStatus;
 public enum IdentityErrors implements ErrorCode {
 
     /** Every login failure: wrong password, unknown user, inactive, locked. Never more specific. */
-    INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED);
+    INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED),
+
+    /** New password breaks a rule; details carry "violations". */
+    PASSWORD_POLICY_VIOLATION(HttpStatus.UNPROCESSABLE_CONTENT),
+
+    /** Change-password with a wrong current password (counts toward lockout). */
+    CURRENT_PASSWORD_INCORRECT(HttpStatus.UNPROCESSABLE_CONTENT),
+
+    /** Logged in, but must change the password before using the API. */
+    PASSWORD_CHANGE_REQUIRED(HttpStatus.FORBIDDEN);
 
     private final HttpStatus status;
 

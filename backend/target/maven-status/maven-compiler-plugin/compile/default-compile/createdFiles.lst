@@ -5,6 +5,7 @@ np/pharmaplus/identity/api/AccessScope.class
 np/pharmaplus/shared/error/GlobalExceptionHandler.class
 np/pharmaplus/PharmaPlusApplication.class
 np/pharmaplus/identity/internal/UserRoleScope.class
+np/pharmaplus/identity/internal/PasswordService.class
 np/pharmaplus/identity/api/AuthDtos.class
 np/pharmaplus/organization/api/LocationDtos$UpdateLocationRequest.class
 np/pharmaplus/identity/internal/UserRoleScope$1.class
@@ -12,6 +13,7 @@ np/pharmaplus/organization/api/LocationDtos.class
 np/pharmaplus/shared/time/TimeConfig.class
 np/pharmaplus/organization/api/OrganizationErrors.class
 np/pharmaplus/identity/internal/AbsoluteSessionTimeoutFilter.class
+np/pharmaplus/identity/internal/PasswordChangeRequiredFilter.class
 np/pharmaplus/shared/error/ErrorCode.class
 np/pharmaplus/organization/api/CompanyDtos$CreateCompanyRequest.class
 np/pharmaplus/organization/internal/OrganizationMapper.class
@@ -25,6 +27,7 @@ np/pharmaplus/organization/internal/LocationRepository.class
 np/pharmaplus/identity/internal/SecurityConfig.class
 np/pharmaplus/organization/api/BranchDtos$CreateBranchRequest.class
 np/pharmaplus/shared/domain/Qty.class
+np/pharmaplus/identity/internal/LoginPolicyProperties.class
 np/pharmaplus/organization/internal/Company.class
 np/pharmaplus/shared/domain/MoneyConverter.class
 np/pharmaplus/organization/internal/CompanyRepository.class
@@ -38,15 +41,19 @@ np/pharmaplus/identity/internal/Role.class
 np/pharmaplus/organization/internal/OrganizationService.class
 np/pharmaplus/shared/domain/Money.class
 np/pharmaplus/organization/internal/Branch.class
+np/pharmaplus/identity/internal/UserSessions.class
 np/pharmaplus/identity/internal/PasswordConfig.class
+np/pharmaplus/identity/internal/PasswordPolicyProperties.class
 np/pharmaplus/shared/error/BusinessException.class
 np/pharmaplus/identity/api/AuthDtos$LoginRequest.class
 np/pharmaplus/shared/persistence/JpaAuditingConfig.class
+np/pharmaplus/identity/internal/LoginAttemptService.class
 np/pharmaplus/identity/api/IdentityErrors.class
 np/pharmaplus/identity/api/IdentityLimits.class
 np/pharmaplus/organization/api/CompanyDtos$CompanyResponse.class
 np/pharmaplus/identity/internal/AppUserRepository.class
 np/pharmaplus/organization/api/OrganizationLimits.class
+np/pharmaplus/identity/api/AuthDtos$ChangePasswordRequest.class
 np/pharmaplus/organization/api/LocationType.class
 np/pharmaplus/shared/error/CommonErrors.class
 np/pharmaplus/identity/internal/AppUser.class
@@ -54,6 +61,7 @@ np/pharmaplus/organization/api/BranchDtos$UpdateBranchRequest.class
 np/pharmaplus/identity/internal/RoleRepository.class
 np/pharmaplus/identity/internal/AuthenticationConfig.class
 np/pharmaplus/shared/domain/QtyConverter.class
+np/pharmaplus/identity/internal/PasswordPolicy.class
 np/pharmaplus/identity/api/PharmaUserPrincipal.class
 np/pharmaplus/organization/api/BranchDtos$BranchResponse.class
 np/pharmaplus/identity/internal/AuthController.class

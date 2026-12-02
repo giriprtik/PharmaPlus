@@ -69,4 +69,9 @@ pharmaplus:
     session-idle-timeout: ${PP_SESSION_IDLE_TIMEOUT:10m}
     session-max-age: ${PP_SESSION_MAX_AGE:24h}      # 0 = unlimited (ADR-013: admin setting later, F20)
     cookie-secure: ${PP_COOKIE_SECURE:true}         # false ONLY for local http
+    login:
+      max-failed-attempts: ${PP_LOGIN_MAX_FAILED_ATTEMPTS:5}
+      lockout-duration: ${PP_LOGIN_LOCKOUT_DURATION:15m}
+    password:
+      min-length: ${PP_PASSWORD_MIN_LENGTH:10}
 
