@@ -4,7 +4,7 @@
 | Job | Runs |
 | --- | --- |
 | `backend` | `./mvnw -B verify` (all tests, Testcontainers SQL Server); reports uploaded on failure |
-| `frontend` | `npm ci`, `npm run lint`, `npm run build`, `npm audit --omit=dev --audit-level=high` |
+| `frontend` | `npm ci`, `npm run lint`, `npm test`, `npm run build`, `npm audit --omit=dev --audit-level=high` |
 
 ## Dependabot (`.github/dependabot.yml`)
 Weekly (Monday, Nepal time): Maven (Spring grouped), npm (React grouped, dev tooling grouped); monthly: GitHub Actions.
@@ -25,5 +25,6 @@ no bypass. Squash merge only; head branches auto-deleted.
 | Dependency | Held at | Why | Release when |
 | --- | --- | --- | --- |
 | `typescript` | 6.x (majors ignored in `dependabot.yml`) | typescript-eslint peer range `<6.1.0` | typescript-eslint supports 7.x |
+| `openapi-typescript` | 7.13.0, run via `npx` (not a project dependency) | peer `typescript ^5`, project is on 6 | a release supports TypeScript 6: then make it a devDependency again |
 
 Rule: never merge with `--force` / `--legacy-peer-deps`; hold the update and record it here.

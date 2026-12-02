@@ -1,0 +1,22 @@
+import type { CurrentUser } from './useAuth'
+
+/** Permission codes, exactly as the backend seeds them (V004). */
+export const Permission = {
+  ORGANIZATION_READ: 'organization.read',
+  COMPANY_MANAGE: 'organization.company.manage',
+  BRANCH_MANAGE: 'organization.branch.manage',
+  LOCATION_MANAGE: 'organization.location.manage',
+  USER_READ: 'identity.user.read',
+  USER_MANAGE: 'identity.user.manage',
+  HEALTH_DETAILS: 'system.health.details',
+} as const
+
+export type PermissionCode = (typeof Permission)[keyof typeof Permission]
+
+/**
+ * Does the user hold this permission at any scope? For SHOWING menus and buttons only:
+ * the backend decides what is actually allowed (and checks the scope). Never rely on this for security.
+ */
+export function can(user: CurrentUser | null | undefined, permission: PermissionCode): boolean {
+  return (user?.permissions?.[permission]?.length ?? 0) > 0
+}

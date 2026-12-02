@@ -32,7 +32,9 @@ const unauthenticatedListeners = new Set<() => void>()
 
 export function onUnauthenticated(listener: () => void): () => void {
   unauthenticatedListeners.add(listener)
-  return () => unauthenticatedListeners.delete(listener)
+  return () => {
+    unauthenticatedListeners.delete(listener)
+  }
 }
 
 // ---- call ---------------------------------------------------------------------------------
