@@ -10,6 +10,9 @@ import { useMe } from './auth/useAuth'
 import { CompaniesPage } from './organization/CompaniesPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { Outlet } from 'react-router'
+import { BranchDetailPage } from './organization/BranchDetailPage'
+import { CompanyDetailPage } from './organization/CompanyDetailPage'
 
 /**
  * Who sees what:
@@ -51,13 +54,17 @@ export default function App() {
       <Route element={<AppLayout user={me.data} />}>
         <Route index element={<HomePage />} />
         <Route
-          path="companies/*"
+          path="companies"
           element={
             <RequirePermission permission={Permission.ORGANIZATION_READ}>
-              <CompaniesPage />
+              <Outlet />
             </RequirePermission>
           }
-        />
+        >
+          <Route index element={<CompaniesPage />} />
+          <Route path=":companyId" element={<CompanyDetailPage />} />
+          <Route path=":companyId/branches/:branchId" element={<BranchDetailPage />} />
+        </Route>
         <Route path="account/password" element={<ChangePasswordPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

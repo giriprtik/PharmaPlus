@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Permission, can } from './permissions'
+import { Permission, can, hasGlobal } from './permissions'
 import type { CurrentUser } from './useAuth'
 
 const user = {
@@ -21,5 +21,11 @@ describe('can', () => {
 
   it('is false when nobody is logged in', () => {
     expect(can(null, Permission.ORGANIZATION_READ)).toBe(false)
+  })
+
+  it('hasGlobal needs a GLOBAL scope', () => {
+    expect(hasGlobal(user, Permission.ORGANIZATION_READ)).toBe(false)     // held, but only for COMPANY 7
+    const admin = { ...user, permissions: { 'organization.read': [{ level: 'GLOBAL' }] } } as unknown as CurrentUser
+    expect(hasGlobal(admin, Permission.ORGANIZATION_READ)).toBe(true)
   })
 })

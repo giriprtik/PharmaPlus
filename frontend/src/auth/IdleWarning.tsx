@@ -40,7 +40,7 @@ export function IdleWarning() {
       open={warn}
       title={t('idle.title')}
       closable={false}
-      maskClosable={false}
+      mask={{ closable: false }}
       okText={t('idle.stay')}
       cancelText={t('idle.logout')}
       onOk={staySignedIn}

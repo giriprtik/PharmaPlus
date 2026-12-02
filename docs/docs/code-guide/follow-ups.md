@@ -63,7 +63,7 @@ Decisions: [ADR-011](../adr/ADR-011-browser-sessions.md) sessions · [ADR-012](.
 | F55 | Write login success, failure and lock events to `audit_log`; then remove `AppUser.recordFailedLogin` duplication | No history of security events today | Step 5 (with F22) |
 | F56 | Admin "unlock user" + view lock status in user management | Lockout can be used to block a known user (DoS) | User admin endpoints |
 | F57 | Block common/breached passwords with a bundled offline list (no external calls) | "Password@123" passes today | Before first customer |
-| F58 | Scope-filtered lists: `GET /companies` for non-GLOBAL users, and branch/location lists showing only in-scope rows | Lists are GLOBAL-only or whole-company today | With the UI step |
+| F58 | Scope-filtered lists: `GET /companies` for non-GLOBAL users, and branch/location lists showing only in-scope rows | Lists are GLOBAL-only or whole-company today | With the UI step | Frontend: scope-aware buttons (show Edit only where the user's scope covers the record)
 | F59 | Actuator on an internal-only `management.server.port`; expose `metrics`/`prometheus` there only if needed | Defence in depth for cloud deployment | Deployment ADR |
 | F60 | Break-glass runbook: reset one admin to a temporary password + must-change when no admin can log in | Bootstrap only runs on an empty user table | Before first customer |
 | F61 | Describe problem-JSON error responses (4xx/5xx with `code`) in the OpenAPI document | Generated clients can type errors too | With the API client or later |

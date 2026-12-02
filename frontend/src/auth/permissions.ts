@@ -20,3 +20,8 @@ export type PermissionCode = (typeof Permission)[keyof typeof Permission]
 export function can(user: CurrentUser | null | undefined, permission: PermissionCode): boolean {
   return (user?.permissions?.[permission]?.length ?? 0) > 0
 }
+
+/** Held at GLOBAL scope? (e.g. creating companies is GLOBAL-only on the backend.) UI only. */
+export function hasGlobal(user: CurrentUser | null | undefined, permission: PermissionCode): boolean {
+    return user?.permissions?.[permission]?.some((scope) => scope.level === 'GLOBAL') ?? false
+}
