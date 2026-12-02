@@ -59,10 +59,22 @@ network failure → `NETWORK_ERROR`.
 - [ ] Never `refetchInterval` with the session (keeps it alive forever, F53).
 - [ ] New backend permission → add it to `Permission` in the same PR.
 
+## Login page (Step 5, File 7): `src/auth/LoginPage.tsx`, `src/api/errorMessage.ts`
+- Ant Design form; required + max lengths mirror `IdentityLimits` (50 / 128).
+- Errors by `code` via `errorMessageKey()` → translated text. Every login failure shows the same message + a policy hint.
+- On failure: password cleared, username kept. Double-submit guarded.
+- `App.tsx` is temporary: loading → login → "signed in" → sign out. Replaced by routing in File 9.
+
+### Before you change it
+- [ ] Never display `error.detail` or distinguish failure causes on the login page.
+- [ ] Keep `autoComplete="username"` / `"current-password"`.
+
 ## Frontend tests
 Vitest + jsdom (`npm test`, also in CI). `src/api/client.test.ts`: GET data; CSRF header on writes; token fetched when
 missing; problem → `ApiError`; CSRF retry once; `UNAUTHENTICATED` notifies (wrong password doesn't); network error.
 `useAuth.test.tsx`: me null/user, login clears cache, logout clears even on failure, session end clears; `permissions.test.ts`: `can()`.
+Test helpers in `src/test/`: `setup.ts` (i18n + matchMedia for Ant Design), `http.ts` (fetch stubs, CSRF cookie), `render.tsx` (`renderWithProviders`). `LoginPage.test.tsx`: required fields, failed login, success; `errorMessage.test.ts`.
+`setup.ts` also runs Testing Library's `cleanup()` after each test (we don't use Vitest globals).
 
 ## Frontend follow-ups
 | # | Item | When |

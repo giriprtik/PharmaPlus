@@ -18,5 +18,6 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',          // gives tests document.cookie, like a browser
+    setupFiles: ['./src/test/setup.ts'],
   },
 })
