@@ -19,3 +19,11 @@ Object.defineProperty(window, 'matchMedia', {
     dispatchEvent: () => false,
   }),
 })
+
+// Ant Design's TextArea and Modal watch element sizes; jsdom has no ResizeObserver.
+class ResizeObserverStub {
+    observe() { /* no layout in jsdom */ }
+    unobserve() { /* no layout in jsdom */ }
+    disconnect() { /* no layout in jsdom */ }
+  }
+  globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver

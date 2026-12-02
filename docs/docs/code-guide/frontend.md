@@ -81,6 +81,24 @@ network failure → `NETWORK_ERROR`.
 - [ ] New backend password rule → add it to `PASSWORD_RULES` + `password.rules.*` in the same PR.
 - [ ] Never hard-code the minimum length.
 
+## Organization screens (Step 5, File 10a): `src/organization/`
+| File | Role |
+| --- | --- |
+| `orgApi.ts` | TanStack Query hooks; keys mirror the URL hierarchy (`['companies', c, 'branches', b, 'locations']`) |
+| `types.ts` | aliases of generated schema types; `LOCATION_TYPES`, `NO_SALE_TYPES` (mirrors backend) |
+| `CompaniesPage`, `CompanyDetailPage`, `BranchDetailPage` | list → company (+ branches) → branch (+ locations) |
+| `CompanyFormModal`, `BranchFormModal`, `LocationFormModal` | create/edit; code/PAN/type fixed after creation; `active` only when editing |
+| `useOrgRules.ts` | browser checks mirroring backend rules |
+| `components/PageTitle`, `components/StatusTag` | shared page heading and Active/Inactive tag |
+
+**Conflicts (409 `CONCURRENT_MODIFICATION`):** the mutation reloads the record; the form's `key` includes the version, so it
+refills with the latest values and shows the translated message. **Errors** map by code in `api/errorMessage.ts`.
+
+### Before you change it
+- [ ] Forms send `version` from the record the user saw, never a freshly fetched one.
+- [ ] New backend error code → add it to `errorMessage.ts` + `en.ts`.
+- [ ] Changing `LocationType.canAllowSale()` → update `NO_SALE_TYPES`.
+
 ## Frontend tests
 Vitest + jsdom (`npm test`, also in CI). `src/api/client.test.ts`: GET data; CSRF header on writes; token fetched when
 missing; problem → `ApiError`; CSRF retry once; `UNAUTHENTICATED` notifies (wrong password doesn't); network error.
@@ -88,6 +106,8 @@ missing; problem → `ApiError`; CSRF retry once; `UNAUTHENTICATED` notifies (wr
 Test helpers in `src/test/`: `setup.ts` (i18n + matchMedia for Ant Design), `http.ts` (fetch stubs, CSRF cookie), `render.tsx` (`renderWithProviders`). `LoginPage.test.tsx`: required fields, failed login, success; `errorMessage.test.ts`.
 `setup.ts` also runs Testing Library's `cleanup()` after each test (we don't use Vitest globals).
 `ChangePasswordPage.test.tsx`: mismatch, wrong current, policy checklist, success; `passwordPolicy.test.ts`
+Query inside dialogs with within(await screen.findByRole('dialog')): table headers can share labels with form fields
+`CompaniesPage.test.tsx`: list, button visibility, limited access, duplicate-code error; `routeFetch()` helper answers stubbed calls by "METHOD /path".
 
 ## Frontend follow-ups
 | # | Item | When |
