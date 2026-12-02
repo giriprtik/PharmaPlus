@@ -9,11 +9,6 @@ spring:
   flyway:
     password: "ChangeMe_Migrator#2026"
 
-management:
-  endpoint:
-    health:
-      show-details: always   # local only: shows the "db" component in /actuator/health
-
 logging:
   level:
     org.flywaydb: info

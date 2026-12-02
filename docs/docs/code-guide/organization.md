@@ -296,3 +296,29 @@ Errors: see `OrganizationService` rules and `GlobalExceptionHandler`.
 - [ ] ⚠️ **No authentication yet** (gap G1). Never expose this beyond your machine before Step 4.
 - [ ] **PUT replaces every editable field.** Omitted optional fields become `null` (that's how B6 in the
       live walkthrough wiped phone/email). Clients must load the current record and send all fields back.
+
+---
+
+## `OrganizationAccessRules`, `JdbcOrganizationHierarchy`
+**Added in:** Step 4, File 11
+
+| Endpoint | Permission | Mode |
+| --- | --- | --- |
+| `GET /companies` | `organization.read` | GLOBAL only (F58) |
+| `POST /companies` | `organization.company.manage` | GLOBAL only |
+| `GET /{c}`, `GET /{c}/branches` | `organization.read` | READ company c |
+| `PUT /{c}` | `organization.company.manage` | MANAGE company c |
+| `POST /{c}/branches` | `organization.branch.manage` | MANAGE company c |
+| `GET /{c}/branches/{b}`, `GET …/{b}/locations` | `organization.read` | READ branch b |
+| `PUT /{c}/branches/{b}` | `organization.branch.manage` | MANAGE branch b |
+| `POST …/{b}/locations` | `organization.location.manage` | MANAGE branch b |
+| `GET …/locations/{l}` | `organization.read` | READ location l |
+| `PUT …/locations/{l}` | `organization.location.manage` | MANAGE location l |
+| anything else under `/companies` | | denied |
+
+`JdbcOrganizationHierarchy` answers "is branch/location X inside Y?" (PK lookups) for READ looking up.
+
+### Before you change it
+- [ ] New endpoint → new rule here + test; otherwise it's 403 for everyone.
+- [ ] Never load a child by its ID alone: always parent-scoped (URL IDs are only claims).
+- [ ] Organization IDs must stay `Long` path variables: a non-numeric ID is let through security because MVC rejects it with 400.

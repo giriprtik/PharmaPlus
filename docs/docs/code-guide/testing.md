@@ -261,3 +261,34 @@ JDK cookie manager won't send `Secure` cookies over http.
 | `noOneLoggedInIsSystem` / `anonymousIsSystem` | no user → `system` |
 | `loggedInUserIsTheirUsername` | user → username |
 | `apiWritesAreStampedWithTheLoggedInUser` | real HTTP write → `created_by`/`updated_by` = `test.admin` in response and DB |
+
+---
+
+## `ScopeAccessTest`, `OrganizationAccessIntegrationTest`
+**Added in:** Step 4, File 11
+
+`ScopeAccessTest` covers every scope level × READ/MANAGE with a fake hierarchy. `OrganizationAccessIntegrationTest` uses
+custom principals (`createSession`) and empty write bodies: **400 = past security, 403 = stopped**.
+
+| Test | Proves |
+| --- | --- |
+| `globalStaffCanRead_butNotCreate_andDenialIsProblemJson` | read vs manage; 403 `ACCESS_DENIED` |
+| `companyScopedUserReadsOwnCompanyOnly` | scope boundary |
+| `listingAllCompaniesNeedsGlobalRead` | list rule |
+| `branchManagerAtCompanyA_canCreateBranchesThereOnly` | manage + scope |
+| `companyManagerCanUpdateOwnCompanyOnly` | PUT rule |
+| `noPermissionsMeansNoAccess` | empty principal |
+| `unknownOrganizationUrlsAreDenied_evenForAdmin` | fail-closed catch-all |
+
+---
+
+## `ActuatorSecurityIntegrationTest`
+**Added in:** Step 4, File 12
+
+| Test | Proves |
+| --- | --- |
+| `anonymousHealthIsStatusOnly` | no details for the public |
+| `userWithoutThePermissionGetsStatusOnly` | logged in is not enough |
+| `userWithHealthDetailsPermissionSeesTheDatabase` | the permission unlocks details |
+| `livenessAndReadinessArePublic` | probes work for load balancers |
+| `otherActuatorEndpointsDoNotExist_evenForAdmin` | `env`, `beans`, `heapdump`, `configprops` are 404 |

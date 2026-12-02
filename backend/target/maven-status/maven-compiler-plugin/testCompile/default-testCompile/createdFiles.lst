@@ -15,6 +15,7 @@ np/pharmaplus/platform/DatabaseSetupIntegrationTest.class
 np/pharmaplus/identity/api/ScopeAccessTest$1.class
 np/pharmaplus/shared/persistence/AuditingIntegrationTest.class
 np/pharmaplus/shared/error/ErrorHandlingIntegrationTest.class
+np/pharmaplus/identity/internal/ActuatorSecurityIntegrationTest.class
 np/pharmaplus/organization/internal/OrganizationAccessIntegrationTest.class
 np/pharmaplus/shared/domain/MoneyTest.class
 np/pharmaplus/identity/internal/AuthIntegrationTest.class

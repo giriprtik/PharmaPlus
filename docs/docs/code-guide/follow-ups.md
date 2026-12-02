@@ -63,6 +63,8 @@ Decisions: [ADR-011](../adr/ADR-011-browser-sessions.md) sessions · [ADR-012](.
 | F55 | Write login success, failure and lock events to `audit_log`; then remove `AppUser.recordFailedLogin` duplication | No history of security events today | Step 5 (with F22) |
 | F56 | Admin "unlock user" + view lock status in user management | Lockout can be used to block a known user (DoS) | User admin endpoints |
 | F57 | Block common/breached passwords with a bundled offline list (no external calls) | "Password@123" passes today | Before first customer |
+| F58 | Scope-filtered lists: `GET /companies` for non-GLOBAL users, and branch/location lists showing only in-scope rows | Lists are GLOBAL-only or whole-company today | With the UI step |
+| F59 | Actuator on an internal-only `management.server.port`; expose `metrics`/`prometheus` there only if needed | Defence in depth for cloud deployment | Deployment ADR |
 
 ## Business questions
 ### Open

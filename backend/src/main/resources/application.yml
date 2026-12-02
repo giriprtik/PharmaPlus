@@ -55,7 +55,13 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health                     # nothing else is reachable over HTTP
+  endpoint:
+    health:
+      show-details: when-authorized
+      roles: system.health.details          # checked against our permission authorities
+      probes:
+        enabled: true                       # /actuator/health/liveness and /readiness
 
 # Our own settings live under "pharmaplus". Profiles switch features on (Rev 2, section 1).
 pharmaplus:

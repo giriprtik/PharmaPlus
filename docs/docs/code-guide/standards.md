@@ -90,6 +90,9 @@ database and make later migrations impossible to write.
 - Browser auth = server-side session cookie (HttpOnly, Secure, SameSite=Strict) + CSRF header on writes. SPA and API share one origin; no CORS.
 - Passwords: min length (setting), max 72 bytes UTF-8, not containing the username; no complexity rules or expiry.
 - Any credential change ends the user's other sessions and rotates the current session ID.
+- Every endpoint has an explicit rule in its module's `HttpAuthorizationRules`; each module ends with `denyAll()` for its prefix.
+- Code checks permissions + scopes (`ScopeAccess`), never role names. Children are always loaded through their parent.
+- Actuator: only `health` is exposed; details need `system.health.details`; probes are public and status-only.
 
 ## 4. Code
 - Package per module: `np.pharmaplus.<module>` with `api` (public contract: DTOs, enums, limits, service

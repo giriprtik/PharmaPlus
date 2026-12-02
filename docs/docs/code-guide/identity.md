@@ -47,6 +47,15 @@ Sessions live in the database: they survive restarts and can be revoked per user
 | `pharmaplus.security.cookie-secure` | `true` | `false` only in local yml |
 | `server.servlet.session.cookie.*` | `PP_SESSION`, HttpOnly, SameSite=Strict | session cookie flags |
 
+### Actuator (Step 4, File 12)
+| Key | Value | Why |
+| --- | --- | --- |
+| `management.endpoints.web.exposure.include` | `health` | nothing else exists over HTTP |
+| `management.endpoint.health.show-details` | `when-authorized` | details only for `system.health.details` |
+| `management.endpoint.health.roles` | `system.health.details` | matched against permission authorities |
+| `management.endpoint.health.probes.enabled` | `true` | public `/liveness`, `/readiness` (status only) |
+Never expose `env`, `heapdump`, `configprops` or `loggers`.
+
 ### Before you change it
 - [ ] A new public path is a security decision: add it to the table above and give it a test.
 - [ ] Never disable CSRF for browser endpoints. API clients (F21) get a separate chain.
@@ -305,3 +314,20 @@ Order: verify current (wrong → counted, 422) → policy → save → end OTHER
 - [ ] New secret-carrying DTOs mask `toString()`.
 - [ ] Don't add to the gate's allow-list without a test.
 - [ ] Never rotate the session ID before ending other sessions.
+
+---
+
+## Module authorization: `HttpAuthorizationRules`, `ScopeTarget`, `ScopeAccess`, `OrganizationHierarchy`
+**Paths:** `backend/src/main/java/np/pharmaplus/identity/api/`
+**Added in:** Step 4, File 11
+
+Each module provides an `HttpAuthorizationRules` bean (its URLs → permission + scope rule, ending in `denyAll()` for its prefix).
+`SecurityConfig` applies them all before `anyRequest().authenticated()`.
+
+`ScopeAccess.covers(scopes, target, mode, hierarchy)`:
+| Scope | MANAGE covers | READ also covers |
+| --- | --- | --- |
+| GLOBAL | everything | |
+| COMPANY c | c and everything in it | |
+| BRANCH b | b and its locations | b's company |
+| LOCATION l | l only | l's branch and company |
