@@ -105,6 +105,18 @@ Minimum password length: 10 (current default) or 15 (NIST for password-only logi
 | — | Volumes | ~10k–100k audit rows; < 1,000 customers per location (F22) |
 | — | Backups | Daily |
 
+## Before the first customer deployment (release gate)
+| Item | Why |
+| --- | --- |
+| G6 rate limiting on login and the API (per IP + per user) | lockout alone can't stop distributed guessing or bcrypt CPU exhaustion |
+| F52 TLS proxy + forward headers | HSTS, Secure CSRF cookie |
+| F57 common/breached password list | policy alone allows "Password@123" |
+| F59 actuator on an internal port | defence in depth |
+| F60 break-glass admin reset runbook | recovery when no admin can log in |
+| F51 runbook: clear SPRING_SESSION when the principal changes | avoid broken sessions after upgrades |
+| F34 end sessions on role change / deactivation | revocation takes effect immediately |
+| Bootstrap variables removed after first start | temporary password must not linger |
+
 ## Done
 | # | Item | Closed in |
 | --- | --- | --- |

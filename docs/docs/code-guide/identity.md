@@ -4,6 +4,11 @@ Users, roles, permissions, scopes, login and sessions. Package: `np.pharmaplus.i
 Decision record: [ADR-011 Browser sessions](../adr/ADR-011-browser-sessions.md).
 
 ---
+> **How a request is secured (read this first)**
+> `SessionRepositoryFilter` (load session from SQL Server) → `SecurityContextHolderFilter` → `AbsoluteSessionTimeoutFilter`
+> → `CsrfFilter` (writes) → `AuthorizationFilter` (public paths, then each module's `HttpAuthorizationRules`, then "logged in")
+> → `PasswordChangeRequiredFilter` → controller. Any rejection → `ProblemSecurityHandlers` → `GlobalExceptionHandler` (problem JSON).
+> Login: `AuthController` → `AuthenticationManager` (`IdentityUserDetailsService` + bcrypt) → session ID + CSRF rotation → `LoginAttemptService`.
 
 ## `V003__spring_session.sql`
 **Path:** `backend/src/main/resources/db/migration/V003__spring_session.sql`

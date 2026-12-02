@@ -102,6 +102,10 @@ cd backend
 ./mvnw test -Dtest=ErrorHandlingIntegrationTest   # one class
 ```
 What each test covers: [docs/code-guide/testing.md](docs/code-guide/testing.md).
+
+## Running the frontend
+Backend on 8080 first, then: `cd frontend && npm install && npm run dev` → open http://localhost:5173.
+
 ---
 ## First start of a new installation
 1. Set `PP_BOOTSTRAP_ADMIN_USERNAME` (a personal admin name, e.g. `ramesh.admin`) and `PP_BOOTSTRAP_ADMIN_PASSWORD`
@@ -120,13 +124,15 @@ cloud-first), [ADR-013](docs/adr/ADR-013-configurable-product.md) (rules in code
 | 1 | Skeleton, SQL Server in Docker, Flyway, two DB logins | Boot, config, migrations, least privilege | ✅ Done |
 | 2 | Shared kernel: `Money`, `Qty`, `BaseEntity`, `Clock`, auditing, error handling, Testcontainers | Value objects, JPA auditing, RFC 7807 | ✅ Done |
 | 3 | Organization: company, branch, location + schema guard | Full vertical slice | ✅ Done |
-| 4 | Identity & security: users, roles, scoped grants, session login (idle 10 min / max 24 h), lockout, 401/403, permissions on every endpoint, first-admin bootstrap; API-client auth designed | Spring Security, sessions, `@PreAuthorize` | 🚧 In progress |
-| 5 | Platform: **settings module** (admin-configurable), audit trail + archiving plan, correlation ID, BS calendar & fiscal year, `doc_series` numbering | Typed settings, AOP, AD↔BS, `UPDLOCK` | |
-| 6 | Product master: generics, products, units of measure, pack units, barcodes, custom fields | Aggregates, unit conversion | |
-| 7 | Inventory engine: batch, stock ledger, FEFO, near-expiry, transfers, counts, `UnitCost` | Transactions, locking, concurrency | |
-| 8 | Purchase: PO, GRN posting, supplier returns | Posting template, idempotency, outbox | |
-| 9 | **Release 1 business** (pending Q14: retail POS + IRD-compliant billing recommended) | Pricing, rounding-once, payments, printing | |
-| 10+ | Wholesale (credit policy, challan-first), hospital (integration API, ward modes, narcotics), full accounting, IRD/CBMS, import tools, admin panel UI | Reusing the engine | |
+| 4 | Identity & security: users, roles, scoped grants, session login (idle 10 min / max 24 h), lockout, password policy + forced change, problem JSON for 401/403, permission + scope rules on every endpoint, actuator lockdown, first-admin bootstrap | Spring Security, sessions, CSRF, URL rules with scopes | ✅ Done |
+| 5 | **React foundation:** Vite + React + TypeScript, API client (CSRF, problem JSON), login, forced change-password, idle-timeout handling, app shell with menu by permission, company/branch/location screens | SPA auth with cookies, typed API client, data fetching | 🚧 In progress |
+| 6 | User administration (API + screens): users, roles, grants, admin reset, deactivate, unlock, end sessions on change, scope-filtered lists (F34, F56, F58, F60) | Admin workflows, session revocation | |
+| 7 | Platform: **settings module** (admin-configurable), audit trail + archiving plan, correlation ID, BS calendar & fiscal year, `doc_series` numbering | Typed settings, AOP, AD↔BS, `UPDLOCK` | |
+| 8 | Product master: generics, products, units of measure, pack units, barcodes, custom fields | Aggregates, unit conversion | |
+| 9 | Inventory engine: batch, stock ledger, FEFO, near-expiry, transfers, counts, `UnitCost` | Transactions, locking, concurrency | |
+| 10 | Purchase: PO, GRN posting, supplier returns | Posting template, idempotency, outbox | |
+| 11 | **Release 1 business** (pending Q14: retail POS + IRD-compliant billing recommended) | Pricing, rounding-once, payments, printing | |
+| 12+ | Wholesale (credit policy, challan-first), hospital (integration API + API-client auth F21, ward modes, narcotics), full accounting, IRD/CBMS, import tools, project explorer page | Reusing the engine | |
 
 Detailed design for every step: [docs/architecture/PharmaPlus_Architecture.md](docs/architecture/PharmaPlus_Architecture.md) (§10.3 build order).
 What each file does: [docs/code-guide/README.md](docs/code-guide/README.md).
