@@ -22,11 +22,16 @@ async function fetchMe(): Promise<CurrentUser | null> {
   }
 }
 
-/** Forget everything about the previous user (shared counter PCs!) and mark the app logged out. */
-export function endSession(queryClient: QueryClient) {
-  queryClient.clear()
-  queryClient.setQueryData(ME_KEY, null)
-}
+/** Drop every cached query except "me". Never remove "me": screens are subscribed to it (removing it breaks updates or loops). */
+function removeAllExceptMe(queryClient: QueryClient) {
+    queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== ME_KEY[0] })
+  }
+  
+  /** Forget everything about the previous user (shared counter PCs!) and mark the app logged out. */
+  export function endSession(queryClient: QueryClient) {
+    removeAllExceptMe(queryClient)
+    queryClient.setQueryData(ME_KEY, null)
+  }
 
 export function useMe() {
   return useQuery({ queryKey: ME_KEY, queryFn: fetchMe })
@@ -37,7 +42,7 @@ export function useLogin() {
   return useMutation({
     mutationFn: (body: LoginRequest) => call(() => api.POST('/api/v1/auth/login', { body })),
     onSuccess: (user) => {
-      queryClient.clear()                    // nothing from a previous user survives a new login
+      removeAllExceptMe(queryClient)         // nothing from a previous user survives a new login
       queryClient.setQueryData(ME_KEY, user)
     },
   })
@@ -62,5 +67,14 @@ export function useChangePassword() {
 /** Mount ONCE (AuthEvents): when any call reports UNAUTHENTICATED, drop all cached data. */
 export function useSessionEndedListener() {
   const queryClient = useQueryClient()
-  useEffect(() => onUnauthenticated(() => endSession(queryClient)), [queryClient])
+  useEffect(
+    () =>
+      onUnauthenticated(() => {
+        // Only a session that WAS active can end. While logged out, a 401 is just "not logged in".
+        if (queryClient.getQueryData(ME_KEY)) {
+          endSession(queryClient)
+        }
+      }),
+    [queryClient],
+  )
 }
