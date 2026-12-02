@@ -58,11 +58,36 @@ network failure → `NETWORK_ERROR`.
 ### Before you change it
 - [ ] Never `refetchInterval` with the session (keeps it alive forever, F53).
 - [ ] New backend permission → add it to `Permission` in the same PR.
+- [ ] `endSession` keeps the `me` query (removing a loading `me` restarts it → loop); the listener only ends a session that was active.
+- [ ] Never `queryClient.clear()` or remove the `me` query: screens subscribe to it. Use `removeAllExceptMe()` + `setQueryData(ME_KEY, …)`.
+
+## Login page (Step 5, File 7): `src/auth/LoginPage.tsx`, `src/api/errorMessage.ts`
+- Ant Design form; required + max lengths mirror `IdentityLimits` (50 / 128).
+- Errors by `code` via `errorMessageKey()` → translated text. Every login failure shows the same message + a policy hint.
+- On failure: password cleared, username kept. Double-submit guarded.
+- `App.tsx` is temporary: loading → login → "signed in" → sign out. Replaced by routing in File 9.
+
+### Before you change it
+- [ ] Never display `error.detail` or distinguish failure causes on the login page.
+- [ ] Keep `autoComplete="username"` / `"current-password"`.
+
+## Change password (Step 5, File 8): `src/auth/ChangePasswordPage.tsx`, `src/auth/passwordPolicy.ts`
+- Shown **instead of the app** while `me.mustChangePassword` (forced); voluntary use from the user menu in File 9.
+- Confirm mismatch checked in the browser; `CURRENT_PASSWORD_INCORRECT` → error on that field;
+  `PASSWORD_POLICY_VIOLATION` → translated checklist using the server's `minLength` / `maxBytes`.
+- On success: `useChangePassword` stores the refreshed user → app opens; toast "Password changed."
+
+### Before you change it
+- [ ] New backend password rule → add it to `PASSWORD_RULES` + `password.rules.*` in the same PR.
+- [ ] Never hard-code the minimum length.
 
 ## Frontend tests
 Vitest + jsdom (`npm test`, also in CI). `src/api/client.test.ts`: GET data; CSRF header on writes; token fetched when
 missing; problem → `ApiError`; CSRF retry once; `UNAUTHENTICATED` notifies (wrong password doesn't); network error.
 `useAuth.test.tsx`: me null/user, login clears cache, logout clears even on failure, session end clears; `permissions.test.ts`: `can()`.
+Test helpers in `src/test/`: `setup.ts` (i18n + matchMedia for Ant Design), `http.ts` (fetch stubs, CSRF cookie), `render.tsx` (`renderWithProviders`). `LoginPage.test.tsx`: required fields, failed login, success; `errorMessage.test.ts`.
+`setup.ts` also runs Testing Library's `cleanup()` after each test (we don't use Vitest globals).
+`ChangePasswordPage.test.tsx`: mismatch, wrong current, policy checklist, success; `passwordPolicy.test.ts`
 
 ## Frontend follow-ups
 | # | Item | When |

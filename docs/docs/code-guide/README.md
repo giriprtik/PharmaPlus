@@ -31,7 +31,7 @@ because test-scoped dependencies (`<scope>test</scope>` in `pom.xml`) are only v
 | Testing | [testing.md](testing.md) | `AbstractIntegrationTest` (incl. `asAdmin`), `DatabaseSetupIntegrationTest`, `ErrorHandlingIntegrationTest`, `SchemaGuardIntegrationTest`, `PasswordConfigTest`, `IdentityUserDetailsServiceIntegrationTest`, `AbsoluteSessionTimeoutFilterTest`, `SecurityConfigIntegrationTest`, `AuthIntegrationTest`, `PasswordPolicyTest`, `PasswordChangeIntegrationTest`, `JpaAuditingConfigTest`, `AuditingIntegrationTest`, `ScopeAccessTest`, `OrganizationAccessIntegrationTest`, `ActuatorSecurityIntegrationTest`, `FirstAdminBootstrapTest`, `ApiDocsDisabledIntegrationTest`, `ApiDocsEnabledIntegrationTest` |
 | Standards | [standards.md](standards.md) | (rules for every file) |
 | Follow-ups | [follow-ups.md](follow-ups.md) | open decisions, deferred work, business questions |
-| Frontend | [frontend.md](frontend.md) | `vite.config.ts` (dev proxy), `App.tsx` (temporary), `index.css`, `theme.ts`, `AppProviders`, `i18n/` (`en.ts`, `index.ts`, `i18next.d.ts`), `api/` (`schema.d.ts`, `client.ts`, `csrf.ts`, `errors.ts`), `auth/` (`useAuth`, `permissions`, `AuthEvents`), `queryClient.ts` |
+| Frontend | [frontend.md](frontend.md) | `vite.config.ts` (dev proxy), `App.tsx` (temporary), `index.css`, `theme.ts`, `AppProviders`, `i18n/` (`en.ts`, `index.ts`, `i18next.d.ts`), `api/` (`schema.d.ts`, `client.ts`, `csrf.ts`, `errors.ts`), `auth/` (`useAuth`, `permissions`, `AuthEvents`), `queryClient.ts`, `LoginPage`,, `ChangePasswordPage`, `passwordPolicy.ts`, `errorMessage.ts`, `test/` helpers |
 | CI & dependencies | [ci.md](ci.md) | `.github/workflows/ci.yml`, `.github/dependabot.yml`, `.gitattributes`, branch ruleset |
 
 ## Section template

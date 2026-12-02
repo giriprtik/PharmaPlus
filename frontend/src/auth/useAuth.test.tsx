@@ -90,4 +90,33 @@ describe('auth state', () => {
     expect(queryClient.getQueryData(ME_KEY)).toBeNull()
     expect(queryClient.getQueryData(['companies'])).toBeUndefined()
   })
+
+  it('a logged-out start asks the server once, not in a loop', async () => {
+    fetchMock.mockImplementation(async () => json(401, { status: 401, code: 'UNAUTHENTICATED' }))
+    const { wrapper } = setup()
+
+    const { result } = renderHook(() => {
+      useSessionEndedListener()
+      return useMe()
+    }, { wrapper })
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    await new Promise((resolve) => setTimeout(resolve, 100))     // give a loop the chance to show itself
+    expect(result.current.data).toBeNull()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('a screen watching useMe updates right after login (no refresh needed)', async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(401, { status: 401, code: 'UNAUTHENTICATED' }))   // initial GET /me
+      .mockResolvedValueOnce(json(200, RAM))                                          // POST /login
+    const { wrapper } = setup()
+
+    const { result } = renderHook(() => ({ me: useMe(), login: useLogin() }), { wrapper })
+    await waitFor(() => expect(result.current.me.data).toBeNull())
+
+    await act(() => result.current.login.mutateAsync({ username: 'ram', password: 'Correct-Horse-1' }))
+
+    await waitFor(() => expect(result.current.me.data).toMatchObject({ username: 'ram' }))
+  })
 })
