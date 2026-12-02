@@ -13,6 +13,8 @@
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/AppUserRepository.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/AuthController.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/AuthenticationConfig.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/BootstrapAdminProperties.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/FirstAdminBootstrap.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/IdentityUserDetailsService.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/LoginAttemptService.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/LoginPolicyProperties.java

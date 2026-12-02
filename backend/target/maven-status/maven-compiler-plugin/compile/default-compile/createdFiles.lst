@@ -43,6 +43,7 @@ np/pharmaplus/shared/domain/BaseEntity.class
 np/pharmaplus/organization/api/CompanyDtos.class
 np/pharmaplus/identity/internal/Permission.class
 np/pharmaplus/identity/internal/IdentityUserDetailsService.class
+np/pharmaplus/identity/internal/FirstAdminBootstrap.class
 np/pharmaplus/identity/internal/Role.class
 np/pharmaplus/organization/internal/OrganizationService.class
 np/pharmaplus/shared/domain/Money.class
@@ -53,6 +54,7 @@ np/pharmaplus/identity/internal/PasswordPolicyProperties.class
 np/pharmaplus/shared/error/BusinessException.class
 np/pharmaplus/identity/api/AuthDtos$LoginRequest.class
 np/pharmaplus/shared/persistence/JpaAuditingConfig.class
+np/pharmaplus/identity/internal/BootstrapAdminProperties.class
 np/pharmaplus/identity/internal/LoginAttemptService.class
 np/pharmaplus/identity/api/IdentityErrors.class
 np/pharmaplus/identity/api/IdentityLimits.class
@@ -74,4 +76,5 @@ np/pharmaplus/identity/api/PharmaUserPrincipal.class
 np/pharmaplus/organization/api/BranchDtos$BranchResponse.class
 np/pharmaplus/identity/internal/AuthController.class
 np/pharmaplus/identity/api/HttpAuthorizationRules.class
+np/pharmaplus/identity/internal/FirstAdminBootstrap$Outcome.class
 np/pharmaplus/organization/api/BranchDtos.class

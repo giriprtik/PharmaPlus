@@ -80,4 +80,9 @@ pharmaplus:
       lockout-duration: ${PP_LOGIN_LOCKOUT_DURATION:15m}
     password:
       min-length: ${PP_PASSWORD_MIN_LENGTH:10}
+  bootstrap:
+    admin:
+      username: ${PP_BOOTSTRAP_ADMIN_USERNAME:}
+      password: ${PP_BOOTSTRAP_ADMIN_PASSWORD:}
+      display-name: ${PP_BOOTSTRAP_ADMIN_DISPLAY_NAME:System Administrator}
 

@@ -24,7 +24,8 @@ import java.util.List;
 
 /** The pieces the login endpoint uses. SecurityConfig uses the same SecurityContextRepository. */
 @Configuration
-@EnableConfigurationProperties({LoginPolicyProperties.class, PasswordPolicyProperties.class})
+@EnableConfigurationProperties({LoginPolicyProperties.class, PasswordPolicyProperties.class,
+        BootstrapAdminProperties.class})
 class AuthenticationConfig {
 
     /**
