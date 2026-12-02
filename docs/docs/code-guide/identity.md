@@ -331,3 +331,23 @@ Each module provides an `HttpAuthorizationRules` bean (its URLs → permission +
 | COMPANY c | c and everything in it | |
 | BRANCH b | b and its locations | b's company |
 | LOCATION l | l only | l's branch and company |
+
+---
+
+## First-admin bootstrap: `FirstAdminBootstrap`, `BootstrapAdminProperties`
+**Added in:** Step 4, File 13
+
+On startup, if `app_user` is empty and `PP_BOOTSTRAP_ADMIN_USERNAME` + `PP_BOOTSTRAP_ADMIN_PASSWORD` are set: creates that user as
+SYSTEM_ADMIN (GLOBAL) with **must change password**. Optional `PP_BOOTSTRAP_ADMIN_DISPLAY_NAME` (default "System Administrator").
+
+| Situation | Result |
+| --- | --- |
+| no users, configured | admin created (INFO, no password logged) |
+| no users, not configured | WARN with instructions |
+| only one variable set / bad username / weak password | **startup fails** with a clear message |
+| users exist | nothing; WARN if variables still set |
+| two instances race | one creates, the other logs INFO |
+
+### Before you change it
+- [ ] Never log or print the password (`toString()` masked; errors list rule names only).
+- [ ] The bootstrap must only ever run on an empty `app_user` table.

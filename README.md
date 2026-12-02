@@ -103,6 +103,12 @@ cd backend
 ```
 What each test covers: [docs/code-guide/testing.md](docs/code-guide/testing.md).
 ---
+## First start of a new installation
+1. Set `PP_BOOTSTRAP_ADMIN_USERNAME` (a personal admin name, e.g. `ramesh.admin`) and `PP_BOOTSTRAP_ADMIN_PASSWORD`
+   (≥ 10 characters, must not contain the username).
+2. Start the app. Look for `Created first administrator '...'` in the log.
+3. Log in with those credentials; you'll be asked to change the password immediately.
+4. **Remove both variables** from the environment / secret store.
 
 ## Roadmap
 Each step is a small vertical slice: code + tests + a code-guide section, committed and pushed.

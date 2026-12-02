@@ -292,3 +292,16 @@ custom principals (`createSession`) and empty write bodies: **400 = past securit
 | `userWithHealthDetailsPermissionSeesTheDatabase` | the permission unlocks details |
 | `livenessAndReadinessArePublic` | probes work for load balancers |
 | `otherActuatorEndpointsDoNotExist_evenForAdmin` | `env`, `beans`, `heapdump`, `configprops` are 404 |
+
+---
+
+## `FirstAdminBootstrapTest`
+**Added in:** Step 4, File 13 (unit test, Mockito, no DB)
+
+| Test | Proves |
+| --- | --- |
+| `createsAMustChangeSystemAdmin_whenNoUsersAndConfigured` | normalised username, must-change, bcrypt, SYSTEM_ADMIN GLOBAL |
+| `doesNothingWhenUsersExist` / `onlyWarnsWhenNoUsersAndNotConfigured` | safe no-ops |
+| `halfConfiguredFailsStartup` / `weakPasswordFailsStartup_withoutRevealingIt` | fail fast, no secret in the message |
+| `anotherInstanceCreatingItFirstIsNotAnError` | race between instances |
+| `propertiesNeverPrintThePassword` | masked `toString()` |
