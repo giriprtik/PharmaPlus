@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
 // Dev server proxies the backend so the browser sees ONE origin (localhost:5173).
@@ -15,5 +15,8 @@ export default defineConfig({
       '/api': { target: backend },
       '/actuator': { target: backend },
     },
+  },
+  test: {
+    environment: 'jsdom',          // gives tests document.cookie, like a browser
   },
 })

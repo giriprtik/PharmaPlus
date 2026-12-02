@@ -32,6 +32,7 @@ because test-scoped dependencies (`<scope>test</scope>` in `pom.xml`) are only v
 | Standards | [standards.md](standards.md) | (rules for every file) |
 | Follow-ups | [follow-ups.md](follow-ups.md) | open decisions, deferred work, business questions |
 | Frontend | [frontend.md](frontend.md) | `vite.config.ts` (dev proxy), `App.tsx` (temporary), `index.css`, `theme.ts`, `AppProviders`, `i18n/` (`en.ts`, `index.ts`, `i18next.d.ts`) |
+| CI & dependencies | [ci.md](ci.md) | `.github/workflows/ci.yml`, `.github/dependabot.yml`, `.gitattributes`, branch ruleset |
 
 ## Section template
 Copy this for each new file:
