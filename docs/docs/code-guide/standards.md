@@ -57,6 +57,8 @@ database and make later migrations impossible to write.
 - **No ad-hoc data fixes in production SQL.** Raw `UPDATE`s skip `version` (optimistic locking) and the
   audit columns. Data fixes go through the app, or through a reviewed script that sets
   `version = version + 1`, `updated_at = SYSUTCDATETIME()`, `updated_by = '<ticket/your name>'`.
+  - Native/JDBC writes must set `updated_at`/`updated_by` explicitly (JPA auditing doesn't see them).
+- Usernames are never renamed or reused: `*_by` columns store the username.
 
 ## 2. API
 - Base path **`/api/v1/...`**, plural nouns: `/api/v1/companies/{id}/branches`.
@@ -79,6 +81,15 @@ database and make later migrations impossible to write.
 - **Never log** passwords, tokens, full patient details, or full request bodies with personal data.
 - **Errors never leak internals** (stack traces, SQL, class names) to clients.
 - Dependencies: no `-SNAPSHOT` / unpinned versions; review CVE alerts before release.
+- **Local services listen on 127.0.0.1 only** (Docker ports `127.0.0.1:1433:1433`, `server.address: 127.0.0.1`
+  in the local profile), never on all interfaces, especially while authentication is missing.
+  - Passwords: bcrypt cost ≥ 12 via `DelegatingPasswordEncoder`; only hashes are stored; never logged.
+- Login failures never reveal whether the username exists (same message, same timing).
+- Anything stored in the session must be `Serializable`, small, and free of secrets.
+- Deny by default; every public path is listed in `SecurityConfig` and has a test.
+- Browser auth = server-side session cookie (HttpOnly, Secure, SameSite=Strict) + CSRF header on writes. SPA and API share one origin; no CORS.
+- Passwords: min length (setting), max 72 bytes UTF-8, not containing the username; no complexity rules or expiry.
+- Any credential change ends the user's other sessions and rotates the current session ID.
 
 ## 4. Code
 - Package per module: `np.pharmaplus.<module>` with `api` (public contract: DTOs, enums, limits, service
@@ -97,7 +108,8 @@ database and make later migrations impossible to write.
 - Entity `String` fields mapped to `NVARCHAR` columns carry `@Nationalized`.
 - Enums are stored with `@Enumerated(EnumType.STRING)`, never `ORDINAL` (reordering would corrupt data).
 - `toUpperCase` / `toLowerCase` on data always take `Locale.ROOT`.
-- No `@OneToMany` collections unless the parent truly owns and loads its children together.
+- - No `@OneToMany` / `@ManyToMany` collections unless the parent truly owns and loads its children together
+  (e.g. `Role.permissions`). Collections are `Set`s (not `List`s), always `LAZY`, with the justification in a comment.
 - `@ManyToOne` always declares `fetch = FetchType.LAZY` (the JPA default is EAGER → N+1 queries).
 - Lazy relationships are only touched inside a transaction; services map entities to DTOs before returning.
 - Entities don't override `toString()` with relationship fields (lazy loading from a log line).
@@ -114,7 +126,8 @@ database and make later migrations impossible to write.
 - [ ] Code-guide section added or updated in the same commit
 - [ ] Follows this page (or this page is updated, with a reason)
 - [ ] Committed; pushed at the end of the step
-
+- [ ] Every business rule has a test named after the rule and its result (`deactivatingX_withY_is422`)
+- [ ] Every bug found gets a regression test, marked `// Regression` with the reason
 ---
 
 ## Known production gaps (tracked, not forgotten)

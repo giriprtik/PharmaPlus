@@ -257,7 +257,9 @@ Every entity extending `BaseEntity`, automatically via `AuditingEntityListener`.
 
 ### Rules it guarantees
 - Audit timestamps come from the injected `Clock` (UTC), so they can be tested with `Clock.fixed`.
-- `created_by` / `updated_by` are never null (currently `"system"`).
+**Auditor (Step 4, File 10):** the logged-in user's username (`Authentication.getName()`); `system` when no one is
+logged in or the user is anonymous. Native/JDBC writes bypass auditing and must set `updated_by` themselves.
+The `*_by` columns record first and last writer only; the per-change trail is `audit_log` (F22).
 
 ### Depends on (`application.yml`)
 ```yaml
@@ -399,4 +401,4 @@ Entity constructors and update methods: Company, Branch, Location; later Product
       this is the backstop. If users hit these errors, a DTO is missing a constraint.
 
 ### Tests
-`TextTest` (added with the organization tests in File 7).
+TextTest(unit):./mvnw -q test -Dtest=TextTest. Code limits vs OrganizationLimitsare also checked in SchemaGuardIntegrationTest

@@ -8,6 +8,8 @@ in the same package as the code they test.
 | Unit | `MoneyTest`, `QtyTest` | No | ms | `./mvnw -q test -Dtest='MoneyTest,QtyTest'` |
 | Integration | `*IntegrationTest` (extend `AbstractIntegrationTest`) | Yes | ~30–60 s first, then seconds | `./mvnw test` |
 
+**Test data rule:** integration tests share one database. Each test creates its own data with unique
+codes/PANs and never depends on another test or on run order.
 ---
 
 ## `AbstractIntegrationTest`
@@ -81,3 +83,181 @@ in this test) throws each kind of exception.
 
 **Before you change it:** if the JSON shape changes on purpose, update these tests *and* the
 React error handling in the same change.
+
+---
+
+## `OrganizationIntegrationTest`
+**Path:** `backend/src/test/java/np/pharmaplus/organization/internal/OrganizationIntegrationTest.java`
+**Added in:** Step 3
+
+Every organization rule through real HTTP + real SQL Server, plus database backstops as `pp_app`.
+
+| Test | Proves |
+| --- | --- |
+| `createCompany_returns201WithLocation_normalisedCode_andAuditFields` | 201, `Location`, code normalised, version 0, audit fields |
+| `timestampsInResponsesEqualWhatIsStored` | **Regression:** clock precision matches `DATETIME2(3)` |
+| `duplicateCompanyCode_ignoringCase_is409WithStableCode` | 409 `DUPLICATE_CODE`. **Regression:** `code` not overwritten by details |
+| `duplicatePan_is409` | 409 `DUPLICATE_PAN` |
+| `invalidCompany_is400ListingEveryBadField` | 400 lists all bad fields at once |
+| `staleVersion_is409_andDoesNotOverwrite` | optimistic locking end to end |
+| `missingActive_is400_neverASilentDeactivation` | `Boolean` + `@NotNull` trap |
+| `put_clearsOmittedOptionalFields` | documents PUT semantics |
+| `branchOfAnotherCompany_is404` | IDOR protection |
+| `branchUnderInactiveCompany_is422` | `PARENT_INACTIVE` |
+| `deactivatingCompanyWithActiveBranches_is422` | `HAS_ACTIVE_CHILDREN` (company) |
+| `deactivatingBranchWithActiveLocations_is422` | `HAS_ACTIVE_CHILDREN` (branch) |
+| `quarantineLocationCannotAllowSale_is422` | `SALE_NOT_ALLOWED` by type |
+| `inactiveLocationCannotAllowSale_is422` | `SALE_NOT_ALLOWED` when inactive |
+| `springMvcErrorsHaveACode_andNoFrameworkWording` | **Regression:** codes on Spring errors |
+| `appLoginCannotDeleteMasterData` | `DENY DELETE` on master tables |
+| `databaseRejectsInvalidRowsEvenWithoutJava` | CHECK constraints are the backstop |
+
+**Before you change it:**
+- Each test creates its own data with `uniqueCode()` / `uniquePan()`. Never rely on another test's rows or on order.
+- A new business rule in `OrganizationService` = a new test here, in the same commit.
+- Never delete a test marked **Regression** without understanding the bug it guards.
+
+---
+
+## `TextTest`
+**Path:** `backend/src/test/java/np/pharmaplus/shared/domain/TextTest.java`
+**Added in:** Step 3
+
+Unit tests for `Text`: normalisation, valid/invalid codes, Turkish-locale upper-casing, DTO regex agreement,
+required/optional/digits. Changes `Locale.getDefault()` temporarily and always restores it (`try/finally`).
+
+---
+
+## `SchemaGuardIntegrationTest`
+**Path:** `backend/src/test/java/np/pharmaplus/platform/SchemaGuardIntegrationTest.java`
+**Added in:** Step 3
+
+Checks the real schema (all tables, including future ones) against standards §1:
+
+| Test | Rule |
+| --- | --- |
+| `mutableTablesHaveTheBaseEntityColumns` | id/version/created_*/updated_* with exact types, NOT NULL |
+| `decimalColumnsUseTheMoneyAndQtyStorageType` | every decimal is `DECIMAL(19,4)` |
+| `noForbiddenColumnTypes` | no float/real/money/datetime/text/ntext/image |
+| `everyConstraintIsNamed` | no SQL Server auto-names (`PK__...`) |
+| `noCascadingForeignKeys` | no ON DELETE/UPDATE CASCADE |
+| `everyForeignKeyColumnIsIndexed` | an index starts with every FK column |
+| `organizationColumnLengthsMatchOrganizationLimits` | column lengths = `OrganizationLimits` |
+| `codeLimitsMatchTheSharedCodeRule` | `CODE_MIN/MAX` = `Text.code()` rule |
+
+**Before you change it:**
+- **Framework-owned tables** (Flyway, Spring Session) are excluded via `FRAMEWORK_TABLES_SQL`. Add one
+  only if a library dictates its exact schema, never to silence a failure on our own table.
+- **Pure link tables** (two FK columns + composite PK, e.g. `role_permission`) go in `LINK_TABLES`: they're
+  exempt from the BaseEntity check only. Anything with extra columns is an entity and needs BaseEntity columns.
+- **New append-only table** → add it to `APPEND_ONLY`.
+- **New module limits class** → add a `...LengthsMatch...Limits` test like the organization one.
+- **A deliberate exception** (e.g. `UnitCost` at `DECIMAL(19,6)`) needs an ADR **and** an explicit allow-list
+  entry here, never a weakened check.
+
+  ---
+
+## `PasswordConfigTest`, `IdentityUserDetailsServiceIntegrationTest`
+**Paths:** `backend/src/test/java/np/pharmaplus/identity/internal/`
+**Added in:** Step 4
+
+| Test | Proves |
+| --- | --- |
+| `hashesAreBcryptCost12WithAlgorithmPrefix` | `{bcrypt}$2a$12$` format |
+| `correctPasswordMatches_wrongDoesNot` | case-sensitive match |
+| `samePasswordGivesDifferentHashes_saltedEachTime` | salting |
+| `appUserAcceptsEncoderOutputButRejectsRawPasswords` | raw-password guard in `AppUser` |
+| `mergesPermissionsAndScopesFromAllActiveGrants` | several grants → merged permissions with scopes |
+| `usernameIsNormalisedBeforeLookup` | `" RAM "` finds `ram` |
+| `unknownOrMalformedUsernameIsNotFound_withoutSayingWhy` | same generic message |
+| `revokedGrantsGiveNoPermissions` | revocation |
+| `inactiveUserIsDisabled` / `lockedUserIsLocked` | status flags |
+| `hashIsLoadedForLoginButNeverPrinted_andErasable` | hash safety |
+| `principalSurvivesSerialization_asSpringSessionStoresIt` | **sessions in SQL Server can store the principal** |
+
+Integration tests create users with real bcrypt (cost 12), so each user takes ~0.25 s to create. Keep user counts small.
+
+---
+
+## Authenticated test requests: `asAdmin(...)` in `AbstractIntegrationTest`
+**Added in:** Step 4, File 5
+
+Tests write a logged-in session straight into Spring Session (same attributes a real login writes) and send
+`PP_SESSION` + matching `XSRF-TOKEN` cookie and `X-XSRF-TOKEN` header. Wrap any request: `asAdmin(HttpRequest.newBuilder(uri))`.
+`createSession(principal, attributes)` makes custom sessions (e.g. an expired one). File 6 adds real-login tests.
+
+## `AbsoluteSessionTimeoutFilterTest`, `SecurityConfigIntegrationTest`
+| Test | Proves |
+| --- | --- |
+| `expiredSessionIsInvalidated_andUserLoggedOut` / `sessionWithinMaxAgeIsKept` | absolute timeout boundary |
+| `firstAuthenticatedRequestStampsTheSession` / `anonymousRequestNeverCreatesASession` | stamping; no sessions for anonymous |
+| `zeroMaxAgeMeansUnlimited` | 0 = unlimited |
+| `anonymousApiRequestIs401_andCreatesNoSession` | deny by default; `NullRequestCache` |
+| `healthIsPublic` / `loggedInRequestReachesTheApi` | public path; session works |
+| `writeWithoutCsrfTokenIs403` / `writeWithCsrfTokenReachesValidation` | CSRF |
+| `sessionOlderThanMaxAgeIsRejected_andDeleted` | filter wired into the chain |
+| `timeoutsComeFromConfiguration` | 10 min idle, 24 h max |
+| `sessionCookieIsHttpOnlySecureAndSameSiteStrict` / `securityHeadersAreOnEveryResponse` | cookie flags, headers |
+
+---
+
+## `AuthIntegrationTest`
+**Path:** `backend/src/test/java/np/pharmaplus/identity/internal/AuthIntegrationTest.java`
+**Added in:** Step 4, File 6
+
+Uses the real SPA flow (`GET /csrf` → `POST /login` with the header). Cookies are parsed from `Set-Cookie` by hand, because the
+JDK cookie manager won't send `Secure` cookies over http.
+
+| Test | Proves |
+| --- | --- |
+| `csrfEndpointSetsReadableXsrfCookie` | cookie set, not HttpOnly |
+| `loginReturnsUser_setsSessionCookie_andMeWorks` | happy path, HttpOnly session cookie, `/me` |
+| `loginWithoutCsrfTokenIs403` | login CSRF protection |
+| `everyLoginFailureLooksTheSame` | wrong password / unknown / inactive / locked → identical 401, no session |
+| `loginRotatesAnExistingSessionId` | session fixation protection; old ID deleted |
+| `loginStampsLoginTime` | absolute timeout starts at login |
+| `loginRotatesCsrfToken` | new CSRF token after login |
+| `logoutEndsTheSession` | row deleted, old cookie → 401 |
+| `meWithoutSessionIs401` | `/me` is protected |
+| `invalidLoginBodyIs400_andNeverEchoesThePassword` | validation errors never contain the password |
+| `loginRequestNeverPrintsThePassword` | masked `toString()` |
+| `unreadableStoredHashIsStillAGeneric401` | a broken hash doesn't reveal the user via a 500 |
+| `databaseRejectsHashWithoutAlgorithmPrefix` | the DB constraint blocks raw hashes |
+| `fiveWrongPasswordsLockTheAccount_evenForTheRightPassword` | lockout at 5 |
+| `successResetsEarlierFailures` | success clears the count, sets `last_login_at` |
+| `expiredLockAllowsLoginAgain` | lock ends on time |
+| `failuresWhileLockedDoNotExtendTheLock` | attackers can't extend a lock |
+| `afterTheLockExpiresTheUserGetsFreshAttempts` | no instant re-lock |
+| `parallelWrongPasswordsAreAllCounted` | atomic counting |
+
+---
+
+## `PasswordPolicyTest`, `PasswordChangeIntegrationTest`
+**Added in:** Step 4, File 8
+
+| Test | Proves |
+| --- | --- |
+| `acceptsAGoodPassword` / `rejectsShortPasswords` | basics |
+| `minimumCountsCharacters_notBytes` / `maximumCountsUtf8Bytes` | Nepali text handled correctly |
+| `rejectsPasswordsContainingTheUsername_ignoringCase` / `shortUsernamesOnlyBlockAnExactMatch` | username rule |
+| `rejectsTheCurrentPassword` / `checkThrowsWithTheRulesBroken` | reuse; exception |
+| `mustChangeUserIsBlockedFromTheApi_butCanSeeMe` | the gate |
+| `changingThePasswordLiftsTheGate_andOnlyTheNewPasswordWorks` | full flow, DB columns |
+| `changingThePasswordEndsOtherSessions_keepsThisOne_andRotatesItsId` | session handling |
+| `wrongCurrentPasswordIs422_andCountsTowardLockout` | stolen-session guessing is limited |
+| `weakNewPasswordIs422WithTheBrokenRules` | violations in the response |
+| `changePasswordNeedsCsrf` | CSRF |
+| `passwordOver72BytesAtLoginIsAGenericFailure_andCounted` | never reaches bcrypt |
+| `changePasswordRequestNeverPrintsPasswords` | masked `toString()` |
+
+---
+
+## `JpaAuditingConfigTest`, `AuditingIntegrationTest`
+**Paths:** `backend/src/test/java/np/pharmaplus/shared/persistence/`
+**Added in:** Step 4, File 10
+
+| Test | Proves |
+| --- | --- |
+| `noOneLoggedInIsSystem` / `anonymousIsSystem` | no user → `system` |
+| `loggedInUserIsTheirUsername` | user → username |
+| `apiWritesAreStampedWithTheLoggedInUser` | real HTTP write → `created_by`/`updated_by` = `test.admin` in response and DB |

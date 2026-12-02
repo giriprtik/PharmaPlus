@@ -25,10 +25,11 @@ because test-scoped dependencies (`<scope>test</scope>` in `pom.xml`) are only v
 ## Index
 | Module | Doc | Files covered |
 | --- | --- | --- |
-| Shared kernel | [shared-kernel.md](shared-kernel.md) |`Money`, `Qty`, `MoneyConverter`, `QtyConverter`, `BaseEntity`,  `JpaAuditingConfig`, `ErrorCode`, `CommonErrors`, `BusinessException`, `GlobalExceptionHandler`, `Text`|
-| Testing | [testing.md](testing.md) | `AbstractIntegrationTest`, `DatabaseSetupIntegrationTest`, `ErrorHandlingIntegrationTest` |
+| Shared kernel | [shared-kernel.md](shared-kernel.md) | `Money`, `Qty`, `MoneyConverter`, `QtyConverter`, `BaseEntity`, `TimeConfig`, `JpaAuditingConfig`, `ErrorCode`, `CommonErrors`, `BusinessException`, `GlobalExceptionHandler`, `Text` |
+| Organization | [organization.md](organization.md) | `V002__organization.sql`, `LocationType`, `Company`, `Branch`, `Location`, repositories, `OrganizationLimits`, DTOs, `OrganizationErrors`, `OrganizationMapper`, `OrganizationService`, `OrganizationController`, `OrganizationIntegrationTest`, `TextTest` |
+| Identity | [identity.md](identity.md) | `V003__spring_session.sql`, `V004__identity.sql`, `V005__app_user_password_hash_check.sql`, `IdentityLimits`, `AccessScope`, `Permission`, `Role`, `AppUser`, `UserRoleScope`, repositories, `PasswordConfig`, `PharmaUserPrincipal`, `IdentityUserDetailsService`, `SecurityConfig`, `SessionPolicyProperties`, `AbsoluteSessionTimeoutFilter`, `AuthenticationConfig`, `AuthController`, `AuthDtos`, `IdentityErrors`, `LoginPolicyProperties`, `LoginAttemptService`, `PasswordPolicyProperties`, `PasswordPolicy`, `PasswordService`, `UserSessions`, `PasswordChangeRequiredFilter` |
+| Testing | [testing.md](testing.md) | `AbstractIntegrationTest` (incl. `asAdmin`), `DatabaseSetupIntegrationTest`, `ErrorHandlingIntegrationTest`, `SchemaGuardIntegrationTest`, `PasswordConfigTest`, `IdentityUserDetailsServiceIntegrationTest`, `AbsoluteSessionTimeoutFilterTest`, `SecurityConfigIntegrationTest`, `AuthIntegrationTest`, `PasswordPolicyTest`, `PasswordChangeIntegrationTest`, `JpaAuditingConfigTest`, `AuditingIntegrationTest` |
 | Standards | [standards.md](standards.md) | (rules for every file) |
-| Organization | [organization.md](organization.md) | `V002__organization.sql`, `LocationType`, `Company`, `Branch`, `Location`, repositories, `OrganizationLimits`, DTOs, `OrganizationErrors`, `OrganizationMapper`, `OrganizationService`, `OrganizationController` |
 | Follow-ups | [follow-ups.md](follow-ups.md) | open decisions, deferred work, business questions |
 
 ## Section template

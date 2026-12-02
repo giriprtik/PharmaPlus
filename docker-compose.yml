@@ -14,7 +14,7 @@ services:
       MSSQL_PID: "Express"         # behave like Express (10 GB data-file cap), our likely production edition
       TZ: "Asia/Kathmandu"
     ports:
-      - "1433:1433"
+      - "127.0.0.1:1433:1433"   # this Mac only, never the network
     volumes:
       - pp-sql-data:/var/opt/mssql
       - ./ops/sql:/ops:ro          # lets you run the setup script from inside the container

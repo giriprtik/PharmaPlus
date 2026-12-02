@@ -106,18 +106,21 @@ What each test covers: [docs/code-guide/testing.md](docs/code-guide/testing.md).
 
 ## Roadmap
 Each step is a small vertical slice: code + tests + a code-guide section, committed and pushed.
+Product decisions: [ADR-012](docs/adr/ADR-012-deployment-and-customer-isolation.md) (one installation per customer,
+cloud-first), [ADR-013](docs/adr/ADR-013-configurable-product.md) (rules in code, values in settings).
 
 | Step | Builds | You'll learn | Status |
 | --- | --- | --- | --- |
-| 1 | Skeleton, SQL Server in Docker, Flyway V001 `audit_log`, two DB logins | Boot, config, migrations, least privilege | ✅ Done |
-| 2 | Shared kernel: `Money`, `Qty`, converters, `BaseEntity`, `Clock`, auditing, error handling + first tests | Value objects, records, JPA auditing, RFC 7807, Testcontainers | ✅ Done |
-| 3 | Organization: company, branch, location (first full vertical slice) + schema guard test | Entity, repository, service, controller, DTO, validation | |
-| 4 | Identity: users, roles, permissions, scopes, login (JWT) | Spring Security, `@PreAuthorize` | |
-| 5 | Platform: audit + correlation ID + BS calendar & fiscal year + numbering (`doc_series`) | AOP, filters, AD↔BS lookup table, `UPDLOCK` | |
-| 6 | Product + pack units + generic | Aggregates, unit conversion | |
-| 7 | Batch + stock ledger + balance + FEFO allocator (+ `UnitCost` decision) | Core engine: transactions, locking, concurrency tests | |
-| 8 | Goods receipt (GRN) posting | Posting template, idempotency, outbox | |
-| 9+ | Distribution, POS, hospital profile, returns, accounting, tax reports | Reusing the engine | |
+| 1 | Skeleton, SQL Server in Docker, Flyway, two DB logins | Boot, config, migrations, least privilege | ✅ Done |
+| 2 | Shared kernel: `Money`, `Qty`, `BaseEntity`, `Clock`, auditing, error handling, Testcontainers | Value objects, JPA auditing, RFC 7807 | ✅ Done |
+| 3 | Organization: company, branch, location + schema guard | Full vertical slice | ✅ Done |
+| 4 | Identity & security: users, roles, scoped grants, session login (idle 10 min / max 24 h), lockout, 401/403, permissions on every endpoint, first-admin bootstrap; API-client auth designed | Spring Security, sessions, `@PreAuthorize` | 🚧 In progress |
+| 5 | Platform: **settings module** (admin-configurable), audit trail + archiving plan, correlation ID, BS calendar & fiscal year, `doc_series` numbering | Typed settings, AOP, AD↔BS, `UPDLOCK` | |
+| 6 | Product master: generics, products, units of measure, pack units, barcodes, custom fields | Aggregates, unit conversion | |
+| 7 | Inventory engine: batch, stock ledger, FEFO, near-expiry, transfers, counts, `UnitCost` | Transactions, locking, concurrency | |
+| 8 | Purchase: PO, GRN posting, supplier returns | Posting template, idempotency, outbox | |
+| 9 | **Release 1 business** (pending Q14: retail POS + IRD-compliant billing recommended) | Pricing, rounding-once, payments, printing | |
+| 10+ | Wholesale (credit policy, challan-first), hospital (integration API, ward modes, narcotics), full accounting, IRD/CBMS, import tools, admin panel UI | Reusing the engine | |
 
 Detailed design for every step: [docs/architecture/PharmaPlus_Architecture.md](docs/architecture/PharmaPlus_Architecture.md) (§10.3 build order).
 What each file does: [docs/code-guide/README.md](docs/code-guide/README.md).
