@@ -69,6 +69,17 @@ Decisions: [ADR-011](../adr/ADR-011-browser-sessions.md) sessions · [ADR-012](.
 | F61 | Describe problem-JSON error responses (4xx/5xx with `code`) in the OpenAPI document | Generated clients can type errors too | With the API client or later |
 | F62 | Versioned images in a private registry + release workflow; customers pull, never build | Before first customer |
 | F63 | Allowed scope levels per role (e.g. CASHIER only at LOCATION, SYSTEM_ADMIN only GLOBAL) | Prevent nonsensical grants | With the Users UI |
+| F64 | Per-company setting overrides (e.g. a different discount limit per company) | Settings are global today; multi-company clients may need different limits | When a client asks / with multi-company POS |
+| F65 | Move the copied `global(permission)` helper into `identity.api` (`HttpAuthorizationRules.global`) | Same code in OrganizationAccessRules and PlatformAccessRules | When a third module needs it |
+| F66 | Force a password change for users whose password is shorter than a newly raised minimum | Raising the minimum applies to new passwords only | Before go-live, if the client raises it |
+| F67 | Audit log retention and archiving | `audit_log` is append-only and grows forever; IRD/accounting rules may require years of history | Before go-live (needs retention period from Ramesh sir) |
+| F68 | Emit `ACCOUNT_LOCKED` at the moment an account locks | Today only the `LOGIN_FAILED` rows show it; needs the failed-login SQL to report the lock transition | With the security review (G-items) |
+| F69 | Company-scoped audit viewing (add `company_id` to audit rows) | Audit read is GLOBAL-only because rows don't record their company | When POS sales start writing audit rows (Step 11) |
+| F70 | Map `ConstraintViolationException` to 400 `VALIDATION_FAILED` in `GlobalExceptionHandler` | A future `@Validated` service would return 500 instead of 400 | Next time GlobalExceptionHandler is touched |
+| F71 | Admin screen to add / correct BS calendar years | Today a developer migration; a wrong month shifts every later date, so it needs a careful UI | After go-live, before the first yearly update |
+| F72 | Mark calendar years OFFICIAL once checked against the printed calendar (Q-CAL-1) | Years 2070-2083 are PUBLISHED_SOURCES, 2084+ PROJECTED | After Ramesh sir checks (migration or the 5b confirm endpoint) |
+| F73 | Email/SMS alerts (calendar check; later stock/expiry) | No notification channel yet; today in-app banners + server log warnings | When a notification channel is added |
+| F-FE7 | Vitest `pool: 'vmThreads'` (or `isolate: false`) | jsdom is created once per test file (26% of test time) | When the frontend test suite gets slow |
 
 ## Business questions
 ### Open
