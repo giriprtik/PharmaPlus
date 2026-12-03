@@ -131,6 +131,11 @@ public class AppUser extends BaseEntity {
     public void deactivate() { this.active = false; }
     public void activate()   { this.active = true; }
 
+    /** Admin unlock: clears failed attempts and any lock. */
+    public void unlock() {
+        clearLockout();
+    }
+
     private void clearLockout() {
         this.failedLoginCount = 0;
         this.lockedUntil = null;

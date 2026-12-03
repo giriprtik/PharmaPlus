@@ -3,11 +3,16 @@
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/ActuatorSecurityIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/AuthIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/FirstAdminBootstrapTest.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/IdentitySeedIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/IdentityUserDetailsServiceIntegrationTest.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/OverrideIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/PasswordChangeIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/PasswordConfigTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/PasswordPolicyTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/SecurityConfigIntegrationTest.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/UserAdminActionsIntegrationTest.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/UserAdminReadIntegrationTest.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/UserAdminWriteIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/organization/internal/OrganizationAccessIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/organization/internal/OrganizationIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/platform/DatabaseSetupIntegrationTest.java

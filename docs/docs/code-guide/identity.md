@@ -356,3 +356,61 @@ SYSTEM_ADMIN (GLOBAL) with **must change password**. Optional `PP_BOOTSTRAP_ADMI
 ### Before you change it
 - [ ] Never log or print the password (`toString()` masked; errors list rule names only).
 - [ ] The bootstrap must only ever run on an empty `app_user` table.
+
+---
+
+## Seeded roles and permissions (V004 + V006)
+| Role | Permissions |
+| --- | --- |
+| SYSTEM_ADMIN | **all** (guarded by `IdentitySeedIntegrationTest`) |
+| OWNER | all except `system.health.details` |
+| BRANCH_MANAGER | `organization.read`, `organization.location.manage`, `identity.user.read`, `sales.override` |
+| STAFF | `organization.read` |
+| CASHIER | `organization.read` (sales permissions with the POS, Step 11) |
+
+### Before you change it
+- [ ] New permission = new migration that also grants it to SYSTEM_ADMIN (and OWNER unless excluded); the seed test fails otherwise.
+- [ ] Never edit an applied migration.
+- [ ] User-admin authorization rules: ADR-017.
+
+---
+
+## User administration, read side (Step 6, File 3): `UserAdminService`, `UserAdminController`, `IdentityAccessRules`
+`GET /api/v1/users` (visible users), `GET /api/v1/users/{id}` (user + active grants; 404 if not visible).
+Visibility = ADR-017 R1: GLOBAL `identity.user.read` sees all; otherwise a user is visible if any active grant lies inside
+one of the reader's scopes (`ScopeAccess` MANAGE mode via `OrganizationHierarchy.targetOf`). Other `/api/v1/users/**`
+are denied until their rules exist.
+
+---
+
+## User administration, writes (Step 6, File 4)
+| Endpoint | Rules |
+| --- | --- |
+| `POST /api/v1/users` | R2 (non-global admin must add a grant inside their scope), R3 per grant, policy-checked temporary password, must change |
+| `POST /api/v1/users/{id}/grants` | target visible to my manage scope; R3; no duplicates; ends target's sessions (R8) |
+| `POST /api/v1/users/{id}/grants/{gid}/revoke` | R6 not on yourself; R4; R7 last global SYSTEM_ADMIN (rows locked); ends sessions |
+
+Error codes: `DUPLICATE_USERNAME`, `GRANT_REQUIRED`, `ROLE_NOT_FOUND`, `SCOPE_NOT_FOUND`, `ROLE_EXCEEDS_YOUR_PERMISSIONS`,
+`DUPLICATE_GRANT`, `SELF_CHANGE_NOT_ALLOWED`, `LAST_ADMIN`, plus `ACCESS_DENIED`, `NOT_FOUND`.
+
+---
+
+## User administration, actions (Step 6, File 5)
+| Endpoint | Rules | Sessions |
+| --- | --- | --- |
+| `PUT /api/v1/users/{id}` | R5; `version` (409 on stale) | kept |
+| `POST …/reset-password` | R5, not self, policy-checked; must change; also unlocks | ended |
+| `POST …/unlock` | R5 | kept |
+| `POST …/deactivate` | R5, not self, not the last global admin (R7) | ended |
+| `POST …/activate` | R5 | kept |
+R5 = `identity.user.manage` covers **all** of the user's active grants (else 403 "works outside your scope").
+
+---
+
+## Supervisor override (Step 6, File 6): `OverrideService`, `OverrideController`, `OverrideApprovals`, `V007`
+`POST /api/v1/overrides` (cashier session) with supervisor username + password → 201 `{approvalToken, expiresAt, approvedBy}`.
+Checks: cashier works at the location; supervisor's password (failures → supervisor's lockout), not must-change, holds
+`sales.override` covering the location. Every failure → 422 `OVERRIDE_REJECTED`.
+Token: 256-bit random, shown once, stored as SHA-256, valid 2 min, bound to action + target + location + cashier.
+`OverrideApprovals.consume(...)` (for sales): atomic single use; false for anything that doesn't match.
+Table `override_approval`: who asked, who approved, action, reason, expiry, consumed time; never deleted.

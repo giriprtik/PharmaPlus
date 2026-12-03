@@ -16,8 +16,8 @@ const isConflict = (error: unknown) => error instanceof ApiError && error.code =
 
 // ---- companies -------------------------------------------------------------------------------
 
-export function useCompanies() {
-  return useQuery({ queryKey: orgKeys.companies, queryFn: () => call(() => api.GET('/api/v1/companies')) })
+export function useCompanies(enabled = true) {
+    return useQuery({ queryKey: orgKeys.companies, queryFn: () => call(() => api.GET('/api/v1/companies')), enabled })
 }
 
 export function useCompany(companyId: number) {

@@ -9,6 +9,7 @@ export const Permission = {
   USER_READ: 'identity.user.read',
   USER_MANAGE: 'identity.user.manage',
   HEALTH_DETAILS: 'system.health.details',
+  SALES_OVERRIDE: 'sales.override',
 } as const
 
 export type PermissionCode = (typeof Permission)[keyof typeof Permission]

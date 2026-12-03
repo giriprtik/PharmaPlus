@@ -10,6 +10,7 @@ in the same package as the code they test.
 
 **Test data rule:** integration tests share one database. Each test creates its own data with unique
 codes/PANs and never depends on another test or on run order.
+- Test data must be unique across ALL test classes (they share one database): use `unique("prefix")` from `AbstractIntegrationTest`.
 ---
 
 ## `AbstractIntegrationTest`
@@ -316,3 +317,9 @@ custom principals (`createSession`) and empty write bodies: **400 = past securit
 | `apiDocsAndSwaggerUiDoNotExistByDefault` | production default: 404 |
 | `specDescribesOurEndpointsAndSessionAuth` | spec has our paths + cookie auth |
 | `swaggerUiLoadsWithItsOwnCsp` / `apiResponsesKeepTheStrictCsp` | relaxed CSP only on docs paths |
+
+---
+
+## `IdentitySeedIntegrationTest`
+Guards role → permission seeds across all migrations: SYSTEM_ADMIN has every permission, OWNER all but health details,
+CASHIER read-only until POS, overrides only for supervisors.

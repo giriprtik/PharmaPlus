@@ -24,6 +24,8 @@ interface AppUserRepository extends Repository<AppUser, Long> {
     /** Used by the first-admin bootstrap (File 12): only when there are no users at all. */
     long count();
 
+    java.util.List<AppUser> findAllByOrderByUsernameAsc();
+
     /**
      * One failed login, atomically (parallel attempts are all counted).
      * Skips unknown, inactive and currently-locked users. At maxAttempts: lock and reset the count.

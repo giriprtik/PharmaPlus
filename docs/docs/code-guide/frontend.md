@@ -108,6 +108,12 @@ Test helpers in `src/test/`: `setup.ts` (i18n + matchMedia for Ant Design), `htt
 `ChangePasswordPage.test.tsx`: mismatch, wrong current, policy checklist, success; `passwordPolicy.test.ts`
 Query inside dialogs with within(await screen.findByRole('dialog')): table headers can share labels with form fields
 `CompaniesPage.test.tsx`: list, button visibility, limited access, duplicate-code error; `routeFetch()` helper answers stubbed calls by "METHOD /path".
+## Users screens (Step 6, File 7): `src/users/`
+`UsersPage` (search, status tags), `UserDetailPage` (profile, actions with confirmations, roles table), `UserModals`
+(create with generated temporary password + first role, add role, edit profile, reset password), `ScopeFields`
+(level → company → branch → location; companies = all for GLOBAL admins, own COMPANY scopes otherwise),
+`UserLabels` (role/scope labels, status tags), `usersApi` (hooks; every change refreshes list + detail).
+Self-protection mirrored in the UI (no deactivate/reset/revoke on yourself); the backend enforces ADR-017.
 
 ## Frontend follow-ups
 | # | Item | When |

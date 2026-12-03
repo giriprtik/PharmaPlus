@@ -68,6 +68,7 @@ Decisions: [ADR-011](../adr/ADR-011-browser-sessions.md) sessions · [ADR-012](.
 | F60 | Break-glass runbook: reset one admin to a temporary password + must-change when no admin can log in | Bootstrap only runs on an empty user table | Before first customer |
 | F61 | Describe problem-JSON error responses (4xx/5xx with `code`) in the OpenAPI document | Generated clients can type errors too | With the API client or later |
 | F62 | Versioned images in a private registry + release workflow; customers pull, never build | Before first customer |
+| F63 | Allowed scope levels per role (e.g. CASHIER only at LOCATION, SYSTEM_ADMIN only GLOBAL) | Prevent nonsensical grants | With the Users UI |
 
 ## Business questions
 ### Open

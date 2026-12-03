@@ -64,6 +64,13 @@ public abstract class AbstractIntegrationTest {
         createDatabaseAndLogins();
     }
 
+    /** One counter for ALL test classes in the run: usernames, codes etc. can never collide between classes. */
+    private static final java.util.concurrent.atomic.AtomicLong UNIQUE = new java.util.concurrent.atomic.AtomicLong();
+
+    protected static String unique(String prefix) {
+        return prefix + UNIQUE.incrementAndGet();
+    }
+
     /** Runs the real ops script inside the container, retrying while SQL Server finishes starting. */
     private static void createDatabaseAndLogins() {
         String lastOutput = "";

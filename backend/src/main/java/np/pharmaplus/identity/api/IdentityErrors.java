@@ -16,7 +16,20 @@ public enum IdentityErrors implements ErrorCode {
     CURRENT_PASSWORD_INCORRECT(HttpStatus.UNPROCESSABLE_CONTENT),
 
     /** Logged in, but must change the password before using the API. */
-    PASSWORD_CHANGE_REQUIRED(HttpStatus.FORBIDDEN);
+    PASSWORD_CHANGE_REQUIRED(HttpStatus.FORBIDDEN),
+
+    // ---- user administration (ADR-017) ----
+    DUPLICATE_USERNAME(HttpStatus.CONFLICT),
+    GRANT_REQUIRED(HttpStatus.UNPROCESSABLE_CONTENT),
+    ROLE_NOT_FOUND(HttpStatus.UNPROCESSABLE_CONTENT),
+    SCOPE_NOT_FOUND(HttpStatus.UNPROCESSABLE_CONTENT),
+    ROLE_EXCEEDS_YOUR_PERMISSIONS(HttpStatus.FORBIDDEN),
+    DUPLICATE_GRANT(HttpStatus.CONFLICT),
+    SELF_CHANGE_NOT_ALLOWED(HttpStatus.UNPROCESSABLE_CONTENT),
+    LAST_ADMIN(HttpStatus.UNPROCESSABLE_CONTENT),
+
+    /** Supervisor approval failed: wrong password, no override right here, locked, inactive (never more specific). */
+    OVERRIDE_REJECTED(HttpStatus.UNPROCESSABLE_CONTENT);
 
     private final HttpStatus status;
 
