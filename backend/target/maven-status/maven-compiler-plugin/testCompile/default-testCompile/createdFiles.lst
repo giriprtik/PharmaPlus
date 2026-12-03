@@ -2,6 +2,7 @@ np/pharmaplus/identity/internal/PasswordConfigTest.class
 np/pharmaplus/support/AbstractIntegrationTest.class
 np/pharmaplus/identity/internal/IdentitySeedIntegrationTest.class
 np/pharmaplus/identity/internal/SecurityConfigIntegrationTest.class
+np/pharmaplus/identity/internal/UserAdminWriteIntegrationTest.class
 np/pharmaplus/identity/api/ScopeAccessTest.class
 np/pharmaplus/shared/domain/QtyTest.class
 np/pharmaplus/shared/error/ErrorHandlingIntegrationTest$ErrorDemoController.class

@@ -8,7 +8,15 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
+import np.pharmaplus.identity.api.UserDtos.CreateUserRequest;
+import np.pharmaplus.identity.api.UserDtos.GrantRequest;
+import np.pharmaplus.identity.api.UserDtos.GrantView;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -29,5 +37,25 @@ class UserAdminController {
     @GetMapping("/{userId}")
     UserDetail get(@AuthenticationPrincipal PharmaUserPrincipal reader, @PathVariable("userId") Long userId) {
         return service.get(reader, userId);
+    }
+
+    @PostMapping
+    ResponseEntity<UserDetail> create(@AuthenticationPrincipal PharmaUserPrincipal actor,
+                                      @Valid @RequestBody CreateUserRequest body) {
+        UserDetail created = service.create(actor, body);
+        return ResponseEntity.created(URI.create("/api/v1/users/" + created.user().id())).body(created);
+    }
+
+    @PostMapping("/{userId}/grants")
+    ResponseEntity<GrantView> grant(@AuthenticationPrincipal PharmaUserPrincipal actor,
+                                    @PathVariable("userId") Long userId, @Valid @RequestBody GrantRequest body) {
+        return ResponseEntity.status(201).body(service.grant(actor, userId, body));
+    }
+
+    @PostMapping("/{userId}/grants/{grantId}/revoke")
+    ResponseEntity<Void> revoke(@AuthenticationPrincipal PharmaUserPrincipal actor,
+                                @PathVariable("userId") Long userId, @PathVariable("grantId") Long grantId) {
+        service.revoke(actor, userId, grantId);
+        return ResponseEntity.noContent().build();
     }
 }

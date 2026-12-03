@@ -48,10 +48,12 @@ np/pharmaplus/shared/web/OpenApiConfig.class
 np/pharmaplus/identity/api/AuthDtos.class
 np/pharmaplus/organization/api/LocationDtos.class
 np/pharmaplus/identity/internal/UserAdminController.class
+np/pharmaplus/identity/api/UserDtos$GrantRequest.class
 np/pharmaplus/identity/internal/AbsoluteSessionTimeoutFilter.class
 np/pharmaplus/shared/error/ErrorCode.class
 np/pharmaplus/organization/api/CompanyDtos$CreateCompanyRequest.class
 np/pharmaplus/identity/api/ScopeAccess$Mode.class
+np/pharmaplus/identity/api/UserDtos$CreateUserRequest.class
 np/pharmaplus/organization/internal/OrganizationMapper.class
 np/pharmaplus/organization/api/LocationDtos$LocationResponse.class
 np/pharmaplus/organization/api/LocationDtos$CreateLocationRequest.class

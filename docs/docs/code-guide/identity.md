@@ -380,3 +380,15 @@ SYSTEM_ADMIN (GLOBAL) with **must change password**. Optional `PP_BOOTSTRAP_ADMI
 Visibility = ADR-017 R1: GLOBAL `identity.user.read` sees all; otherwise a user is visible if any active grant lies inside
 one of the reader's scopes (`ScopeAccess` MANAGE mode via `OrganizationHierarchy.targetOf`). Other `/api/v1/users/**`
 are denied until their rules exist.
+
+---
+
+## User administration, writes (Step 6, File 4)
+| Endpoint | Rules |
+| --- | --- |
+| `POST /api/v1/users` | R2 (non-global admin must add a grant inside their scope), R3 per grant, policy-checked temporary password, must change |
+| `POST /api/v1/users/{id}/grants` | target visible to my manage scope; R3; no duplicates; ends target's sessions (R8) |
+| `POST /api/v1/users/{id}/grants/{gid}/revoke` | R6 not on yourself; R4; R7 last global SYSTEM_ADMIN (rows locked); ends sessions |
+
+Error codes: `DUPLICATE_USERNAME`, `GRANT_REQUIRED`, `ROLE_NOT_FOUND`, `SCOPE_NOT_FOUND`, `ROLE_EXCEEDS_YOUR_PERMISSIONS`,
+`DUPLICATE_GRANT`, `SELF_CHANGE_NOT_ALLOWED`, `LAST_ADMIN`, plus `ACCESS_DENIED`, `NOT_FOUND`.
