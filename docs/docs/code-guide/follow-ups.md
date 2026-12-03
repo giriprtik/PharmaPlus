@@ -85,6 +85,7 @@ Decisions: [ADR-011](../adr/ADR-011-browser-sessions.md) sessions · [ADR-012](.
 | Q22 | Which buyer details are mandatory on a full tax invoice (name/address/PAN), and for which buyers? | Checkout validation, ADR-015 | VAT Rule 17 |
 | Q23 | Default tax category per product type (medicines exempt; cosmetics, supplements, devices 13%?) | Product master defaults | Accountant / VAT Act Schedule 1 |
 Minimum password length: 10 (current default) or 15 (NIST for password-only login)? Configurable per customer.
+- Q-POS-1 … Q-POS-4: see ADR-016 "Open questions" (IRD number blocks offline, CBMS after sync, offline capacity, extra override actions).
 
 ### Answered (discovery, Gopal Shah, 2026-12-01)
 | # | Question | Answer → default |

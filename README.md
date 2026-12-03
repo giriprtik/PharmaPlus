@@ -129,13 +129,14 @@ cloud-first), [ADR-013](docs/adr/ADR-013-configurable-product.md) (rules in code
 | 3 | Organization: company, branch, location + schema guard | Full vertical slice | ✅ Done |
 | 4 | Identity & security: users, roles, scoped grants, session login (idle 10 min / max 24 h), lockout, password policy + forced change, problem JSON for 401/403, permission + scope rules on every endpoint, actuator lockdown, first-admin bootstrap | Spring Security, sessions, CSRF, URL rules with scopes | ✅ Done |
 | 5 | **React foundation:** Vite + React + TypeScript, API client (CSRF, problem JSON), login, forced change-password, idle-timeout handling, app shell with menu by permission, company/branch/location screens | SPA auth with cookies, typed API client, data fetching | 🚧 In progress |
-| 6 | User administration (API + screens): users, roles, grants, admin reset, deactivate, unlock, end sessions on change, scope-filtered lists (F34, F56, F58, F60) | Admin workflows, session revocation | |
+| 6 | User administration (API + screens): users, roles, grants, admin reset, deactivate, unlock, end sessions on change, scope-filtered lists (F34, F56, F58, F60); **POS groundwork: `CASHIER` role, `sales.override`, supervisor override endpoint (ADR-016)** | Admin workflows, session revocation, step-up auth | 🚧 next |
 | 7 | Platform: **settings module** (admin-configurable), audit trail + archiving plan, correlation ID, BS calendar & fiscal year, `doc_series` numbering | Typed settings, AOP, AD↔BS, `UPDLOCK` | |
 | 8 | Product master: generics, products, units of measure, pack units, barcodes, custom fields | Aggregates, unit conversion | |
 | 9 | Inventory engine: batch, stock ledger, FEFO, near-expiry, transfers, counts, `UnitCost` | Transactions, locking, concurrency | |
 | 10 | Purchase: PO, GRN posting, supplier returns | Posting template, idempotency, outbox | |
-| 11 | **Release 1 business** (pending Q14: retail POS + IRD-compliant billing recommended) | Pricing, rounding-once, payments, printing | |
-| 12+ | Wholesale (credit policy, challan-first), hospital (integration API + API-client auth F21, ward modes, narcotics), full accounting, IRD/CBMS, import tools, project explorer page | Reusing the engine | |
+| 11 | **POS (online):** registers/terminals, keyboard-first sale screen, payments, printing, suspend/recall, overrides, shifts/till, IRD-compliant billing | Keyboard UX, step-up approval, idempotency | |
+| 12 | **POS (offline):** local catalogue + outbox, capacity limits, number blocks, sync and conflict review | IndexedDB, sync protocols | |
+| 13+ | Wholesale (credit policy, challan-first), hospital (integration API + API-client auth F21, ward modes, narcotics), full accounting, IRD/CBMS, import tools, project explorer page | Reusing the engine | |
 
 Detailed design for every step: [docs/architecture/PharmaPlus_Architecture.md](docs/architecture/PharmaPlus_Architecture.md) (§10.3 build order).
 What each file does: [docs/code-guide/README.md](docs/code-guide/README.md).
