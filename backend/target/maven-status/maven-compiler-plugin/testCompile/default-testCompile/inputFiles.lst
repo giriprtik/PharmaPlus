@@ -9,6 +9,7 @@
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/PasswordConfigTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/PasswordPolicyTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/SecurityConfigIntegrationTest.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/UserAdminReadIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/organization/internal/OrganizationAccessIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/organization/internal/OrganizationIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/platform/DatabaseSetupIntegrationTest.java

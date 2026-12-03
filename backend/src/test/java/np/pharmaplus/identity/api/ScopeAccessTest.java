@@ -9,11 +9,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** Company 1 → branch 10 → locations 100, 101.   Company 2 → branch 20 → location 200. */
 class ScopeAccessTest {
-
+    
     private final OrganizationHierarchy tree = new OrganizationHierarchy() {
         public boolean branchInCompany(long b, long c)   { return (b == 10 && c == 1) || (b == 20 && c == 2); }
         public boolean locationInBranch(long l, long b)  { return ((l == 100 || l == 101) && b == 10) || (l == 200 && b == 20); }
         public boolean locationInCompany(long l, long c) { return ((l == 100 || l == 101) && c == 1) || (l == 200 && c == 2); }
+        public java.util.Optional<ScopeTarget> targetOf(AccessScope s) { return java.util.Optional.empty(); }
     };
 
     private static final ScopeTarget COMPANY_1 = new ScopeTarget(1L, null, null);

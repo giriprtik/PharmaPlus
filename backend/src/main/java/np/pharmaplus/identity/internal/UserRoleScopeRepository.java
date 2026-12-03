@@ -24,4 +24,8 @@ interface UserRoleScopeRepository extends Repository<UserRoleScope, Long> {
               and r.active = true
             """)
     List<UserRoleScope> findActiveGrantsWithPermissions(@Param("userId") Long userId);
+
+    /** Every active grant with its role (one query; for user lists). */
+    @Query("select g from UserRoleScope g join fetch g.role join fetch g.user where g.revokedAt is null")
+    java.util.List<UserRoleScope> findAllActiveWithRoles();
 }

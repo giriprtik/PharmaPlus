@@ -25,4 +25,5 @@ np/pharmaplus/shared/persistence/AuditingIntegrationTest.class
 np/pharmaplus/identity/internal/ActuatorSecurityIntegrationTest.class
 np/pharmaplus/organization/internal/OrganizationAccessIntegrationTest.class
 np/pharmaplus/identity/internal/AbsoluteSessionTimeoutFilterTest.class
+np/pharmaplus/identity/internal/UserAdminReadIntegrationTest.class
 np/pharmaplus/shared/web/ApiDocsDisabledIntegrationTest.class

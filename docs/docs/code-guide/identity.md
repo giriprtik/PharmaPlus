@@ -356,3 +356,27 @@ SYSTEM_ADMIN (GLOBAL) with **must change password**. Optional `PP_BOOTSTRAP_ADMI
 ### Before you change it
 - [ ] Never log or print the password (`toString()` masked; errors list rule names only).
 - [ ] The bootstrap must only ever run on an empty `app_user` table.
+
+---
+
+## Seeded roles and permissions (V004 + V006)
+| Role | Permissions |
+| --- | --- |
+| SYSTEM_ADMIN | **all** (guarded by `IdentitySeedIntegrationTest`) |
+| OWNER | all except `system.health.details` |
+| BRANCH_MANAGER | `organization.read`, `organization.location.manage`, `identity.user.read`, `sales.override` |
+| STAFF | `organization.read` |
+| CASHIER | `organization.read` (sales permissions with the POS, Step 11) |
+
+### Before you change it
+- [ ] New permission = new migration that also grants it to SYSTEM_ADMIN (and OWNER unless excluded); the seed test fails otherwise.
+- [ ] Never edit an applied migration.
+- [ ] User-admin authorization rules: ADR-017.
+
+---
+
+## User administration, read side (Step 6, File 3): `UserAdminService`, `UserAdminController`, `IdentityAccessRules`
+`GET /api/v1/users` (visible users), `GET /api/v1/users/{id}` (user + active grants; 404 if not visible).
+Visibility = ADR-017 R1: GLOBAL `identity.user.read` sees all; otherwise a user is visible if any active grant lies inside
+one of the reader's scopes (`ScopeAccess` MANAGE mode via `OrganizationHierarchy.targetOf`). Other `/api/v1/users/**`
+are denied until their rules exist.

@@ -316,3 +316,9 @@ custom principals (`createSession`) and empty write bodies: **400 = past securit
 | `apiDocsAndSwaggerUiDoNotExistByDefault` | production default: 404 |
 | `specDescribesOurEndpointsAndSessionAuth` | spec has our paths + cookie auth |
 | `swaggerUiLoadsWithItsOwnCsp` / `apiResponsesKeepTheStrictCsp` | relaxed CSP only on docs paths |
+
+---
+
+## `IdentitySeedIntegrationTest`
+Guards role → permission seeds across all migrations: SYSTEM_ADMIN has every permission, OWNER all but health details,
+CASHIER read-only until POS, overrides only for supervisors.
