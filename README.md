@@ -107,6 +107,9 @@ What each test covers: [docs/code-guide/testing.md](docs/code-guide/testing.md).
 Backend on 8080 first, then: `cd frontend && npm install && npm run dev` → open http://localhost:5173.
 
 ---
+## Running the full stack (like a customer server)
+See [docs/docs/code-guide/deployment.md](docs/docs/code-guide/deployment.md): `deploy/` + Docker Compose → http://localhost:8088.
+
 ## First start of a new installation
 1. Set `PP_BOOTSTRAP_ADMIN_USERNAME` (a personal admin name, e.g. `ramesh.admin`) and `PP_BOOTSTRAP_ADMIN_PASSWORD`
    (≥ 10 characters, must not contain the username).

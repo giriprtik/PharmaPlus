@@ -5,6 +5,7 @@
 | --- | --- |
 | `backend` | `./mvnw -B verify` (all tests, Testcontainers SQL Server); reports uploaded on failure |
 | `frontend` | `npm ci`, `npm run lint`, `npm test`, `npm run build`, `npm audit --omit=dev --audit-level=high` |
+| `images` | `docker build` of backend and frontend (catches broken Dockerfiles; not a required check) |
 
 ## Dependabot (`.github/dependabot.yml`)
 Weekly (Monday, Nepal time): Maven (Spring grouped), npm (React grouped, dev tooling grouped); monthly: GitHub Actions.

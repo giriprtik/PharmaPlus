@@ -67,6 +67,7 @@ Decisions: [ADR-011](../adr/ADR-011-browser-sessions.md) sessions · [ADR-012](.
 | F59 | Actuator on an internal-only `management.server.port`; expose `metrics`/`prometheus` there only if needed | Defence in depth for cloud deployment | Deployment ADR |
 | F60 | Break-glass runbook: reset one admin to a temporary password + must-change when no admin can log in | Bootstrap only runs on an empty user table | Before first customer |
 | F61 | Describe problem-JSON error responses (4xx/5xx with `code`) in the OpenAPI document | Generated clients can type errors too | With the API client or later |
+| F62 | Versioned images in a private registry + release workflow; customers pull, never build | Before first customer |
 
 ## Business questions
 ### Open
