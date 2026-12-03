@@ -1,0 +1,71 @@
+# The full product, as on a customer server. Run from this folder: see docs (deployment.md).
+name: pharmaplus-stack            # different from the dev compose project, so the two never collide
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${PP_SA_PASSWORD:?set PP_SA_PASSWORD in .env}
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q 'SELECT 1' -o /dev/null"]
+      interval: 10s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+    # no "ports": only the backend can reach the database
+
+  # One-off: creates the database, logins and roles. Run once: docker compose run --rm db-init
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    profiles: ["init"]
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    volumes:
+      - ../ops/sql:/ops:ro
+    entrypoint:
+      - /opt/mssql-tools18/bin/sqlcmd
+      - -S
+      - sqlserver
+      - -U
+      - sa
+      - -P
+      - ${PP_SA_PASSWORD}
+      - -C
+      - -I
+      - -i
+      - /ops/00_create_database.sql
+      - -v
+      - MIGRATOR_PASSWORD=${PP_DB_MIGRATOR_PASSWORD}
+      - APP_PASSWORD=${PP_DB_APP_PASSWORD}
+
+  backend:
+    build: ../backend
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      PP_DB_URL: jdbc:sqlserver://sqlserver:1433;databaseName=PharmaPlus;encrypt=true;trustServerCertificate=true
+      SPRING_DATASOURCE_PASSWORD: ${PP_DB_APP_PASSWORD:?set in .env}
+      SPRING_FLYWAY_PASSWORD: ${PP_DB_MIGRATOR_PASSWORD:?set in .env}
+      PP_BOOTSTRAP_ADMIN_USERNAME: ${PP_BOOTSTRAP_ADMIN_USERNAME:-}
+      PP_BOOTSTRAP_ADMIN_PASSWORD: ${PP_BOOTSTRAP_ADMIN_PASSWORD:-}
+    restart: unless-stopped
+    # no "ports": only Nginx can reach the backend
+
+  web:
+    build: ../frontend
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:8088:8080"     # this machine only; a real server puts TLS in front (F52)
+    restart: unless-stopped
+
+volumes:
+  sqldata:

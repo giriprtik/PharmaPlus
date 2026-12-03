@@ -33,6 +33,7 @@ because test-scoped dependencies (`<scope>test</scope>` in `pom.xml`) are only v
 | Follow-ups | [follow-ups.md](follow-ups.md) | open decisions, deferred work, business questions |
 | Frontend | [frontend.md](frontend.md) | `vite.config.ts` (dev proxy), `App.tsx` (temporary), `index.css`, `theme.ts`, `AppProviders`, `i18n/` (`en.ts`, `index.ts`, `i18next.d.ts`), `api/` (`schema.d.ts`, `client.ts`, `csrf.ts`, `errors.ts`), `auth/` (`useAuth`, `permissions`, `AuthEvents`), `queryClient.ts`, `LoginPage`,, `ChangePasswordPage`, `passwordPolicy.ts`, `errorMessage.ts`, `test/` helpers, `pages/`, `organization/` (screens, forms, `orgApi`), `components/`|
 | CI & dependencies | [ci.md](ci.md) | `.github/workflows/ci.yml`, `.github/dependabot.yml`, `.gitattributes`, branch ruleset |
+| Deployment | [deployment.md](deployment.md) | Dockerfiles, Nginx config + security headers, `deploy/docker-compose.yml`, `.env.example` |
 
 ## Section template
 Copy this for each new file:
