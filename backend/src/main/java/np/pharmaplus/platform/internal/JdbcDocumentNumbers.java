@@ -28,9 +28,11 @@ import java.util.Map;
 class JdbcDocumentNumbers implements DocumentNumbers {
 
     private static final String FIND_SERIES = """
-            SELECT TOP 1 id, pattern, seq_width FROM dbo.doc_series
-            WHERE company_id = ? AND doc_type = ? AND (branch_id = ? OR branch_id IS NULL)
-            ORDER BY CASE WHEN branch_id IS NULL THEN 1 ELSE 0 END""";
+        SELECT TOP 1 id FROM dbo.doc_series
+        WHERE company_id = ? AND doc_type = ? AND (branch_id = ? OR branch_id IS NULL)
+        ORDER BY CASE WHEN branch_id IS NULL THEN 1 ELSE 0 END""";
+    private static final String READ_FORMAT = "SELECT pattern, seq_width FROM dbo.doc_series WHERE id = ?";
+
     private static final String LOCK_COUNTER = """
             SELECT 1 FROM dbo.doc_series_counter WITH (UPDLOCK, HOLDLOCK) WHERE series_id = ? AND fiscal_year = ?""";
     private static final String CREATE_COUNTER = """
@@ -58,29 +60,30 @@ class JdbcDocumentNumbers implements DocumentNumbers {
     @Transactional(propagation = Propagation.MANDATORY)
     public DocumentNumber next(long companyId, Long branchId, DocType type, BsDate documentDate) {
         calendar.toAd(documentDate);                          // a date that doesn't exist → INVALID_BS_DATE
-        Series series = findSeries(companyId, branchId, type);
+        long seriesId = findSeriesId(companyId, branchId, type);
         FiscalYear year = FiscalYear.of(documentDate);
         String actor = auditor.getCurrentAuditor().orElse("system");
 
-        List<Integer> existing = jdbc.queryForList(LOCK_COUNTER, Integer.class, series.id(), year.startYear());
+        List<Integer> existing = jdbc.queryForList(LOCK_COUNTER, Integer.class, seriesId, year.startYear());
         if (existing.isEmpty()) {
-            jdbc.update(CREATE_COUNTER, series.id(), year.startYear(), actor, actor);
+            jdbc.update(CREATE_COUNTER, seriesId, year.startYear(), actor, actor);
         }
-        Long sequence = jdbc.queryForObject(TAKE_NUMBER, Long.class, actor, series.id(), year.startYear());
+        // Read the format only now, under the counter lock: a concurrent pattern change (DocSeriesService.update)
+        // takes the same lock, so either it committed before us (we use the new format) or it waits and then sees "in use".
+        NumberPattern format = jdbc.queryForObject(READ_FORMAT,
+                (rs, n) -> NumberPattern.parse(rs.getString("pattern"), rs.getInt("seq_width")), seriesId);
+        Long sequence = jdbc.queryForObject(TAKE_NUMBER, Long.class, actor, seriesId, year.startYear());
 
-        if (sequence == null || sequence > series.pattern().maxSequence()) {
-            // the exception rolls the caller's transaction back, increment included
+        if (sequence == null || sequence > format.maxSequence()) {
             throw new BusinessException(NumberingErrors.SERIES_EXHAUSTED,
                     "This number series is full for the fiscal year. Ask an administrator to set up a wider series.",
-                    Map.of("series", series.id(), "fiscalYear", year.label(), "max", series.pattern().maxSequence()));
+                    Map.of("series", seriesId, "fiscalYear", year.label(), "max", format.maxSequence()));
         }
-        return new DocumentNumber(series.pattern().render(year, sequence), sequence, year, series.id());
+        return new DocumentNumber(format.render(year, sequence), sequence, year, seriesId);
     }
 
-    private Series findSeries(long companyId, Long branchId, DocType type) {
-        List<Series> found = jdbc.query(FIND_SERIES,
-                (rs, n) -> new Series(rs.getLong("id"), NumberPattern.parse(rs.getString("pattern"), rs.getInt("seq_width"))),
-                companyId, type.name(), branchId);
+    private long findSeriesId(long companyId, Long branchId, DocType type) {
+        List<Long> found = jdbc.queryForList(FIND_SERIES, Long.class, companyId, type.name(), branchId);
         if (found.isEmpty()) {
             throw new BusinessException(NumberingErrors.SERIES_NOT_CONFIGURED,
                     "No document number series is set up for this document type.", Map.of("docType", type.name()));

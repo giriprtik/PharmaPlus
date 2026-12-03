@@ -303,3 +303,10 @@ Native SQL sets `version`, `updated_at`, `updated_by` itself (standards §1). `D
 - [ ] Never call `next()` before the posting's checks pass in a way that commits separately: one transaction, or numbers leak.
 - [ ] Never add `REQUIRES_NEW` here: that would make numbering gap-prone.
 - [ ] A new `DocType` needs a migration extending `ck_doc_series_doc_type` (`everyDocTypeIsAllowedByTheDatabase` fails otherwise).
+
+## `V014`, `DocSeries`, `DocSeriesRepository`, `DocSeriesService`, `NumberingController` (Step 7, File 6c)
+Series admin: list with this fiscal year's next number (preview), issued count, `inUse`; create (company-wide or a branch
+of the same company; duplicate → 409 `DUPLICATE_SERIES`, including the race via `uq_doc_series_scope`); change pattern/width
+**only while no number was ever issued** (409 `SERIES_IN_USE`; checked under the counter lock, ADR-019 N9); no delete.
+Audited: `DOC_SERIES_CREATED`, `DOC_SERIES_UPDATED`. Branch of another company → 404 (never confirms it exists).
+- [ ] Never allow a format change after first use, even "just the prefix": printed numbers must stay reproducible.

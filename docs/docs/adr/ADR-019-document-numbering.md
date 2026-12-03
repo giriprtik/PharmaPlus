@@ -17,6 +17,8 @@ Branches often print their own series; offline POS will need number blocks (Q-PO
 | N6 | Exhausted series = error, never widened silently | a changed number format mid-year confuses IRD reconciliation |
 | N7 | `DENY DELETE` on series and counters to the app login | deleting a counter would restart numbering |
 | N8 | Fiscal year from the **document date** (BS), not today | back-dated documents number in their own year |
+| N9 | Format reads and format changes take the same counter lock (posting: lock → read pattern → take; admin update: lock → check "in use" → change) | the first number of a year can't be issued in a format that's being changed |
+| N10 | Admin API under `/api/v1/numbering/companies/{companyId}/series`, permission `platform.numbering.manage` checked against the company in the URL | company owners manage their own series; `/api/v1/companies/**` is closed by `OrganizationAccessRules` |
 
 ## Open
 - Q2: credit notes (`SALES_RETURN`) in their own series (default) or the invoice series?

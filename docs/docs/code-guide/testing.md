@@ -444,3 +444,9 @@ Numbering: starts at 1 per fiscal year (incl. the FY boundary 2082-03-32 / 2083-
 branch beats company; per-type series and `SERIES_NOT_CONFIGURED`; exhausted series doesn't move the counter;
 outside a transaction → `IllegalTransactionStateException`; impossible date; **200 parallel postings → exactly 1..200**;
 app login can't delete series/counters; every `DocType` passes the DB CHECK.
+
+## `DocSeriesHttpIntegrationTest` (Step 7, File 6c)
+Create → 201 + Location, list shows `nextNumber` for today's fiscal year; branch series with name; another company's branch → 404;
+duplicate → 409; pattern without fiscal year → 422 `FISCAL_YEAR_COUNT`; unknown type → 400; change allowed until the first
+number, then 409 `SERIES_IN_USE`; stale version → 409; audited; access by the company in the URL (own 200, other 403, none 403,
+anonymous 401, unknown URL 403, non-numeric id 400).
