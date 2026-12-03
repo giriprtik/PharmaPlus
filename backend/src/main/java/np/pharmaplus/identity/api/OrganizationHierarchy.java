@@ -16,4 +16,7 @@ public interface OrganizationHierarchy {
      * GLOBAL has no target: callers handle it separately.
      */
     Optional<ScopeTarget> targetOf(AccessScope scope);
+
+    /** Human-readable path, e.g. "Kathmandu Pharma / Thamel / Counter 1". Empty for GLOBAL or unknown ids. */
+    Optional<String> describe(AccessScope scope);
 }

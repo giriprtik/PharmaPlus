@@ -13,6 +13,8 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { Outlet } from 'react-router'
 import { BranchDetailPage } from './organization/BranchDetailPage'
 import { CompanyDetailPage } from './organization/CompanyDetailPage'
+import { UserDetailPage } from './users/UserDetailPage'
+import { UsersPage } from './users/UsersPage'
 
 /**
  * Who sees what:
@@ -61,6 +63,17 @@ export default function App() {
             </RequirePermission>
           }
         >
+        <Route
+          path="users"
+          element={
+            <RequirePermission permission={Permission.USER_READ}>
+              <Outlet />
+            </RequirePermission>
+          }
+        >
+          <Route index element={<UsersPage />} />
+          <Route path=":userId" element={<UserDetailPage />} />
+        </Route>
           <Route index element={<CompaniesPage />} />
           <Route path=":companyId" element={<CompanyDetailPage />} />
           <Route path=":companyId/branches/:branchId" element={<BranchDetailPage />} />

@@ -14,11 +14,11 @@ public final class UserDtos {
     private UserDtos() {
     }
 
-    public record GrantView(Long id, String roleCode, AccessScope scope) {
+    public record GrantView(Long id, String roleCode, AccessScope scope, String scopeName) {
     }
 
     public record UserSummary(Long id, String username, String displayName, String email,
-                              boolean active, boolean locked, boolean mustChangePassword, Instant lastLoginAt) {
+                              boolean active, boolean locked, boolean mustChangePassword, Instant lastLoginAt, Integer version) {
     }
 
     public record UserDetail(UserSummary user, List<GrantView> grants) {

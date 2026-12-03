@@ -129,7 +129,7 @@ class UserAdminService {
         }
         UserRoleScope saved = grants.saveAndFlush(new UserRoleScope(user, role, request.scope()));
         sessions.endAllSessions(user.getUsername());          // R8: new permissions apply at next login
-        return new GrantView(saved.getId(), role.getCode(), saved.scope());
+        return new GrantView(saved.getId(), role.getCode(), saved.scope(), hierarchy.describe(saved.scope()).orElse(null));
     }
 
     // ---- revoke (R4, R6, R7, R8) ------------------------------------------------------------
@@ -265,14 +265,14 @@ class UserAdminService {
 
     private UserDetail detail(AppUser user, List<UserRoleScope> active) {
         List<GrantView> views = active.stream()
-                .map(g -> new GrantView(g.getId(), g.getRole().getCode(), g.scope()))
+                .map(g -> new GrantView(g.getId(), g.getRole().getCode(), g.scope(), hierarchy.describe(g.scope()).orElse(null)))
                 .toList();
         return new UserDetail(summary(user), views);
     }
 
     private UserSummary summary(AppUser u) {
         return new UserSummary(u.getId(), u.getUsername(), u.getDisplayName(), u.getEmail(),
-                u.isActive(), u.isLocked(clock.instant()), u.isMustChangePassword(), u.getLastLoginAt());
+                u.isActive(), u.isLocked(clock.instant()), u.isMustChangePassword(), u.getLastLoginAt(), u.getVersion());
     }
 
     private static BusinessException notFound() {

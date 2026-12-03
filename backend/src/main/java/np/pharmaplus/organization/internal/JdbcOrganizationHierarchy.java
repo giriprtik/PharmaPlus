@@ -56,4 +56,17 @@ class JdbcOrganizationHierarchy implements OrganizationHierarchy {
                     .stream().findFirst();
         };
     }
+
+    @Override
+    public Optional<String> describe(AccessScope scope) {
+        String sql = switch (scope.level()) {
+            case GLOBAL -> null;
+            case COMPANY -> "SELECT name FROM company WHERE id = ?";
+            case BRANCH -> "SELECT c.name + N' / ' + b.name FROM branch b JOIN company c ON c.id = b.company_id WHERE b.id = ?";
+            case LOCATION -> """
+                    SELECT c.name + N' / ' + b.name + N' / ' + l.name FROM location l
+                    JOIN branch b ON b.id = l.branch_id JOIN company c ON c.id = b.company_id WHERE l.id = ?""";
+        };
+        return sql == null ? Optional.empty() : jdbc.queryForList(sql, String.class, scope.id()).stream().findFirst();
+    }
 }

@@ -89,6 +89,7 @@ class UserAdminReadIntegrationTest extends AbstractIntegrationTest {
         assertThat(response.statusCode()).isEqualTo(200);
         List<String> roleCodes = JsonPath.read(response.body(), "$.grants[*].roleCode");
         assertThat(roleCodes).containsExactly("STAFF");
+        assertThat((String) JsonPath.read(response.body(), "$.grants[0].scopeName")).isEqualTo("User Admin Co");
     }
 
     @Test

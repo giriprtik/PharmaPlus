@@ -1,4 +1,4 @@
-import { ApartmentOutlined, HomeOutlined, KeyOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons'
+import { ApartmentOutlined, TeamOutlined, HomeOutlined, KeyOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons'
 import { Button, Dropdown, Layout, Menu, Typography, theme as antTheme } from 'antd'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +11,7 @@ import { NAV_ITEMS } from './navigation'
 const ICONS: Record<string, ReactNode> = {
   '/': <HomeOutlined />,
   '/companies': <ApartmentOutlined />,
+  '/users': <TeamOutlined />,
 }
 
 /** The frame around every page: sidebar (filtered by permission), header with the user menu, idle warning. */
