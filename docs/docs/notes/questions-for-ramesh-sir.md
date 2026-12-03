@@ -1,0 +1,62 @@
+## Q-CAL-1: Check the Nepali calendar data (≈ 30 minutes, needed before go-live)
+
+**Why it matters.** PharmaPlus converts dates between BS and AD using a table of month lengths. Month lengths are
+decided each year by the Nepal Panchanga Nirnayak Samiti — there is no formula. A wrong month length shifts every
+date after it, which means a wrong fiscal-year start and wrong IRD invoice numbering. The software refuses to
+convert dates outside the table rather than guess.
+
+**Where the data came from.** Our team's adbs library (`dhiraj-var/adbs`), cross-checked against three independent
+open-source Nepali date libraries (checked 2026-12-03):
+- 2070–2083: all four sources agree.
+- **2082: one of the three external libraries differs** (Asar 31 / Shrawan 32). adbs and the other two have
+  Asar 32 / Shrawan 31, which makes **1 Shrawan 2082 = 17 July 2025**. Please confirm this especially (FY 2082/83 start).
+- 2084–2090: **projections only.** We use adbs's projection so all our systems agree, but the libraries disagree
+  with each other, including New Year dates (e.g. 1 Baisakh 2085: adbs says 13 Apr 2028, others say 14 Apr).
+  These must be replaced with official data as each year is published.
+
+**What to check.** Using the official printed calendar (or the Panchanga Samiti / MoHA published calendar),
+for each year: (1) the AD date of 1 Baisakh, (2) the number of days in each month. Tick the last column.
+If anything differs, write the correct value in the row — we will fix it with a migration.
+
+| BS year | 1 Baisakh (AD) | Bai | Jes | Asa | Shr | Bha | Asw | Kar | Man | Pou | Mag | Fal | Cha | Days | 1 Shrawan (AD, FY start) | Status | Checked ✓ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2070 | 2013-04-14 (Sun) | 31 | 31 | 31 | 32 | 31 | 31 | 29 | 30 | 30 | 29 | 30 | 30 | 365 | 2013-07-16 | sources agree | ☐ |
+| 2071 | 2014-04-14 (Mon) | 31 | 31 | 32 | 31 | 31 | 31 | 30 | 29 | 30 | 29 | 30 | 30 | 365 | 2014-07-17 | sources agree | ☐ |
+| 2072 | 2015-04-14 (Tue) | 31 | 32 | 31 | 32 | 31 | 30 | 30 | 29 | 30 | 29 | 30 | 30 | 365 | 2015-07-17 | sources agree | ☐ |
+| 2073 | 2016-04-13 (Wed) | 31 | 32 | 31 | 32 | 31 | 30 | 30 | 30 | 29 | 29 | 30 | 31 | 366 | 2016-07-16 | sources agree | ☐ |
+| 2074 | 2017-04-14 (Fri) | 31 | 31 | 31 | 32 | 31 | 31 | 30 | 29 | 30 | 29 | 30 | 30 | 365 | 2017-07-16 | sources agree | ☐ |
+| 2075 | 2018-04-14 (Sat) | 31 | 31 | 32 | 31 | 31 | 31 | 30 | 29 | 30 | 29 | 30 | 30 | 365 | 2018-07-17 | sources agree | ☐ |
+| 2076 | 2019-04-14 (Sun) | 31 | 32 | 31 | 32 | 31 | 30 | 30 | 30 | 29 | 29 | 30 | 30 | 365 | 2019-07-17 | sources agree | ☐ |
+| 2077 | 2020-04-13 (Mon) | 31 | 32 | 31 | 32 | 31 | 30 | 30 | 30 | 29 | 30 | 29 | 31 | 366 | 2020-07-16 | sources agree | ☐ |
+| 2078 | 2021-04-14 (Wed) | 31 | 31 | 31 | 32 | 31 | 31 | 30 | 29 | 30 | 29 | 30 | 30 | 365 | 2021-07-16 | sources agree | ☐ |
+| 2079 | 2022-04-14 (Thu) | 31 | 31 | 32 | 31 | 31 | 31 | 30 | 29 | 30 | 29 | 30 | 30 | 365 | 2022-07-17 | sources agree | ☐ |
+| 2080 | 2023-04-14 (Fri) | 31 | 32 | 31 | 32 | 31 | 30 | 30 | 30 | 29 | 29 | 30 | 30 | 365 | 2023-07-17 | sources agree | ☐ |
+| 2081 | 2024-04-13 (Sat) | 31 | 32 | 31 | 32 | 31 | 30 | 30 | 30 | 29 | 30 | 29 | 31 | 366 | 2024-07-16 | sources agree | ☐ |
+| **2082** | 2025-04-14 (Mon) | 31 | 31 | **32** | **31** | 31 | 31 | 30 | 29 | 30 | 29 | 30 | 30 | 365 | **2025-07-17** | sources agree (1 of 3 differs) | ☐ |
+| 2083 | 2026-04-14 (Tue) | 31 | 31 | 32 | 31 | 31 | 31 | 30 | 29 | 30 | 29 | 30 | 30 | 365 | 2026-07-17 | sources agree | ☐ |
+| 2084 | 2027-04-14 (Wed) | 31 | 31 | 32 | 31 | 31 | 30 | 30 | 30 | 29 | 30 | 30 | 30 | 365 | 2027-07-17 | projected | ☐ |
+| 2085 | 2028-04-13 (Thu) | 31 | 32 | 31 | 32 | 30 | 31 | 30 | 30 | 29 | 30 | 30 | 30 | 366 | 2028-07-16 | projected | ☐ |
+| 2086 | 2029-04-14 (Sat) | 30 | 32 | 31 | 32 | 31 | 30 | 30 | 30 | 29 | 30 | 30 | 30 | 365 | 2029-07-16 | projected | ☐ |
+| 2087 | 2030-04-14 (Sun) | 31 | 31 | 32 | 31 | 31 | 31 | 30 | 30 | 29 | 30 | 30 | 30 | 366 | 2030-07-17 | projected | ☐ |
+| 2088 | 2031-04-15 (Tue) | 30 | 31 | 32 | 32 | 30 | 31 | 30 | 30 | 29 | 30 | 30 | 30 | 365 | 2031-07-17 | projected | ☐ |
+| 2089 | 2032-04-14 (Wed) | 30 | 32 | 31 | 32 | 31 | 30 | 30 | 30 | 29 | 30 | 30 | 30 | 365 | 2032-07-16 | projected | ☐ |
+| 2090 | 2033-04-14 (Thu) | 30 | 32 | 31 | 32 | 31 | 30 | 30 | 30 | 29 | 30 | 30 | 30 | 365 | 2033-07-16 | projected | ☐ |
+
+**After checking:** we mark checked years `OFFICIAL` with a new migration. Projected years stay `PROJECTED`
+until the Samiti publishes them; the screens will show a warning for dates in projected years.
+
+## Q-CAL-2: Yearly calendar check — who does it?
+PharmaPlus warns admins automatically, starting 30 days before each Nepali New Year (adjustable), if the coming
+year's month lengths haven't been confirmed against the official calendar. It shows a red alert if the coming year's
+data is missing entirely (billing would stop on New Year's day). An admin confirms the year in the system after
+checking it against the printed calendar; the confirmation is recorded (who and when).
+- Who should do this check each year at the client — owner, accountant, or our support team?
+- If the printed calendar differs from what the system shows, the fix is done by our support team. Agreed?
+
+## Q-CAL-3: How far back do we need dates?
+The table starts at BS 2070 (April 2013). If old records (e.g. opening stock, past invoices) from before 2070 will
+be imported, we need to extend the table back. How far?
+
+## Q-CAL-4: One calendar source for all our systems
+PharmaPlus now uses the same data as our adbs library. When you confirm or correct a year, both must be updated
+together (adbs CSV + a PharmaPlus migration). Who owns keeping them in step?
