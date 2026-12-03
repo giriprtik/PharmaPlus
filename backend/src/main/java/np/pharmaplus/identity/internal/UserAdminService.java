@@ -16,6 +16,7 @@ import np.pharmaplus.shared.error.CommonErrors;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import np.pharmaplus.identity.api.UserDtos.UpdateProfileRequest;
 
 import java.time.Clock;
 import java.util.ArrayList;
@@ -152,6 +153,79 @@ class UserAdminService {
         grant.revoke(actor.getUsername(), clock.instant());
         grants.saveAndFlush(grant);
         sessions.endAllSessions(user.getUsername());          // R8: takes effect immediately
+    }
+
+    // ---- profile and admin actions (R5-R8) -----------------------------------------------
+
+    @Transactional
+    UserDetail updateProfile(PharmaUserPrincipal actor, Long userId, UpdateProfileRequest request) {
+        Managed target = manageable(actor, userId);
+        target.user().assertVersion(request.version());
+        target.user().updateProfile(request.displayName(), request.email());
+        AppUser saved = users.saveAndFlush(target.user());
+        return detail(saved, target.grants());
+    }
+
+    @Transactional
+    void resetPassword(PharmaUserPrincipal actor, Long userId, String temporaryPassword) {
+        notSelf(actor, userId);
+        AppUser user = manageable(actor, userId).user();
+        policy.check(temporaryPassword, user.getUsername(), user.getPasswordHash());
+        user.resetPassword(encoder.encode(temporaryPassword));   // must change at next login
+        user.unlock();                                           // a reset also lifts a lockout
+        users.saveAndFlush(user);
+        sessions.endAllSessions(user.getUsername());
+    }
+
+    @Transactional
+    void unlock(PharmaUserPrincipal actor, Long userId) {
+        AppUser user = manageable(actor, userId).user();
+        user.unlock();
+        users.saveAndFlush(user);
+    }
+
+    @Transactional
+    void deactivate(PharmaUserPrincipal actor, Long userId) {
+        notSelf(actor, userId);
+        Managed target = manageable(actor, userId);
+        boolean globalAdmin = target.grants().stream().anyMatch(UserAdminService::isGlobalAdminGrant);
+        if (globalAdmin && grants.countOtherActiveGlobalAdmins(userId) == 0) {
+            throw new BusinessException(IdentityErrors.LAST_ADMIN, "At least one active global administrator must remain.");
+        }
+        target.user().deactivate();
+        users.saveAndFlush(target.user());
+        sessions.endAllSessions(target.user().getUsername());
+    }
+
+    @Transactional
+    void activate(PharmaUserPrincipal actor, Long userId) {
+        AppUser user = manageable(actor, userId).user();
+        user.activate();
+        users.saveAndFlush(user);
+    }
+
+    /** A user and their active grants, after R1 (visible) and R5 (all grants inside my manage scope). */
+    private record Managed(AppUser user, List<UserRoleScope> grants) {
+    }
+
+    private Managed manageable(PharmaUserPrincipal actor, Long userId) {
+        AppUser user = users.findById(userId).orElseThrow(UserAdminService::notFound);
+        List<UserRoleScope> active = grants.findActiveGrantsWithPermissions(userId);
+        Scopes manage = new Scopes(actor.scopesFor(USER_MANAGE));
+        if (!manage.canSee(active)) {
+            throw notFound();
+        }
+        if (!manage.coversAll(active)) {
+            throw new BusinessException(CommonErrors.ACCESS_DENIED,
+                    "This user also works outside your scope. Ask a higher-level administrator.");
+        }
+        return new Managed(user, active);
+    }
+
+    private static void notSelf(PharmaUserPrincipal actor, Long userId) {
+        if (actor.getUserId().equals(userId)) {
+            throw new BusinessException(IdentityErrors.SELF_CHANGE_NOT_ALLOWED, "You cannot do this to your own account.");
+        }
     }
 
     // ---- rules --------------------------------------------------------------------------------

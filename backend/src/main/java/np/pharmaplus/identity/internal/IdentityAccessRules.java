@@ -23,8 +23,11 @@ class IdentityAccessRules implements HttpAuthorizationRules {
     public void configure(AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry rules) {
         rules
             .requestMatchers(HttpMethod.GET, USERS, USERS + "/{userId}").access(anyScope(UserAdminService.USER_READ))
-            .requestMatchers(HttpMethod.POST, USERS, USERS + "/{userId}/grants", USERS + "/{userId}/grants/{grantId}/revoke")
+            .requestMatchers(HttpMethod.POST, USERS, USERS + "/{userId}/grants", USERS + "/{userId}/grants/{grantId}/revoke",
+                             USERS + "/{userId}/reset-password", USERS + "/{userId}/unlock",
+                             USERS + "/{userId}/deactivate", USERS + "/{userId}/activate")
                 .access(anyScope(UserAdminService.USER_MANAGE))
+            .requestMatchers(HttpMethod.PUT, USERS + "/{userId}").access(anyScope(UserAdminService.USER_MANAGE))
             .requestMatchers(USERS, USERS + "/**").denyAll();             // closed until a rule exists
     }
 

@@ -392,3 +392,15 @@ are denied until their rules exist.
 
 Error codes: `DUPLICATE_USERNAME`, `GRANT_REQUIRED`, `ROLE_NOT_FOUND`, `SCOPE_NOT_FOUND`, `ROLE_EXCEEDS_YOUR_PERMISSIONS`,
 `DUPLICATE_GRANT`, `SELF_CHANGE_NOT_ALLOWED`, `LAST_ADMIN`, plus `ACCESS_DENIED`, `NOT_FOUND`.
+
+---
+
+## User administration, actions (Step 6, File 5)
+| Endpoint | Rules | Sessions |
+| --- | --- | --- |
+| `PUT /api/v1/users/{id}` | R5; `version` (409 on stale) | kept |
+| `POST …/reset-password` | R5, not self, policy-checked; must change; also unlocks | ended |
+| `POST …/unlock` | R5 | kept |
+| `POST …/deactivate` | R5, not self, not the last global admin (R7) | ended |
+| `POST …/activate` | R5 | kept |
+R5 = `identity.user.manage` covers **all** of the user's active grants (else 403 "works outside your scope").

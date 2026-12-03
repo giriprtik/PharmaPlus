@@ -42,4 +42,18 @@ public final class UserDtos {
             return "CreateUserRequest[username=" + username + ", temporaryPassword=***, grants=" + grants + "]";
         }
     }
+
+    public record UpdateProfileRequest(
+        @NotBlank @Size(max = IdentityLimits.DISPLAY_NAME_MAX) String displayName,
+        @Email @Size(max = IdentityLimits.EMAIL_MAX) String email,
+        @NotNull Integer version) {
+    }
+
+    public record ResetPasswordRequest(@NotBlank @Size(max = IdentityLimits.PASSWORD_INPUT_MAX) String temporaryPassword) {
+
+        @Override
+        public String toString() {
+            return "ResetPasswordRequest[temporaryPassword=***]";
+        }
+    }
 }

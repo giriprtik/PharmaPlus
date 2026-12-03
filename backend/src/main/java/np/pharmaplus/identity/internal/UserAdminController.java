@@ -15,6 +15,9 @@ import np.pharmaplus.identity.api.UserDtos.GrantView;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import np.pharmaplus.identity.api.UserDtos.ResetPasswordRequest;
+import np.pharmaplus.identity.api.UserDtos.UpdateProfileRequest;
+import org.springframework.web.bind.annotation.PutMapping;
 
 import java.net.URI;
 import java.util.List;
@@ -56,6 +59,37 @@ class UserAdminController {
     ResponseEntity<Void> revoke(@AuthenticationPrincipal PharmaUserPrincipal actor,
                                 @PathVariable("userId") Long userId, @PathVariable("grantId") Long grantId) {
         service.revoke(actor, userId, grantId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{userId}")
+    UserDetail updateProfile(@AuthenticationPrincipal PharmaUserPrincipal actor, @PathVariable("userId") Long userId,
+                             @Valid @RequestBody UpdateProfileRequest body) {
+        return service.updateProfile(actor, userId, body);
+    }
+
+    @PostMapping("/{userId}/reset-password")
+    ResponseEntity<Void> resetPassword(@AuthenticationPrincipal PharmaUserPrincipal actor,
+                                       @PathVariable("userId") Long userId, @Valid @RequestBody ResetPasswordRequest body) {
+        service.resetPassword(actor, userId, body.temporaryPassword());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{userId}/unlock")
+    ResponseEntity<Void> unlock(@AuthenticationPrincipal PharmaUserPrincipal actor, @PathVariable("userId") Long userId) {
+        service.unlock(actor, userId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{userId}/deactivate")
+    ResponseEntity<Void> deactivate(@AuthenticationPrincipal PharmaUserPrincipal actor, @PathVariable("userId") Long userId) {
+        service.deactivate(actor, userId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{userId}/activate")
+    ResponseEntity<Void> activate(@AuthenticationPrincipal PharmaUserPrincipal actor, @PathVariable("userId") Long userId) {
+        service.activate(actor, userId);
         return ResponseEntity.noContent().build();
     }
 }
