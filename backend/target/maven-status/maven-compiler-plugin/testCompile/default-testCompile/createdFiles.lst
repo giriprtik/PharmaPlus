@@ -1,5 +1,6 @@
 np/pharmaplus/identity/internal/UserAdminActionsIntegrationTest.class
 np/pharmaplus/identity/internal/PasswordConfigTest.class
+np/pharmaplus/platform/internal/SettingsServiceIntegrationTest.class
 np/pharmaplus/support/AbstractIntegrationTest.class
 np/pharmaplus/identity/internal/IdentitySeedIntegrationTest.class
 np/pharmaplus/identity/internal/SecurityConfigIntegrationTest.class
@@ -25,6 +26,7 @@ np/pharmaplus/identity/internal/FirstAdminBootstrapTest.class
 np/pharmaplus/platform/SchemaGuardIntegrationTest.class
 np/pharmaplus/identity/internal/IdentityUserDetailsServiceIntegrationTest.class
 np/pharmaplus/identity/internal/PasswordChangeIntegrationTest.class
+np/pharmaplus/shared/settings/SettingKeyTest.class
 np/pharmaplus/shared/persistence/AuditingIntegrationTest.class
 np/pharmaplus/identity/internal/ActuatorSecurityIntegrationTest.class
 np/pharmaplus/organization/internal/OrganizationAccessIntegrationTest.class

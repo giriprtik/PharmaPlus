@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: np.pharmaplus.shared.web.ApiDocsEnabledIntegrationTest
 -------------------------------------------------------------------------------
-Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.300 s -- in np.pharmaplus.shared.web.ApiDocsEnabledIntegrationTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.205 s -- in np.pharmaplus.shared.web.ApiDocsEnabledIntegrationTest

@@ -1,0 +1,39 @@
+package np.pharmaplus.platform.internal;
+
+import np.pharmaplus.identity.api.AccessScope;
+import np.pharmaplus.identity.api.HttpAuthorizationRules;
+import np.pharmaplus.identity.api.PharmaUserPrincipal;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
+import org.springframework.stereotype.Component;
+
+/** Settings are global, so managing them needs the permission at GLOBAL scope. Unknown /settings URLs are denied. */
+@Component
+class PlatformAccessRules implements HttpAuthorizationRules {
+
+    static final String SETTINGS_MANAGE = "platform.settings.manage";
+
+    private static final String SETTINGS = "/api/v1/settings";
+
+    @Override
+    public void configure(AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry rules) {
+        rules
+            .requestMatchers(HttpMethod.GET, SETTINGS + "/client").authenticated()
+            .requestMatchers(HttpMethod.GET, SETTINGS).access(global(SETTINGS_MANAGE))
+            .requestMatchers(HttpMethod.PUT, SETTINGS + "/*").access(global(SETTINGS_MANAGE))
+            .requestMatchers(HttpMethod.POST, SETTINGS + "/*/reset").access(global(SETTINGS_MANAGE))
+            .requestMatchers(SETTINGS, SETTINGS + "/**").denyAll();
+    }
+
+    private static AuthorizationManager<RequestAuthorizationContext> global(String permission) {
+        return (authentication, context) -> {
+            var auth = authentication.get();
+            return new AuthorizationDecision(auth != null && auth.getPrincipal() instanceof PharmaUserPrincipal p
+                    && p.scopesFor(permission).contains(AccessScope.global()));
+        };
+    }
+}
