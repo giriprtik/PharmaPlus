@@ -114,6 +114,9 @@ Query inside dialogs with within(await screen.findByRole('dialog')): table heade
 (level → company → branch → location; companies = all for GLOBAL admins, own COMPANY scopes otherwise),
 `UserLabels` (role/scope labels, status tags), `usersApi` (hooks; every change refreshes list + detail).
 Self-protection mirrored in the UI (no deactivate/reset/revoke on yourself); the backend enforces ADR-017.
+Tests: `tempPassword.test.ts` (length, no look-alike characters, unique), `UsersPage.test.tsx` (status tags, "New user" only with manage).
+Backend additions for these screens: `GrantView.scopeName` ("Company / Branch / Location") and `UserSummary.version` (profile edits send it back; stale → 409).
+After any backend DTO change: restart the backend, then `npm run api:types` (it reads the spec from the running backend on 8080).
 
 ## Frontend follow-ups
 | # | Item | When |
@@ -122,3 +125,5 @@ Self-protection mirrored in the UI (no deactivate/reset/revoke on yourself); the
 | F-FE2 | Nepali `ne.ts` + language switch; antd locale follows i18n | When translations are ready |
 | F-FE3 | Route-based code splitting (removes the 500 kB warning) | Step 5, File 9 |
 | F-FE4 | CI check that `schema.d.ts` matches the backend's spec | Before a second developer joins |
+| F-FE6 | Idle warning uses the server's per-session timeout (backend sets it at sign-in from the setting since Step 7, File 3) | Step 7, File 7 |
+| F-FE7 | Vitest `pool: 'vmThreads'` (or `isolate: false`): jsdom is created once per test file | When the suite gets slow |

@@ -28,3 +28,24 @@ log in with the bootstrap admin → change password → **remove `PP_BOOTSTRAP_A
 - Backend trusts forwarded headers only from private-network proxies (Tomcat internal-proxies), so the audit log
   records the counter PC's IP, not nginx's. Verified by a login test that sends X-Forwarded-For.
 - If the backend is ever reachable directly from outside the private network, revisit this (a client could set the header).
+- Backend setting in `application.yml`: `request.header.forwarded.strategy: web-server` (as set in Step 7, 4a; the web server's
+  remote-IP handling with its default internal-proxies list).
+  If you rename or move it, `AuditTrailIntegrationTest.loginRecordsSuccessWithTheForwardedClientIp` fails: an unknown
+  property name is silently ignored by Spring Boot, so that test is the proof that it works.
+
+## Environment variables removed in Step 7
+`PP_LOGIN_MAX_FAILED_ATTEMPTS`, `PP_LOGIN_LOCKOUT_DURATION`, `PP_PASSWORD_MIN_LENGTH` no longer exist: lockout and the password
+minimum are admin settings now (Settings screen). Remove them from any `.env`. `PP_SESSION_IDLE_TIMEOUT` remains only as the
+pre-login fallback; signed-in sessions use the admin setting.
+
+## What to watch in the logs
+| Log line | Meaning | Action |
+| --- | --- | --- |
+| `BS calendar loaded: 2070 to 2090` (INFO, startup) | calendar data valid | none |
+| `BS calendar review needed: ...` (WARN, startup + daily 06:00 NPT) | a year isn't confirmed against the official calendar | an admin checks the printed calendar and confirms the year (expected until Q-CAL-1 is done) |
+| `BS calendar needs attention NOW: ...` (ERROR) | next year's data is missing and New Year is close | add next year's data **before 1 Baisakh**, or dating stops |
+| startup fails with `BS ... starts ... but BS ... ends the day before ...` | calendar data doesn't add up | fix the year by migration |
+
+## Upgrade notes
+- Step 7 adds migrations V008–V011 (settings, permissions, audit indexes, BS calendar). They run automatically at startup.
+- After upgrading, sign in as an admin: the calendar banner appears until the years are confirmed.

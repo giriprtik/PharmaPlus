@@ -1344,6 +1344,17 @@ flowchart LR
 | i18n | Nepali/English labels in the SPA. Product names stay as entered, and print templates come per language (questionnaire E-3) | frontend |
 | Printing | Server renders A4/A5 PDFs (JasperReports or OpenPDF); thermal printing via browser print CSS or a small print agent | reporting |
 | Observability | Spring Actuator, structured JSON logs with correlation ID, health endpoint, plus a slow-query log on SQL Server | platform |
+
+> **As built (Step 7, 2026-12-03)** — where the implementation differs from the table above, the code guide and ADR-018 win:
+> - **Audit:** explicit calls only (no AOP), through `shared.audit.AuditLog`; `record` joins the transaction, `recordIndependently`
+>   commits on its own. Readable via `GET /api/v1/audit` with `platform.audit.read` (SYSTEM_ADMIN, OWNER; GLOBAL). Correlation ID
+>   is on audit rows; logs and problem responses don't carry it yet (F6).
+> - **Dates:** instants are stored in **UTC** (`DATETIME2(3)`, `SYSUTCDATETIME()`), not in Nepal time; business dates are computed
+>   in `Asia/Kathmandu`. BS conversion uses the validated `bs_calendar_year` table (team adbs data, status per year).
+> - **Settings:** global, defaults in code (`SettingKey`), only changes stored (ADR-018 amends ADR-013).
+> - **Packages:** contracts in `shared.settings` / `shared.audit` / `shared.calendar`; implementations in `platform.internal`.
+>   Identity is its own module (`np.pharmaplus.identity`), not part of `platform`.
+> - **Numbering (`doc_series`):** Step 7, File 6. Outbox: not built yet.
 | Backups | Full nightly + log backups every 15–60 min (Standard), or full + diff (Express via Task Scheduler). Restore drill before go-live | ops runbook |
 | Data protection | Patient fields restricted by permission, TLS everywhere, encrypted backups, retention per questionnaire G-3 | patient, ops |
 

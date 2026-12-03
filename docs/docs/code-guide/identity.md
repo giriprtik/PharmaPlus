@@ -47,7 +47,7 @@ Sessions live in the database: they survive restarts and can be revoked per user
 ### Configuration (`application.yml`)
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `pharmaplus.security.session-idle-timeout` | `10m` | feeds `server.servlet.session.timeout` |
+| `pharmaplus.security.session-idle-timeout` | `10m` | **fallback only** (sessions before sign-in). Every signed-in session gets its idle timeout from the admin setting `security.session.idle-timeout-minutes` at login (Step 7, File 3) |
 | `pharmaplus.security.session-max-age` | `24h` | absolute limit after login; `0` = unlimited |
 | `pharmaplus.security.cookie-secure` | `true` | `false` only in local yml |
 | `server.servlet.session.cookie.*` | `PP_SESSION`, HttpOnly, SameSite=Strict | session cookie flags |
@@ -237,7 +237,10 @@ the same "bad credentials" as a wrong password, with the same timing.
 | `POST /password` | session + CSRF (allowed while must-change) | 200 `CurrentUser`; ends other sessions; rotates session ID; 422 `CURRENT_PASSWORD_INCORRECT` / `PASSWORD_POLICY_VIOLATION` |
 | `POST /logout` | session + CSRF | 204; session row deleted, cookies cleared |
 
-**Login order (don't reorder):** authenticate → rotate session ID + CSRF token → save context → stamp `pp.authenticatedAt` → write new CSRF cookie.
+**Login order (don't reorder):** authenticate → rotate session ID + CSRF token → save context → set this session's idle timeout from
+the setting (fixed for the session's life: an admin's later change applies at the next sign-in) → stamp `pp.authenticatedAt` → write new CSRF cookie.
+
+**Audit (Step 7):** `LOGIN_SUCCEEDED` / `LOGIN_FAILED` come from `LoginAttemptService`; `logout` writes `LOGOUT` before ending the session.
 
 **SPA flow:** `GET /csrf` → read `XSRF-TOKEN` cookie → `POST /login` with header `X-XSRF-TOKEN` → re-read cookie (rotated) → after logout, `GET /csrf` again.
 
@@ -272,19 +275,22 @@ Before applying it to an environment with existing users, check that no row lack
 
 ---
 
-## Lockout: `LoginAttemptService`, `LoginPolicyProperties`, `AppUserRepository` updates
-**Added in:** Step 4, File 7
+## Lockout: `LoginAttemptService`, `AppUserRepository` updates
+**Added in:** Step 4, File 7 (values from settings since Step 7, File 3; `LoginPolicyProperties` removed)
 
 | Situation | Effect |
 | --- | --- |
-| Wrong password, active, not locked | count + 1; at `max-failed-attempts` (5) → locked `lockout-duration` (15m), count reset |
+| Wrong password, active, not locked | count + 1; at `security.lockout.max-attempts` (default 5) → locked `security.lockout.duration-minutes` (default 15), count reset |
 | Wrong password while locked / unknown / inactive user | nothing written |
 | Right password while locked | generic 401 (status checked after the password) |
 | Success | count 0, lock cleared, `last_login_at` set |
 
 Counting is one atomic `UPDATE` (parallel attempts are never lost) that bumps `version` (concurrent admin edits get 409).
 `LoginAttemptService` methods run in their own transactions. Only `BadCredentialsException` counts as a failure.
-Settings: `pharmaplus.security.login.max-failed-attempts` / `lockout-duration` → admin settings in Step 5 (F20).
+Values: admin settings `security.lockout.max-attempts` (3–10) and `security.lockout.duration-minutes` (5–1440), read on every failure
+and passed into the same atomic SQL. Lowering the attempts applies to the next failure (the SQL compares `>=`).
+Audit: `LOGIN_FAILED` (entity = the user when the username exists; unknown usernames are never stored) and `LOGIN_SUCCEEDED`,
+written inside these `REQUIRES_NEW` transactions. `ACCOUNT_LOCKED` is not emitted yet (F68).
 
 ### Before you change it
 - [ ] `LoginAttemptService` is `REQUIRES_NEW`: failures are saved even when the caller rolls back. Keep it that way.
@@ -293,17 +299,19 @@ Settings: `pharmaplus.security.login.max-failed-attempts` / `lockout-duration` �
 
 ---
 
-## Passwords: `PasswordPolicy`, `PasswordPolicyProperties`, `PasswordService`, `UserSessions`, `PasswordChangeRequiredFilter`
-**Added in:** Step 4, File 8
+## Passwords: `PasswordPolicy`, `PasswordService`, `UserSessions`, `PasswordChangeRequiredFilter`
+**Added in:** Step 4, File 8 (minimum from settings since Step 7, File 3; `PasswordPolicyProperties` removed)
 
 ### Policy (new passwords)
 | Rule | Code |
 | --- | --- |
-| at least `min-length` characters (default 10, allowed 8–72) | `TOO_SHORT` |
+| at least `security.password.min-length` characters (setting: default 10, allowed 10–64; read once per check, so the rule and the error's `minLength` always agree) | `TOO_SHORT` |
 | at most 72 **bytes** UTF-8 (bcrypt) | `TOO_LONG` |
 | must not contain the username (exact match only for usernames under 4 chars) | `CONTAINS_USERNAME` |
 | must differ from the current password | `SAME_AS_CURRENT` |
 No complexity rules, no expiry (NIST SP 800-63B). Login rejects >72-byte passwords before bcrypt (generic 401, counted).
+Raising the minimum applies to **new** passwords only; existing users aren't forced to change (F66).
+`PasswordService` audits `PASSWORD_CHANGED` (voluntary and forced changes).
 
 ### Change password (`POST /api/v1/auth/password`)
 Order: verify current (wrong → counted, 422) → policy → save → end OTHER sessions → rotate this session ID → reload the principal.
@@ -359,11 +367,11 @@ SYSTEM_ADMIN (GLOBAL) with **must change password**. Optional `PP_BOOTSTRAP_ADMI
 
 ---
 
-## Seeded roles and permissions (V004 + V006)
+## Seeded roles and permissions (V004 + V006 + V009 + V010)
 | Role | Permissions |
 | --- | --- |
 | SYSTEM_ADMIN | **all** (guarded by `IdentitySeedIntegrationTest`) |
-| OWNER | all except `system.health.details` |
+| OWNER | all except `system.health.details` (incl. `platform.settings.manage`, `platform.audit.read`) |
 | BRANCH_MANAGER | `organization.read`, `organization.location.manage`, `identity.user.read`, `sales.override` |
 | STAFF | `organization.read` |
 | CASHIER | `organization.read` (sales permissions with the POS, Step 11) |
@@ -414,3 +422,23 @@ Checks: cashier works at the location; supervisor's password (failures → super
 Token: 256-bit random, shown once, stored as SHA-256, valid 2 min, bound to action + target + location + cashier.
 `OverrideApprovals.consume(...)` (for sales): atomic single use; false for anything that doesn't match.
 Table `override_approval`: who asked, who approved, action, reason, expiry, consumed time; never deleted.
+---
+
+## Step 7 changes to identity (settings and audit)
+| File | Change |
+| --- | --- |
+| `LoginPolicyProperties`, `PasswordPolicyProperties` | **removed**; their yml keys and `PP_LOGIN_*` / `PP_PASSWORD_MIN_LENGTH` env vars are gone |
+| `AuthenticationConfig` | no longer enables those two properties classes (`BootstrapAdminProperties` stays) |
+| `LoginAttemptService` | lockout values from `Settings`; audits login success/failure |
+| `PasswordPolicy` | minimum from `Settings` (`minLength()`), read once per `check` |
+| `AuthController` | sets the per-session idle timeout at login; audits logout |
+| `PasswordService` | audits `PASSWORD_CHANGED` |
+| `UserAdminService` | audits every action (see platform.md, "Where audit entries are written"); grant entries include the scope name as it was then |
+| `OverrideService` | audits approved (actor = supervisor), rejected (independent, actor = cashier), used |
+| `FirstAdminBootstrap` | audits `USER_CREATED` + `ROLE_GRANTED` with reason "First-admin bootstrap" (actor `system`) |
+
+Identity depends on `shared.settings` and `shared.audit` only, never on `platform` (platform depends on `identity.api`).
+
+### Before you change it
+- [ ] An audit call goes **after** every rule check and the save, so a rejected change leaves no entry.
+- [ ] Never put a password, temporary password, token or hash into an audit map (the guard rejects such keys).

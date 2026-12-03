@@ -33,7 +33,7 @@ database and make later migrations impossible to write.
 | Instant (when something happened) | `DATETIME2(3)`, UTC |
 | Business date (expiry, invoice date) | `DATE` |
 | Flag | `BIT NOT NULL` with a named default |
-| Enum | `VARCHAR(30)` + `CHECK (col IN (...))`, mirrored by a Java enum |
+| Enum | `VARCHAR(30)` + `CHECK (col IN (...))`, mirrored by a Java enum (known deviation: `bs_calendar_year.status` is `NVARCHAR(20)`, fixed forward in Step 7, File 6) |
 | Never | `FLOAT`/`REAL` for money or qty, `MONEY`, `TEXT`/`NTEXT`, `DATETIME` |
 
 ### Every mutable table has the `BaseEntity` columns
@@ -50,6 +50,9 @@ database and make later migrations impossible to write.
   Java checks too (for friendly messages); the database is the backstop.
 - **Migrations are immutable** once applied anywhere. Fix forward with a new `V00n`.
 - **One migration per step/feature**, named `V<nnn>__<what>.sql`.
+- **Inside `LIKE '[...]'`, a `-` is a range character.** To allow hyphens, strip them first
+  (`REPLACE(col, N'-', N'') ... NOT LIKE N'%[^a-z0-9.]%'`). Regression: `ck_app_setting_key` (V008).
+  (Known deviation: V008 uses `Latin1_General_BIN`, not `Latin1_General_100_BIN2`; equivalent for ASCII keys, aligned in Step 7, File 6.)
 - **Format checks use a binary collation** (`COLLATE Latin1_General_100_BIN2`), because character
   ranges like `[A-Z]` under a case-insensitive collation also match lowercase and accented letters.
 - **IDENTITY ids have gaps** (failed inserts, rollbacks, restarts all consume values). Never show
@@ -59,6 +62,8 @@ database and make later migrations impossible to write.
   `version = version + 1`, `updated_at = SYSUTCDATETIME()`, `updated_by = '<ticket/your name>'`.
   - Native/JDBC writes must set `updated_at`/`updated_by` explicitly (JPA auditing doesn't see them).
 - Usernames are never renamed or reused: `*_by` columns store the username.
+- **Times:** instants are stored UTC (`SYSUTCDATETIME()`, `DATETIME2(3)`); JDBC code binds and reads them as UTC
+  `LocalDateTime`, never through the JVM's time zone. **Business dates are Nepal dates** (`BsCalendar.NEPAL`).
 - Never commit build output: `backend/target/`, `frontend/dist/`, `node_modules/` are in `.gitignore`.
   If one shows up in `git status`, run `git rm -r --cached <path>`; don't commit it.
 
@@ -95,6 +100,12 @@ database and make later migrations impossible to write.
 - Every endpoint has an explicit rule in its module's `HttpAuthorizationRules`; each module ends with `denyAll()` for its prefix.
 - Code checks permissions + scopes (`ScopeAccess`), never role names. Children are always loaded through their parent.
 - Actuator: only `health` is exposed; details need `system.health.details`; probes are public and status-only.
+- **Audit every change that matters** through `shared.audit.AuditLog`, after the rule checks and the save. Use
+  `recordIndependently` only for denials that must survive the rollback. Never put secrets, typed passwords or unknown
+  typed usernames into audit rows (the guard rejects secret-looking keys).
+- **Business-tunable values are settings** (`shared.settings.SettingKey`), not `application.yml`. Every setting has a
+  range that acts as a security floor. Operations values (URLs, secrets, ports) stay in env/yml (ADR-013, ADR-018).
+- Behind nginx, forwarded headers are trusted only from private-network proxies; nginx overwrites `X-Forwarded-For`.
 
 ## 4. Code
 - Package per module: `np.pharmaplus.<module>` with `api` (public contract: DTOs, enums, limits, service
@@ -123,12 +134,17 @@ database and make later migrations impossible to write.
 - Repositories extend `org.springframework.data.repository.Repository` and declare only the methods
   used. Master-data repositories have no delete methods.
 - Repositories are package-private inside `<module>.internal`; other code goes through the service.
+  (Known deviation: `AppSettingRepository` and `BsCalendarYearRepository` extend `JpaRepository`, and `AppSetting` /
+  `BsCalendarYear` lack `@Nationalized` on their `NVARCHAR` fields. Fixed forward in Step 7, File 6.)
+- Cross-module contracts that several modules need and that would otherwise create a dependency cycle live in
+  `shared.*` (`shared.settings`, `shared.audit`, `shared.calendar`); the implementation stays in its module.
 - Lookups of child records always include the parent id (IDOR protection).
 
 ## 5. Definition of done (every file)
 - [ ] Compiles with no warnings
 - [ ] Tests added or updated; `./mvnw test` green
-- [ ] Code-guide section added or updated in the same commit
+- [ ] Code-guide section added or updated in the same commit (the file's own section, the module's index row in
+      `README.md`, `testing.md` for new tests, `follow-ups.md` for anything deferred)
 - [ ] Follows this page (or this page is updated, with a reason)
 - [ ] Committed; pushed at the end of the step
 - [ ] Every business rule has a test named after the rule and its result (`deactivatingX_withY_is422`)
@@ -141,10 +157,10 @@ database and make later migrations impossible to write.
 
 | # | Gap | Risk | Closed in |
 | --- | --- | --- | --- |
-| G1 | 🔴 No authentication/authorization: every endpoint is open | Anyone on the network can read and change data | Step 4 |
-| G2 | 🔴 Actuator endpoints unauthenticated | Health details leak infrastructure info | Step 4 |
+| G1 | ✅ ~~No authentication/authorization~~ | — | Closed in Step 4 |
+| G2 | ✅ ~~Actuator endpoints unauthenticated~~ | — | Closed in Step 4, File 12 |
 | G3 | 🟠 `trustServerCertificate=true` in the default DB URL | DB traffic open to man-in-the-middle on untrusted networks | Before first deployment: real certificate, `trustServerCertificate=false` via `PP_DB_URL` |
-| G4 | 🟠 Business audit trail not wired (`audit_log` exists, nothing writes to it) | No record of who changed what | Step 5 |
-| G5 | 🟠 No correlation ID in logs or error responses | Hard to trace a user's error report to logs | Step 5 |
-| G6 | 🟡 No rate limiting on login and sensitive endpoints | Brute force | Step 4 / Nginx |
+| G4 | ✅ ~~Business audit trail not wired~~ | — | Closed in Step 7, File 4 (retention still open: F22) |
+| G5 | 🟠 No correlation ID in logs or error responses (audit rows have one since Step 7) | Hard to trace a user's error report to logs | F6 |
+| G6 | 🟡 No rate limiting on login and sensitive endpoints | Brute force | Release gate (follow-ups.md) |
 | G7 | 🟡 Backups not automated | Data loss | Ops runbook before go-live |
