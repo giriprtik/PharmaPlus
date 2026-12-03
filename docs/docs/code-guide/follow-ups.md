@@ -70,6 +70,8 @@ Questions for Ramesh sir: [notes/questions-for-ramesh-sir.md](../notes/questions
 | F72 | Mark calendar years OFFICIAL once checked against the printed calendar (Q-CAL-1) | Years 2070-2083 are PUBLISHED_SOURCES, 2084+ PROJECTED | After Ramesh sir checks (migration or the 5b confirm endpoint) |
 | F73 | Email/SMS alerts (calendar check; later stock/expiry) | No notification channel yet; today in-app banners + server log warnings | When a notification channel is added |
 | F-FE7 | Vitest `pool: 'vmThreads'` (or `isolate: false`) | jsdom is created once per test file (26% of test time) | When the frontend test suite gets slow |
+F74: "Offline POS number blocks (doc_series_block) | Offline registers can't reach the counter (Q-POS-1) | When IRD answers Q-POS-1"
+F-T1: "Shared organization test fixture (createCompany/createBranch) | Copied into several tests | Next test that needs it"
 
 ## Business questions
 ### Open

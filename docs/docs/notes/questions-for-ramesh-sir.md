@@ -60,3 +60,9 @@ be imported, we need to extend the table back. How far?
 ## Q-CAL-4: One calendar source for all our systems
 PharmaPlus now uses the same data as our adbs library. When you confirm or correct a year, both must be updated
 together (adbs CSV + a PharmaPlus migration). Who owns keeping them in step?
+
+## Q-NUM-1: Invoice number format and series
+1. Should each branch print its own invoice series (e.g. `THM-82/83-000001`), or one series for the whole company?
+2. Credit notes (sales returns): their own series (our default), or the same series as invoices?
+3. Preferred format: `SI-82/83-000001`, `2082/83/SI/0001`, or something the current software uses?
+4. Is a 6-digit sequence enough per fiscal year per series (999,999 documents)?

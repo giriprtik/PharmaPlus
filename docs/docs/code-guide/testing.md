@@ -349,6 +349,7 @@ CASHIER read-only until POS, overrides only for supervisors.
 | `TestSettings.defaults()` / `.with(Map<SettingKey, String>)` | `src/test/java/np/pharmaplus/shared/settings/` | unit tests that need `Settings` (no Spring) |
 | `SettingsTestSupport` (`@Component`) | `src/test/java/np/pharmaplus/platform/internal/` | integration tests in **any** module: `set(key, value)`, `resetAll()` (also clears the cache) |
 | `RecordingAuditLog` | `src/test/java/np/pharmaplus/shared/audit/` | unit tests: `events`, `actions()` |
+| `OrganizationTestData` | `src/test/java/np/pharmaplus/support/` | create company / branch / location over the API as admin: `new OrganizationTestData(port, this::asAdmin)`. Codes `FXC-/FXB-/FXL-` + global counter, PANs from 800,000,001 (no collisions with other tests) |
 
 `SettingsTestSupport` lives in test sources (never ships) and is picked up because test classes are on the scan path during tests.
 
@@ -435,3 +436,11 @@ current year unconfirmed → REVIEW_NEEDED all year; window from settings; today
 The seeded table loads and every day 2070–2090 round-trips; `/today` = the Nepal date; conversions with the fiscal year;
 422 `INVALID_BS_DATE` / `BS_DATE_OUT_OF_RANGE`, 400 for malformed dates; month lengths; readiness and years admin-only;
 confirm → `OFFICIAL`, audited, calendar reloaded, stale version → 409. Restores year 2070 in `@AfterEach`.
+
+
+## `NumberPatternTest`, `DocumentNumbersIntegrationTest` (Step 7, File 6b)
+Patterns: rendering with both FY tokens; 12 invalid patterns with their reasons; sequence must fit the width.
+Numbering: starts at 1 per fiscal year (incl. the FY boundary 2082-03-32 / 2083-04-01); rollback returns the number;
+branch beats company; per-type series and `SERIES_NOT_CONFIGURED`; exhausted series doesn't move the counter;
+outside a transaction → `IllegalTransactionStateException`; impossible date; **200 parallel postings → exactly 1..200**;
+app login can't delete series/counters; every `DocType` passes the DB CHECK.

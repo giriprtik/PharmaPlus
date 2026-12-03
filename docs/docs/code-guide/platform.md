@@ -292,3 +292,14 @@ BS dates in query strings use `yyyy-mm-dd` (`2082-04-01`); a malformed one → 4
 | Log: `BS calendar needs attention NOW` | next year's data is missing and New Year is near | add next year's data before 1 Baisakh |
 | A setting change doesn't show on another server | 30 s snapshot | wait 30 s |
 | Audit shows nginx's IP | forwarded headers not trusted | see deployment.md, "Client IP behind nginx" |
+
+## `V013__doc_series.sql`, `JdbcDocumentNumbers` (Step 7, File 6b)
+Series (`doc_series`: company, optional branch, `doc_type`, pattern, width) and counters (`doc_series_counter`: series, BS
+fiscal year, `next_no`). `next(company, branch, type, documentDate)` runs **only inside the caller's transaction**:
+find series (branch beats company) → lock/create the year's counter → `UPDATE … OUTPUT deleted.next_no`. Rollback = number returned.
+Native SQL sets `version`, `updated_at`, `updated_by` itself (standards §1). `DENY DELETE` on both tables. Decision: ADR-019.
+
+### Before you change it
+- [ ] Never call `next()` before the posting's checks pass in a way that commits separately: one transaction, or numbers leak.
+- [ ] Never add `REQUIRES_NEW` here: that would make numbering gap-prone.
+- [ ] A new `DocType` needs a migration extending `ck_doc_series_doc_type` (`everyDocTypeIsAllowedByTheDatabase` fails otherwise).

@@ -110,5 +110,6 @@ class BsCalendarTableTest {
         public int daysInMonth(int y, int m) { return TABLE.daysInMonth(y, m); }
         public CalendarStatus statusOf(int y) { return TABLE.statusOf(y); }
         public BsDate today() { return TABLE.toBs(LocalDate.now(NEPAL)); }
+        public boolean hasDataFor(int y) { return y >= TABLE.firstYear() && y <= TABLE.lastYear(); }
     }
 }

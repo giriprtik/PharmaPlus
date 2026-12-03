@@ -519,3 +519,11 @@ Unit tests use `RecordingAuditLog` (test sources).
 ### Tests
 `BsCalendarTableTest` (anchor dates incl. the FY boundary, every day 2080–2083 round-trips, broken data, out of range),
 `CalendarHttpIntegrationTest` (the seeded table, every day 2070–2090).
+
+## Numbering contract: `DocType`, `DocumentNumbers`, `DocumentNumber`, `NumberPattern`, `NumberingErrors`
+**Path:** `backend/src/main/java/np/pharmaplus/shared/numbering/` · **Added in:** Step 7, File 6b
+`DocumentNumbers.next(companyId, branchId, type, documentDate)` → `DocumentNumber(value, sequence, fiscalYear, seriesId)`.
+`NumberPattern.parse(pattern, width)` validates (reasons: BLANK, TOO_LONG, WIDTH_OUT_OF_RANGE, UNKNOWN_TOKEN, SEQ_COUNT,
+FISCAL_YEAR_COUNT, INVALID_CHARACTERS, NUMBER_TOO_LONG) and renders: `SI-{FY_SHORT}-{SEQ}`, width 6 → `SI-82/83-000001`.
+Errors: `SERIES_NOT_CONFIGURED`, `SERIES_EXHAUSTED`, `INVALID_PATTERN` (422), `SERIES_IN_USE`, `DUPLICATE_SERIES` (409).
+- [ ] Never rename a `DocType` (stored). Must be called inside the posting transaction (ADR-019).

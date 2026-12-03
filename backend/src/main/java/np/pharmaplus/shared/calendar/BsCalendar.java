@@ -20,6 +20,9 @@ public interface BsCalendar {
     /** Today's date in Nepal. */
     BsDate today();
 
+    /** True if calendar data exists for that BS year. */
+    boolean hasDataFor(int bsYear);
+
     default FiscalYear fiscalYearOf(BsDate date) {
         return FiscalYear.of(date);
     }

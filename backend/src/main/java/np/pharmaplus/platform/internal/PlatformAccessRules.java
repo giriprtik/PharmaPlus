@@ -20,6 +20,7 @@ class PlatformAccessRules implements HttpAuthorizationRules {
     private static final String SETTINGS = "/api/v1/settings";
     static final String AUDIT_READ = "platform.audit.read";
     private static final String AUDIT = "/api/v1/audit";
+    private static final String CALENDAR = "/api/v1/calendar";
 
     @Override
     public void configure(AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry rules) {
@@ -29,6 +30,11 @@ class PlatformAccessRules implements HttpAuthorizationRules {
             .requestMatchers(HttpMethod.PUT, SETTINGS + "/*").access(global(SETTINGS_MANAGE))
             .requestMatchers(HttpMethod.POST, SETTINGS + "/*/reset").access(global(SETTINGS_MANAGE))
             .requestMatchers(HttpMethod.GET, AUDIT).access(global(AUDIT_READ))
+            .requestMatchers(HttpMethod.GET, CALENDAR + "/today", CALENDAR + "/to-bs", CALENDAR + "/to-ad",
+            CALENDAR + "/years/*/months").authenticated()
+            .requestMatchers(HttpMethod.GET, CALENDAR + "/readiness", CALENDAR + "/years").access(global(SETTINGS_MANAGE))
+            .requestMatchers(HttpMethod.POST, CALENDAR + "/years/*/confirm").access(global(SETTINGS_MANAGE))
+            .requestMatchers(CALENDAR, CALENDAR + "/**").denyAll()
             .requestMatchers(AUDIT, AUDIT + "/**").denyAll()
             .requestMatchers(SETTINGS, SETTINGS + "/**").denyAll();
     }

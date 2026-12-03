@@ -17,7 +17,8 @@ public enum SettingKey {
     PASSWORD_MIN_LENGTH("security.password.min-length", ValueType.INTEGER, "10", "10", "64", true),
     DISCOUNT_MAX_WITHOUT_OVERRIDE_PERCENT("sales.discount.max-without-override-percent", ValueType.DECIMAL, "5", "0", "100", true),
     POS_OFFLINE_MAX_PENDING_SALES("pos.offline.max-pending-sales", ValueType.INTEGER, "500", "0", "5000", true),
-    POS_OFFLINE_MAX_HOURS("pos.offline.max-hours", ValueType.INTEGER, "24", "0", "72", true);
+    POS_OFFLINE_MAX_HOURS("pos.offline.max-hours", ValueType.INTEGER, "24", "0", "72", true),
+    CALENDAR_REVIEW_DAYS_BEFORE("platform.calendar.review-days-before", ValueType.INTEGER, "30", "7", "90", false);
 
     public enum ValueType { INTEGER, DECIMAL }
 
