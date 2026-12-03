@@ -59,6 +59,8 @@ database and make later migrations impossible to write.
   `version = version + 1`, `updated_at = SYSUTCDATETIME()`, `updated_by = '<ticket/your name>'`.
   - Native/JDBC writes must set `updated_at`/`updated_by` explicitly (JPA auditing doesn't see them).
 - Usernames are never renamed or reused: `*_by` columns store the username.
+- Never commit build output: `backend/target/`, `frontend/dist/`, `node_modules/` are in `.gitignore`.
+  If one shows up in `git status`, run `git rm -r --cached <path>`; don't commit it.
 
 ## 2. API
 - Base path **`/api/v1/...`**, plural nouns: `/api/v1/companies/{id}/branches`.

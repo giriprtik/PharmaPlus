@@ -2,6 +2,9 @@ package np.pharmaplus.platform.internal;
 
 import np.pharmaplus.platform.api.PlatformErrors;
 import np.pharmaplus.platform.api.SettingDtos.SettingView;
+import np.pharmaplus.shared.audit.AuditAction;
+import np.pharmaplus.shared.audit.AuditEvent;
+import np.pharmaplus.shared.audit.AuditLog;
 import np.pharmaplus.shared.error.BusinessException;
 import np.pharmaplus.shared.settings.InvalidSettingValueException;
 import np.pharmaplus.shared.settings.SettingKey;
@@ -40,11 +43,13 @@ class SettingsService implements Settings {
 
     private final AppSettingRepository repository;
     private final Clock clock;
+    private final AuditLog audit;
     private volatile Snapshot snapshot;
 
-    SettingsService(AppSettingRepository repository, Clock clock) {
+    SettingsService(AppSettingRepository repository, Clock clock, AuditLog audit) {
         this.repository = repository;
         this.clock = clock;
+        this.audit = audit;
     }
 
     @Override
@@ -82,6 +87,7 @@ class SettingsService implements Settings {
         }
         AppSetting row = repository.findByKey(key.key()).orElse(null);
         checkVersion(key, row, expectedVersion);
+        String oldValue = row == null ? key.defaultValue() : key.parseStored(row.getValue()).toPlainString();
         if (row == null) {
             row = new AppSetting(key.key(), value);
         } else {
@@ -93,6 +99,8 @@ class SettingsService implements Settings {
         } catch (DuplicateKeyException insertRace) {   // two admins set the same default at once (uq_app_setting_key)
             throw conflict(key);
         }
+        audit.record(AuditEvent.of(AuditAction.SETTING_CHANGED).entity("Setting", key.key())
+        .before(Map.of("value", oldValue)).after(Map.of("value", value)));
         evictAfterCommit();
         return view(key, stored(saved));
     }
@@ -105,6 +113,9 @@ class SettingsService implements Settings {
             checkVersion(key, row, expectedVersion);
             repository.delete(row);
             repository.flush();
+            audit.record(AuditEvent.of(AuditAction.SETTING_RESET).entity("Setting", key.key())
+            .before(Map.of("value", key.parseStored(row.getValue()).toPlainString()))
+            .after(Map.of("value", key.defaultValue())));
             evictAfterCommit();
         }
         return view(key, null);

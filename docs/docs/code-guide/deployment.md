@@ -22,3 +22,9 @@ log in with the bootstrap admin → change password → **remove `PP_BOOTSTRAP_A
 - [ ] Any new `location` that serves the app must `include` the security-headers snippet.
 - [ ] Never publish the backend or SQL Server ports.
 - [ ] Real servers: TLS in front (F52); the session cookie is `Secure`.
+
+## Client IP behind nginx
+- nginx sets `X-Forwarded-For $remote_addr` (overwrite, never append), `X-Forwarded-Proto`, `Host` on every proxied location.
+- Backend trusts forwarded headers only from private-network proxies (Tomcat internal-proxies), so the audit log
+  records the counter PC's IP, not nginx's. Verified by a login test that sends X-Forwarded-For.
+- If the backend is ever reachable directly from outside the private network, revisit this (a client could set the header).

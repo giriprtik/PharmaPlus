@@ -17,7 +17,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import np.pharmaplus.identity.api.UserDtos.UpdateProfileRequest;
-
+import np.pharmaplus.shared.audit.AuditAction;
+import np.pharmaplus.shared.audit.AuditEvent;
+import np.pharmaplus.shared.audit.AuditLog;
+import java.util.LinkedHashMap;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -47,10 +50,11 @@ class UserAdminService {
     private final PasswordEncoder encoder;
     private final UserSessions sessions;
     private final Clock clock;
+    private final AuditLog audit;
 
     UserAdminService(AppUserRepository users, UserRoleScopeRepository grants, RoleRepository roles,
                      OrganizationHierarchy hierarchy, PasswordPolicy policy, PasswordEncoder encoder,
-                     UserSessions sessions, Clock clock) {
+                     UserSessions sessions, Clock clock, AuditLog audit) {
         this.users = users;
         this.grants = grants;
         this.roles = roles;
@@ -59,6 +63,7 @@ class UserAdminService {
         this.encoder = encoder;
         this.sessions = sessions;
         this.clock = clock;
+        this.audit = audit;
     }
 
     // ---- read (R1) -------------------------------------------------------------------------
@@ -108,6 +113,12 @@ class UserAdminService {
         for (int i = 0; i < rolesToGrant.size(); i++) {
             grants.saveAndFlush(new UserRoleScope(user, rolesToGrant.get(i), request.grants().get(i).scope()));
         }
+        audit.record(AuditEvent.of(AuditAction.USER_CREATED).entity("AppUser", user.getId())
+                .after(profileFields(user)));
+        for (int i = 0; i < rolesToGrant.size(); i++) {
+            audit.record(AuditEvent.of(AuditAction.ROLE_GRANTED).entity("AppUser", user.getId())
+                    .after(grantFields(rolesToGrant.get(i).getCode(), request.grants().get(i).scope())));
+        }
         return detail(user, grants.findActiveGrantsWithPermissions(user.getId()));
     }
 
@@ -129,6 +140,8 @@ class UserAdminService {
         }
         UserRoleScope saved = grants.saveAndFlush(new UserRoleScope(user, role, request.scope()));
         sessions.endAllSessions(user.getUsername());          // R8: new permissions apply at next login
+        audit.record(AuditEvent.of(AuditAction.ROLE_GRANTED).entity("AppUser", user.getId())
+                .after(grantFields(role.getCode(), saved.scope())));
         return new GrantView(saved.getId(), role.getCode(), saved.scope(), hierarchy.describe(saved.scope()).orElse(null));
     }
 
@@ -153,6 +166,8 @@ class UserAdminService {
         grant.revoke(actor.getUsername(), clock.instant());
         grants.saveAndFlush(grant);
         sessions.endAllSessions(user.getUsername());          // R8: takes effect immediately
+        audit.record(AuditEvent.of(AuditAction.ROLE_REVOKED).entity("AppUser", user.getId())
+                .before(grantFields(grant.getRole().getCode(), grant.scope())));
     }
 
     // ---- profile and admin actions (R5-R8) -----------------------------------------------
@@ -161,8 +176,11 @@ class UserAdminService {
     UserDetail updateProfile(PharmaUserPrincipal actor, Long userId, UpdateProfileRequest request) {
         Managed target = manageable(actor, userId);
         target.user().assertVersion(request.version());
+        Map<String, Object> before = profileFields(target.user());
         target.user().updateProfile(request.displayName(), request.email());
         AppUser saved = users.saveAndFlush(target.user());
+        audit.record(AuditEvent.of(AuditAction.USER_PROFILE_UPDATED).entity("AppUser", saved.getId())
+                .before(before).after(profileFields(saved)));
         return detail(saved, target.grants());
     }
 
@@ -175,6 +193,7 @@ class UserAdminService {
         user.unlock();                                           // a reset also lifts a lockout
         users.saveAndFlush(user);
         sessions.endAllSessions(user.getUsername());
+        audit.record(AuditEvent.of(AuditAction.USER_PASSWORD_RESET).entity("AppUser", user.getId()));
     }
 
     @Transactional
@@ -182,6 +201,7 @@ class UserAdminService {
         AppUser user = manageable(actor, userId).user();
         user.unlock();
         users.saveAndFlush(user);
+        audit.record(AuditEvent.of(AuditAction.USER_UNLOCKED).entity("AppUser", user.getId()));
     }
 
     @Transactional
@@ -195,6 +215,7 @@ class UserAdminService {
         target.user().deactivate();
         users.saveAndFlush(target.user());
         sessions.endAllSessions(target.user().getUsername());
+        audit.record(AuditEvent.of(AuditAction.USER_DEACTIVATED).entity("AppUser", target.user().getId()));
     }
 
     @Transactional
@@ -202,6 +223,7 @@ class UserAdminService {
         AppUser user = manageable(actor, userId).user();
         user.activate();
         users.saveAndFlush(user);
+        audit.record(AuditEvent.of(AuditAction.USER_ACTIVATED).entity("AppUser", user.getId()));
     }
 
     /** A user and their active grants, after R1 (visible) and R5 (all grants inside my manage scope). */
@@ -273,6 +295,24 @@ class UserAdminService {
     private UserSummary summary(AppUser u) {
         return new UserSummary(u.getId(), u.getUsername(), u.getDisplayName(), u.getEmail(),
                 u.isActive(), u.isLocked(clock.instant()), u.isMustChangePassword(), u.getLastLoginAt(), u.getVersion());
+    }
+
+    /** Profile fields for audit (LinkedHashMap: email may be null, Map.of rejects nulls). Never the hash. */
+    private static Map<String, Object> profileFields(AppUser user) {
+        Map<String, Object> fields = new LinkedHashMap<>();
+        fields.put("username", user.getUsername());
+        fields.put("displayName", user.getDisplayName());
+        fields.put("email", user.getEmail());
+        return fields;
+    }
+
+    /** Role + where, readable in the audit viewer: "Kathmandu Pharma / Thamel" as well as "BRANCH:3". */
+    private Map<String, Object> grantFields(String roleCode, AccessScope scope) {
+        Map<String, Object> fields = new LinkedHashMap<>();
+        fields.put("role", roleCode);
+        fields.put("scope", scope.level() == AccessScope.Level.GLOBAL ? "GLOBAL" : scope.level() + ":" + scope.id());
+        fields.put("scopeName", hierarchy.describe(scope).orElse(null));
+        return fields;
     }
 
     private static BusinessException notFound() {

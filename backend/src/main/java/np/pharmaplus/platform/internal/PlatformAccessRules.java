@@ -18,6 +18,8 @@ class PlatformAccessRules implements HttpAuthorizationRules {
     static final String SETTINGS_MANAGE = "platform.settings.manage";
 
     private static final String SETTINGS = "/api/v1/settings";
+    static final String AUDIT_READ = "platform.audit.read";
+    private static final String AUDIT = "/api/v1/audit";
 
     @Override
     public void configure(AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry rules) {
@@ -26,6 +28,8 @@ class PlatformAccessRules implements HttpAuthorizationRules {
             .requestMatchers(HttpMethod.GET, SETTINGS).access(global(SETTINGS_MANAGE))
             .requestMatchers(HttpMethod.PUT, SETTINGS + "/*").access(global(SETTINGS_MANAGE))
             .requestMatchers(HttpMethod.POST, SETTINGS + "/*/reset").access(global(SETTINGS_MANAGE))
+            .requestMatchers(HttpMethod.GET, AUDIT).access(global(AUDIT_READ))
+            .requestMatchers(AUDIT, AUDIT + "/**").denyAll()
             .requestMatchers(SETTINGS, SETTINGS + "/**").denyAll();
     }
 

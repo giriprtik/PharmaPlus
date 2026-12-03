@@ -7,6 +7,9 @@ import np.pharmaplus.identity.api.AuthDtos.CurrentUser;
 import np.pharmaplus.identity.api.AuthDtos.LoginRequest;
 import np.pharmaplus.identity.api.IdentityErrors;
 import np.pharmaplus.identity.api.PharmaUserPrincipal;
+import np.pharmaplus.shared.audit.AuditAction;
+import np.pharmaplus.shared.audit.AuditEvent;
+import np.pharmaplus.shared.audit.AuditLog;
 import np.pharmaplus.shared.error.BusinessException;
 import np.pharmaplus.shared.settings.SettingKey;
 import np.pharmaplus.shared.settings.Settings;
@@ -64,11 +67,12 @@ class AuthController {
     private final UserSessions userSessions;
     private final IdentityUserDetailsService userDetailsService;
     private final Settings settings;
+    private final AuditLog audit;
 
     AuthController(AuthenticationManager authenticationManager, SessionAuthenticationStrategy sessionStrategy,
                    SecurityContextRepository contextRepository, CsrfTokenRepository csrfCookieRepository, Clock clock,
                    LoginAttemptService loginAttempts, PasswordService passwords, UserSessions userSessions,
-                   IdentityUserDetailsService userDetailsService, Settings settings) {
+                   IdentityUserDetailsService userDetailsService, Settings settings, AuditLog audit) {
         this.loginAttempts = loginAttempts;
         this.passwords = passwords;
         this.userSessions = userSessions;
@@ -80,6 +84,7 @@ class AuthController {
         this.csrfLogoutHandler = new CsrfLogoutHandler(csrfCookieRepository);
         this.clock = clock;
         this.settings = settings;
+        this.audit = audit;
     }
 
     /** Loading the token makes Spring write the XSRF-TOKEN cookie. The SPA reads the cookie, not this body. */
@@ -169,6 +174,9 @@ class AuthController {
 
     @PostMapping("/logout")
     ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response, Authentication authentication) {
+        if (authentication != null && authentication.getPrincipal() instanceof PharmaUserPrincipal p) {
+            audit.record(AuditEvent.of(AuditAction.LOGOUT).entity("AppUser", p.getUserId()));
+        }
         csrfLogoutHandler.logout(request, response, authentication);
         logoutHandler.logout(request, response, authentication);   // invalidates session (row deleted, cookie expired)
         return ResponseEntity.noContent().build();

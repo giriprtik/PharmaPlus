@@ -57,7 +57,11 @@ class OverrideIntegrationTest extends AbstractIntegrationTest {
         assertThat(((Number) row.get("requested_by_id")).longValue()).isEqualTo(c.cashier().getId());
         assertThat(((Number) row.get("approved_by_id")).longValue()).isEqualTo(c.supervisor().getId());
         assertThat((String) row.get("token_hash")).isNotEqualTo(JsonPath.read(response.body(), "$.approvalToken"));
-    }
+        String token = JsonPath.read(response.body(), "$.approvalToken");
+        Map<String, Object> approved = lastAudit("OVERRIDE_APPROVED", "bill:1");
+        assertThat(approved.get("actor_name")).isEqualTo(c.supervisor().getUsername());   // the approver acted
+        assertThat((String) approved.get("after_json")).contains(c.cashier().getUsername()) // who asked
+                .doesNotContain(token);    }
 
     @Test
     void wrongSupervisorPassword_isRejected_andCountsTowardTheirLockout() throws Exception {
@@ -69,7 +73,9 @@ class OverrideIntegrationTest extends AbstractIntegrationTest {
         assertThat(code(response)).isEqualTo("OVERRIDE_REJECTED");
         assertThat(jdbc.queryForObject("SELECT failed_login_count FROM app_user WHERE id = ?", Integer.class, c.supervisor().getId()))
                 .isEqualTo(1);
-    }
+        Map<String, Object> rejected = lastAudit("OVERRIDE_REJECTED", "bill:2");
+        assertThat(rejected.get("actor_name")).isEqualTo(c.cashier().getUsername());       // the signed-in cashier
+        assertThat((String) rejected.get("after_json")).doesNotContain(c.supervisor().getUsername());    }
 
     @Test
     void aCashierCannotApproveWithTheirOwnCredentials() throws Exception {
@@ -102,6 +108,8 @@ class OverrideIntegrationTest extends AbstractIntegrationTest {
         assertThat(overrideApprovals.consume(token, OverrideAction.RETURN, "bill:6", c.locationId(), c.cashier().getId())).isFalse();
         assertThat(overrideApprovals.consume(token, OverrideAction.RETURN, "bill:5", c.locationId(), c.cashier().getId())).isTrue();
         assertThat(overrideApprovals.consume(token, OverrideAction.RETURN, "bill:5", c.locationId(), c.cashier().getId())).isFalse();
+        assertThat(auditCount("OVERRIDE_USED", "bill:5")).isOne();   // the three refused consumes write nothing
+        assertThat((String) lastAudit("OVERRIDE_USED", "bill:5").get("after_json")).doesNotContain(token);
     }
 
     @Test
@@ -170,5 +178,16 @@ class OverrideIntegrationTest extends AbstractIntegrationTest {
 
     private HttpResponse<String> send(HttpRequest.Builder request) throws Exception {
         return http.send(request.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private Map<String, Object> lastAudit(String action, String targetRef) {
+        return jdbc.queryForMap("""
+                SELECT TOP 1 * FROM dbo.audit_log WHERE action = ? AND after_json LIKE ? ORDER BY id DESC""",
+                action, "%\"" + targetRef + "\"%");
+    }
+
+    private int auditCount(String action, String targetRef) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM dbo.audit_log WHERE action = ? AND after_json LIKE ?",
+                Integer.class, action, "%\"" + targetRef + "\"%");
     }
 }

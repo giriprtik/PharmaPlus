@@ -14,6 +14,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -267,6 +268,26 @@ class OrganizationIntegrationTest extends AbstractIntegrationTest {
                 """, branchId))
                 .rootCause()
                 .hasMessageContaining("ck_location_no_sale_from_blocked");
+    }
+
+    @Test
+    void companyUpdateIsAuditedWithBeforeAndAfter() throws Exception {
+        long companyId = createCompany();
+        HttpResponse<String> current = get(company(companyId));
+        String oldName = str(current, "$.name");
+        String newName = "Renamed " + uniqueCode("AUD");
+
+        HttpResponse<String> updated = put(company(companyId),
+                updateCompanyJson(newName, true, num(current, "$.version")));
+        assertThat(updated.statusCode()).isEqualTo(200);
+
+        Map<String, Object> row = jdbc.queryForMap("""
+                SELECT TOP 1 * FROM dbo.audit_log WHERE entity_type = 'Company' AND entity_id = ? ORDER BY id DESC""",
+                String.valueOf(companyId));
+        assertThat(row).containsEntry("action", "COMPANY_UPDATED");
+        assertThat((String) row.get("before_json")).contains(oldName).doesNotContain(newName);
+        assertThat((String) row.get("after_json")).contains(newName);
+        assertThat((String) row.get("after_json")).doesNotContain("\"version\"");   // technical fields dropped
     }
 
     // ===================================================================== helpers: data
