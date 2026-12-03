@@ -5,6 +5,7 @@
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/FirstAdminBootstrapTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/IdentitySeedIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/IdentityUserDetailsServiceIntegrationTest.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/OverrideIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/PasswordChangeIntegrationTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/PasswordConfigTest.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/test/java/np/pharmaplus/identity/internal/PasswordPolicyTest.java

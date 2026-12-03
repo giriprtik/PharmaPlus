@@ -10,6 +10,7 @@ in the same package as the code they test.
 
 **Test data rule:** integration tests share one database. Each test creates its own data with unique
 codes/PANs and never depends on another test or on run order.
+- Test data must be unique across ALL test classes (they share one database): use `unique("prefix")` from `AbstractIntegrationTest`.
 ---
 
 ## `AbstractIntegrationTest`

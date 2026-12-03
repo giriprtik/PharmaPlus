@@ -404,3 +404,13 @@ Error codes: `DUPLICATE_USERNAME`, `GRANT_REQUIRED`, `ROLE_NOT_FOUND`, `SCOPE_NO
 | `POST …/deactivate` | R5, not self, not the last global admin (R7) | ended |
 | `POST …/activate` | R5 | kept |
 R5 = `identity.user.manage` covers **all** of the user's active grants (else 403 "works outside your scope").
+
+---
+
+## Supervisor override (Step 6, File 6): `OverrideService`, `OverrideController`, `OverrideApprovals`, `V007`
+`POST /api/v1/overrides` (cashier session) with supervisor username + password → 201 `{approvalToken, expiresAt, approvedBy}`.
+Checks: cashier works at the location; supervisor's password (failures → supervisor's lockout), not must-change, holds
+`sales.override` covering the location. Every failure → 422 `OVERRIDE_REJECTED`.
+Token: 256-bit random, shown once, stored as SHA-256, valid 2 min, bound to action + target + location + cashier.
+`OverrideApprovals.consume(...)` (for sales): atomic single use; false for anything that doesn't match.
+Table `override_approval`: who asked, who approved, action, reason, expiry, consumed time; never deleted.

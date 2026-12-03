@@ -5,6 +5,9 @@
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/IdentityErrors.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/IdentityLimits.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/OrganizationHierarchy.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/OverrideAction.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/OverrideApprovals.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/OverrideDtos.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/PharmaUserPrincipal.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/ScopeAccess.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/api/ScopeTarget.java
@@ -20,6 +23,10 @@
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/IdentityUserDetailsService.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/LoginAttemptService.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/LoginPolicyProperties.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/OverrideApproval.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/OverrideApprovalRepository.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/OverrideController.java
+/Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/OverrideService.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/PasswordChangeRequiredFilter.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/PasswordConfig.java
 /Users/pratikgiri/Documents/PharmaPlus/backend/src/main/java/np/pharmaplus/identity/internal/PasswordPolicy.java

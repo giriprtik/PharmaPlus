@@ -35,6 +35,7 @@ so the POS must keep selling for a while without a connection. Cashiers must not
 5. Audit records **cashier + supervisor + action + reason**.
 Failed supervisor attempts count toward the supervisor's lockout (same rules as login).
 **Offline:** override-only actions are **blocked** while offline (no way to verify safely). Revisit if it hurts in practice.
+Implemented in Step 6, File 6 (POST /api/v1/overrides, OverrideApprovals.consume)
 
 ### D4. Terminals (registers)
 - Each register is **registered** once by an admin and bound to a **location**; it receives a terminal credential stored in

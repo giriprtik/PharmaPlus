@@ -28,7 +28,11 @@ class IdentityAccessRules implements HttpAuthorizationRules {
                              USERS + "/{userId}/deactivate", USERS + "/{userId}/activate")
                 .access(anyScope(UserAdminService.USER_MANAGE))
             .requestMatchers(HttpMethod.PUT, USERS + "/{userId}").access(anyScope(UserAdminService.USER_MANAGE))
-            .requestMatchers(USERS, USERS + "/**").denyAll();             // closed until a rule exists
+            .requestMatchers(USERS, USERS + "/**").denyAll()              // closed until a rule exists
+
+            // Any logged-in user may ASK; OverrideService checks location + the supervisor's rights.
+            .requestMatchers(HttpMethod.POST, "/api/v1/overrides").authenticated()
+            .requestMatchers("/api/v1/overrides", "/api/v1/overrides/**").denyAll();
     }
 
     private static AuthorizationManager<RequestAuthorizationContext> anyScope(String permission) {

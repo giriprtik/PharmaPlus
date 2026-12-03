@@ -26,7 +26,10 @@ public enum IdentityErrors implements ErrorCode {
     ROLE_EXCEEDS_YOUR_PERMISSIONS(HttpStatus.FORBIDDEN),
     DUPLICATE_GRANT(HttpStatus.CONFLICT),
     SELF_CHANGE_NOT_ALLOWED(HttpStatus.UNPROCESSABLE_CONTENT),
-    LAST_ADMIN(HttpStatus.UNPROCESSABLE_CONTENT);
+    LAST_ADMIN(HttpStatus.UNPROCESSABLE_CONTENT),
+
+    /** Supervisor approval failed: wrong password, no override right here, locked, inactive (never more specific). */
+    OVERRIDE_REJECTED(HttpStatus.UNPROCESSABLE_CONTENT);
 
     private final HttpStatus status;
 

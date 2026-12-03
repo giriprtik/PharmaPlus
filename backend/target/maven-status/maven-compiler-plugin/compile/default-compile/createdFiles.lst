@@ -1,7 +1,9 @@
 np/pharmaplus/identity/api/AuthDtos$CurrentUser.class
 np/pharmaplus/organization/internal/Location.class
 np/pharmaplus/shared/error/GlobalExceptionHandler.class
+np/pharmaplus/identity/api/OverrideDtos$OverrideResponse.class
 np/pharmaplus/identity/api/UserDtos.class
+np/pharmaplus/identity/api/OverrideAction.class
 np/pharmaplus/identity/internal/PasswordService.class
 np/pharmaplus/organization/api/LocationDtos$UpdateLocationRequest.class
 np/pharmaplus/identity/internal/UserRoleScope$1.class
@@ -25,6 +27,7 @@ np/pharmaplus/organization/api/CompanyDtos.class
 np/pharmaplus/identity/internal/IdentityUserDetailsService.class
 np/pharmaplus/organization/internal/OrganizationService.class
 np/pharmaplus/identity/api/UserDtos$UserSummary.class
+np/pharmaplus/identity/api/OverrideDtos.class
 np/pharmaplus/shared/domain/Money.class
 np/pharmaplus/identity/internal/UserSessions.class
 np/pharmaplus/identity/internal/PasswordConfig.class
@@ -38,7 +41,11 @@ np/pharmaplus/identity/internal/AppUserRepository.class
 np/pharmaplus/organization/api/OrganizationLimits.class
 np/pharmaplus/identity/api/AuthDtos$ChangePasswordRequest.class
 np/pharmaplus/identity/api/ScopeAccess.class
+np/pharmaplus/identity/internal/OverrideService.class
 np/pharmaplus/identity/internal/RoleRepository.class
+np/pharmaplus/identity/internal/OverrideController.class
+np/pharmaplus/identity/internal/OverrideApproval.class
+np/pharmaplus/identity/api/OverrideDtos$OverrideRequest.class
 np/pharmaplus/identity/internal/PasswordPolicy.class
 np/pharmaplus/identity/api/OrganizationHierarchy.class
 np/pharmaplus/shared/domain/Text.class
@@ -57,6 +64,7 @@ np/pharmaplus/identity/api/ScopeAccess$Mode.class
 np/pharmaplus/identity/api/UserDtos$CreateUserRequest.class
 np/pharmaplus/organization/internal/OrganizationMapper.class
 np/pharmaplus/organization/api/LocationDtos$LocationResponse.class
+np/pharmaplus/identity/api/OverrideApprovals.class
 np/pharmaplus/organization/api/LocationDtos$CreateLocationRequest.class
 np/pharmaplus/organization/internal/BranchRepository.class
 np/pharmaplus/organization/internal/LocationRepository.class
@@ -80,6 +88,7 @@ np/pharmaplus/shared/persistence/JpaAuditingConfig.class
 np/pharmaplus/identity/internal/BootstrapAdminProperties.class
 np/pharmaplus/identity/api/IdentityLimits.class
 np/pharmaplus/organization/api/LocationType.class
+np/pharmaplus/identity/internal/OverrideApprovalRepository.class
 np/pharmaplus/shared/error/CommonErrors.class
 np/pharmaplus/identity/api/UserDtos$UpdateProfileRequest.class
 np/pharmaplus/identity/internal/AppUser.class

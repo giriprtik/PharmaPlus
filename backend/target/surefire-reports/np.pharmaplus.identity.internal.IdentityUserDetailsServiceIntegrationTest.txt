@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: np.pharmaplus.identity.internal.IdentityUserDetailsServiceIntegrationTest
 -------------------------------------------------------------------------------
-Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.985 s -- in np.pharmaplus.identity.internal.IdentityUserDetailsServiceIntegrationTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.959 s -- in np.pharmaplus.identity.internal.IdentityUserDetailsServiceIntegrationTest

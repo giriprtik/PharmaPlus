@@ -8,8 +8,10 @@ np/pharmaplus/identity/api/ScopeAccessTest.class
 np/pharmaplus/shared/domain/QtyTest.class
 np/pharmaplus/shared/error/ErrorHandlingIntegrationTest$ErrorDemoController.class
 np/pharmaplus/platform/DatabaseSetupIntegrationTest.class
+np/pharmaplus/identity/internal/OverrideIntegrationTest$Counter.class
 np/pharmaplus/identity/api/ScopeAccessTest$1.class
 np/pharmaplus/shared/error/ErrorHandlingIntegrationTest.class
+np/pharmaplus/identity/internal/OverrideIntegrationTest.class
 np/pharmaplus/shared/domain/MoneyTest.class
 np/pharmaplus/identity/internal/AuthIntegrationTest.class
 np/pharmaplus/shared/web/ApiDocsEnabledIntegrationTest.class

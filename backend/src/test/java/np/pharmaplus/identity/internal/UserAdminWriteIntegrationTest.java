@@ -44,7 +44,7 @@ class UserAdminWriteIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void globalAdminCreatesAUserWhoMustChangePassword() throws Exception {
-        String username = "new" + SEQ.incrementAndGet();
+        String username = unique("new");
 
         HttpResponse<String> created = post(globalAdmin(), "/api/v1/users", createJson(username, TEMP, ""));
 
@@ -58,7 +58,7 @@ class UserAdminWriteIntegrationTest extends AbstractIntegrationTest {
     void nonGlobalAdminMustGiveAGrant() throws Exception {
         long a = createCompany();
 
-        HttpResponse<String> response = post(companyAdmin(a), "/api/v1/users", createJson("new" + SEQ.incrementAndGet(), TEMP, ""));
+        HttpResponse<String> response = post(companyAdmin(a), "/api/v1/users", createJson(unique("new"), TEMP, ""));
 
         assertThat(response.statusCode()).isEqualTo(422);
         assertThat(code(response)).isEqualTo("GRANT_REQUIRED");
@@ -69,7 +69,7 @@ class UserAdminWriteIntegrationTest extends AbstractIntegrationTest {
         long a = createCompany();
 
         HttpResponse<String> response = post(companyAdmin(a), "/api/v1/users",
-                createJson("cash" + SEQ.incrementAndGet(), TEMP, grantJson("CASHIER", "COMPANY", a)));
+                createJson(unique("cash"), TEMP, grantJson("CASHIER", "COMPANY", a)));
 
         assertThat(response.statusCode()).isEqualTo(201);
         assertThat((String) JsonPath.read(response.body(), "$.grants[0].roleCode")).isEqualTo("CASHIER");
@@ -80,7 +80,7 @@ class UserAdminWriteIntegrationTest extends AbstractIntegrationTest {
         long a = createCompany();
 
         HttpResponse<String> response = post(companyAdmin(a), "/api/v1/users",
-                createJson("bm" + SEQ.incrementAndGet(), TEMP, grantJson("BRANCH_MANAGER", "COMPANY", a)));
+                createJson(unique("bm"), TEMP, grantJson("BRANCH_MANAGER", "COMPANY", a)));
 
         assertThat(response.statusCode()).isEqualTo(403);
         assertThat(code(response)).isEqualTo("ROLE_EXCEEDS_YOUR_PERMISSIONS");
@@ -92,7 +92,7 @@ class UserAdminWriteIntegrationTest extends AbstractIntegrationTest {
         long b = createCompany();
 
         HttpResponse<String> response = post(companyAdmin(a), "/api/v1/users",
-                createJson("out" + SEQ.incrementAndGet(), TEMP, grantJson("CASHIER", "COMPANY", b)));
+                createJson(unique("out"), TEMP, grantJson("CASHIER", "COMPANY", b)));
 
         assertThat(response.statusCode()).isEqualTo(403);
         assertThat(code(response)).isEqualTo("ACCESS_DENIED");
@@ -100,7 +100,7 @@ class UserAdminWriteIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void duplicateUsernameIs409() throws Exception {
-        String username = "dup" + SEQ.incrementAndGet();
+        String username = unique("dup");
         post(globalAdmin(), "/api/v1/users", createJson(username, TEMP, ""));
 
         HttpResponse<String> again = post(globalAdmin(), "/api/v1/users", createJson(username.toUpperCase(), TEMP, ""));
@@ -111,7 +111,7 @@ class UserAdminWriteIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void weakTemporaryPasswordIsRejected() throws Exception {
-        HttpResponse<String> response = post(globalAdmin(), "/api/v1/users", createJson("weak" + SEQ.incrementAndGet(), "short", ""));
+        HttpResponse<String> response = post(globalAdmin(), "/api/v1/users", createJson(unique("weak"), "short", ""));
 
         assertThat(response.statusCode()).isEqualTo(422);
         assertThat(code(response)).isEqualTo("PASSWORD_POLICY_VIOLATION");
@@ -174,13 +174,13 @@ class UserAdminWriteIntegrationTest extends AbstractIntegrationTest {
 
     /** Admin principal: every seeded permission at GLOBAL. */
     private String globalAdmin() {
-        return createSession(new PharmaUserPrincipal(0L, "admin" + SEQ.incrementAndGet(), "Admin", null,
+        return createSession(new PharmaUserPrincipal(0L, unique("admin"), "Admin", null,
                 true, false, false, allGlobal()), Map.of());
     }
 
     /** Company admin: can manage users and read organization at company c only. */
     private String companyAdmin(long companyId) {
-        return createSession(new PharmaUserPrincipal(0L, "cadmin" + SEQ.incrementAndGet(), "Company Admin", null,
+        return createSession(new PharmaUserPrincipal(0L, unique("cadmin"), "Company Admin", null,
                 true, false, false, Map.of(
                         "identity.user.manage", Set.of(AccessScope.company(companyId)),
                         "identity.user.read", Set.of(AccessScope.company(companyId)),
@@ -198,7 +198,7 @@ class UserAdminWriteIntegrationTest extends AbstractIntegrationTest {
     }
 
     private AppUser userWith(String roleCode, AccessScope scope) {
-        AppUser user = users.saveAndFlush(new AppUser("uw" + SEQ.incrementAndGet(), "Write Test", encoder.encode(TEMP)));
+        AppUser user = users.saveAndFlush(new AppUser(unique("uw"), "Write Test", encoder.encode(TEMP)));
         grants.saveAndFlush(new UserRoleScope(user, roles.findByCode(roleCode).orElseThrow(), scope));
         return user;
     }
