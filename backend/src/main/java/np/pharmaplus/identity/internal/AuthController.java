@@ -8,6 +8,9 @@ import np.pharmaplus.identity.api.AuthDtos.LoginRequest;
 import np.pharmaplus.identity.api.IdentityErrors;
 import np.pharmaplus.identity.api.PharmaUserPrincipal;
 import np.pharmaplus.shared.error.BusinessException;
+import np.pharmaplus.shared.settings.SettingKey;
+import np.pharmaplus.shared.settings.Settings;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -32,6 +35,8 @@ import org.springframework.security.authentication.BadCredentialsException;
 import np.pharmaplus.identity.api.AuthDtos.ChangePasswordRequest;
 
 import java.time.Clock;
+import java.time.Duration;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -58,11 +63,12 @@ class AuthController {
     private final PasswordService passwords;
     private final UserSessions userSessions;
     private final IdentityUserDetailsService userDetailsService;
+    private final Settings settings;
 
     AuthController(AuthenticationManager authenticationManager, SessionAuthenticationStrategy sessionStrategy,
                    SecurityContextRepository contextRepository, CsrfTokenRepository csrfCookieRepository, Clock clock,
                    LoginAttemptService loginAttempts, PasswordService passwords, UserSessions userSessions,
-                   IdentityUserDetailsService userDetailsService) {
+                   IdentityUserDetailsService userDetailsService, Settings settings) {
         this.loginAttempts = loginAttempts;
         this.passwords = passwords;
         this.userSessions = userSessions;
@@ -73,6 +79,7 @@ class AuthController {
         this.logoutHandler.setSecurityContextRepository(contextRepository);
         this.csrfLogoutHandler = new CsrfLogoutHandler(csrfCookieRepository);
         this.clock = clock;
+        this.settings = settings;
     }
 
     /** Loading the token makes Spring write the XSRF-TOKEN cookie. The SPA reads the cookie, not this body. */
@@ -115,6 +122,11 @@ class AuthController {
         context.setAuthentication(authentication);
         holder.setContext(context);
         contextRepository.saveContext(context, request, response);              // Spring Security 7: explicit save
+
+        // Idle timeout from settings, fixed for this session's life: a later change applies at the next sign-in,
+        // so nobody already at the counter is cut off by an admin's change.
+        request.getSession().setMaxInactiveInterval(
+                (int) Duration.ofMinutes(settings.intValue(SettingKey.SESSION_IDLE_TIMEOUT_MINUTES)).toSeconds());
 
         request.getSession().setAttribute(AbsoluteSessionTimeoutFilter.AUTHENTICATED_AT, clock.instant());
         PharmaUserPrincipal principal = (PharmaUserPrincipal) authentication.getPrincipal();

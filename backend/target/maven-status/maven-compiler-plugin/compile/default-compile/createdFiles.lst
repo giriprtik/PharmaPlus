@@ -22,7 +22,6 @@ np/pharmaplus/identity/internal/ProblemSecurityHandlers.class
 np/pharmaplus/identity/internal/UserRoleScopeRepository.class
 np/pharmaplus/identity/api/UserDtos$GrantView.class
 np/pharmaplus/identity/api/ScopeAccess$1.class
-np/pharmaplus/identity/internal/LoginPolicyProperties.class
 np/pharmaplus/identity/api/ScopeTarget.class
 np/pharmaplus/organization/internal/Company.class
 np/pharmaplus/identity/internal/UserAdminService$Managed.class
@@ -38,7 +37,6 @@ np/pharmaplus/shared/domain/Money.class
 np/pharmaplus/identity/internal/UserSessions.class
 np/pharmaplus/identity/internal/PasswordConfig.class
 np/pharmaplus/platform/api/SettingDtos.class
-np/pharmaplus/identity/internal/PasswordPolicyProperties.class
 np/pharmaplus/shared/error/BusinessException.class
 np/pharmaplus/identity/api/AuthDtos$LoginRequest.class
 np/pharmaplus/identity/internal/LoginAttemptService.class

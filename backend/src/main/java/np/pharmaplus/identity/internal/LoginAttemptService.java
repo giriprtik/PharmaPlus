@@ -2,9 +2,14 @@ package np.pharmaplus.identity.internal;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import np.pharmaplus.shared.settings.SettingKey;
+import np.pharmaplus.shared.settings.Settings;
+
 import org.springframework.transaction.annotation.Propagation;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 
 /**
@@ -16,12 +21,12 @@ import java.time.Instant;
 class LoginAttemptService {
 
     private final AppUserRepository users;
-    private final LoginPolicyProperties policy;
+    private final Settings settings;
     private final Clock clock;
 
-    LoginAttemptService(AppUserRepository users, LoginPolicyProperties policy, Clock clock) {
+    LoginAttemptService(AppUserRepository users, Settings settings, Clock clock) {
         this.users = users;
-        this.policy = policy;
+        this.settings = settings;
         this.clock = clock;
     }
 
@@ -34,7 +39,9 @@ class LoginAttemptService {
             return;                                   // can't be a real user
         }
         Instant now = clock.instant();
-        users.recordFailedLogin(username, now, policy.maxFailedAttempts(), now.plus(policy.lockoutDuration()));
+        int maxAttempts = settings.intValue(SettingKey.LOCKOUT_MAX_ATTEMPTS);
+        Duration lockout = Duration.ofMinutes(settings.intValue(SettingKey.LOCKOUT_DURATION_MINUTES));
+        users.recordFailedLogin(username, now, maxAttempts, now.plus(lockout));
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)

@@ -1,6 +1,9 @@
 package np.pharmaplus.identity.internal;
 
 import np.pharmaplus.shared.error.BusinessException;
+import np.pharmaplus.shared.settings.SettingKey;
+import np.pharmaplus.shared.settings.TestSettings;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -8,10 +11,12 @@ import static np.pharmaplus.identity.internal.PasswordPolicy.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.Map;
+
 class PasswordPolicyTest {
 
     private final PasswordEncoder encoder = new PasswordConfig().passwordEncoder();
-    private final PasswordPolicy policy = new PasswordPolicy(new PasswordPolicyProperties(10), encoder);
+    private final PasswordPolicy policy = new PasswordPolicy(TestSettings.defaults(), encoder);
 
     @Test
     void acceptsAGoodPassword() {
@@ -54,5 +59,16 @@ class PasswordPolicyTest {
         assertThatThrownBy(() -> policy.check("short", "ram.sharma", null))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("password rules");
+    }
+
+    @Test
+    void minimumComesFromSettings() {
+        var strict = new PasswordPolicy(TestSettings.with(Map.of(SettingKey.PASSWORD_MIN_LENGTH, "14")), encoder);
+
+        assertThat(strict.violations("Kathmandu-2026", "sita", null)).isEmpty();          // 14 chars
+        assertThat(strict.violations("Kathmandu-202", "sita", null)).contains(PasswordPolicy.TOO_SHORT);
+        assertThatThrownBy(() -> strict.check("Kathmandu-202", "sita", null))
+                .isInstanceOfSatisfying(BusinessException.class,
+                        e -> assertThat(e.details()).containsEntry("minLength", 14));
     }
 }

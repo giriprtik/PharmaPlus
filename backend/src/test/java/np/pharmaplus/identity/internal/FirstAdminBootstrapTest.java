@@ -1,6 +1,8 @@
 package np.pharmaplus.identity.internal;
 
 import np.pharmaplus.identity.api.AccessScope;
+import np.pharmaplus.shared.settings.TestSettings;
+
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -23,7 +25,7 @@ class FirstAdminBootstrapTest {
     private final RoleRepository roles = mock(RoleRepository.class);
     private final UserRoleScopeRepository grants = mock(UserRoleScopeRepository.class);
     private final PasswordEncoder encoder = new PasswordConfig().passwordEncoder();
-    private final PasswordPolicy policy = new PasswordPolicy(new PasswordPolicyProperties(10), encoder);
+    private final PasswordPolicy policy = new PasswordPolicy(TestSettings.defaults(), encoder);
     private final Role adminRole = mock(Role.class);
 
     @Test
