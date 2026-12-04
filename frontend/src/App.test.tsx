@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, cleanup } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -75,5 +75,26 @@ describe('App', () => {
     renderApp('/no-such-page')
 
     expect(await screen.findByText('Page not found')).toBeTruthy()
+  })
+
+  it('reaches top-level sections by their own URL (regression: routes nested by mistake)', async () => {
+    const GLOBAL = [{ level: 'GLOBAL', id: null }]
+    const admin = user({ permissions: { 'identity.user.read': GLOBAL, 'platform.settings.manage': GLOBAL } })
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
+      const url = input instanceof Request ? input.url : String(input)
+      if (url.includes('/api/v1/auth/me')) return json(200, admin)
+      if (url.includes('/api/v1/calendar/readiness')) return json(200, { level: 'OK', windowDays: 30, findings: [] })
+      if (url.includes('/api/v1/calendar/today')) return json(200, {})
+      return json(200, [])                                   // the /users and /settings lists
+    })
+
+    renderApp('/users')
+    expect(await screen.findByRole('heading', { name: 'Users' })).toBeTruthy()
+    expect(screen.queryByText('Page not found')).toBeNull()
+    cleanup()
+
+    renderApp('/settings')
+    expect(await screen.findByRole('heading', { name: 'Settings' })).toBeTruthy()
+    expect(screen.queryByText('Page not found')).toBeNull()
   })
 })

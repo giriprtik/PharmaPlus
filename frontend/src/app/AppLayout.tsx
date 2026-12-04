@@ -1,10 +1,10 @@
-import { ApartmentOutlined, TeamOutlined, HomeOutlined, KeyOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons'
+import { ApartmentOutlined, TeamOutlined, HomeOutlined, KeyOutlined, LogoutOutlined, UserOutlined, SettingOutlined } from '@ant-design/icons'
 import { Button, Dropdown, Layout, Menu, Space, Typography, theme as antTheme } from 'antd'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { IdleWarning } from '../auth/IdleWarning'
-import { can } from '../auth/permissions'
+import { can, hasGlobal } from '../auth/permissions'
 import { type CurrentUser, useLogout } from '../auth/useAuth'
 import { NAV_ITEMS } from './navigation'
 import { ReadinessBanner } from '../platform/ReadinessBanner'
@@ -14,6 +14,7 @@ const ICONS: Record<string, ReactNode> = {
   '/': <HomeOutlined />,
   '/companies': <ApartmentOutlined />,
   '/users': <TeamOutlined />,
+  '/settings': <SettingOutlined />,
 }
 
 /** The frame around every page: sidebar (filtered by permission), header with the user menu, idle warning. */
@@ -25,7 +26,8 @@ export function AppLayout({ user }: { user: CurrentUser }) {
   const { token } = antTheme.useToken()
 
   const items = NAV_ITEMS
-    .filter((item) => !item.permission || can(user, item.permission))
+    .filter((item) => !item.permission
+    || (item.global ? hasGlobal(user, item.permission) : can(user, item.permission)))
     .map((item) => ({ key: item.path, icon: ICONS[item.path], label: t(item.labelKey) }))
 
   // "/companies/7/branches" highlights "Organization"; "/" only highlights Home when exactly on it.

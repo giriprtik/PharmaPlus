@@ -15,6 +15,7 @@ import { BranchDetailPage } from './organization/BranchDetailPage'
 import { CompanyDetailPage } from './organization/CompanyDetailPage'
 import { UserDetailPage } from './users/UserDetailPage'
 import { UsersPage } from './users/UsersPage'
+import { SettingsPage } from './platform/SettingsPage'
 
 /**
  * Who sees what:
@@ -53,34 +54,46 @@ export default function App() {
 
   return (
     <Routes>
-      <Route element={<AppLayout user={me.data} />}>
-        <Route index element={<HomePage />} />
-        <Route
-          path="companies"
-          element={
-            <RequirePermission permission={Permission.ORGANIZATION_READ}>
-              <Outlet />
-            </RequirePermission>
-          }
-        >
-        <Route
-          path="users"
-          element={
-            <RequirePermission permission={Permission.USER_READ}>
-              <Outlet />
-            </RequirePermission>
-          }
-        >
-          <Route index element={<UsersPage />} />
-          <Route path=":userId" element={<UserDetailPage />} />
-        </Route>
-          <Route index element={<CompaniesPage />} />
-          <Route path=":companyId" element={<CompanyDetailPage />} />
-          <Route path=":companyId/branches/:branchId" element={<BranchDetailPage />} />
-        </Route>
-        <Route path="account/password" element={<ChangePasswordPage />} />
-        <Route path="*" element={<NotFoundPage />} />
+    <Route element={<AppLayout user={me.data} />}>
+      <Route index element={<HomePage />} />
+
+      <Route
+        path="companies"
+        element={
+          <RequirePermission permission={Permission.ORGANIZATION_READ}>
+            <Outlet />
+          </RequirePermission>
+        }
+      >
+        <Route index element={<CompaniesPage />} />
+        <Route path=":companyId" element={<CompanyDetailPage />} />
+        <Route path=":companyId/branches/:branchId" element={<BranchDetailPage />} />
       </Route>
-    </Routes>
+
+      <Route
+        path="users"
+        element={
+          <RequirePermission permission={Permission.USER_READ}>
+            <Outlet />
+          </RequirePermission>
+        }
+      >
+        <Route index element={<UsersPage />} />
+        <Route path=":userId" element={<UserDetailPage />} />
+      </Route>
+
+      <Route
+        path="settings"
+        element={
+          <RequirePermission permission={Permission.SETTINGS_MANAGE}>
+            <SettingsPage />
+          </RequirePermission>
+        }
+      />
+
+      <Route path="account/password" element={<ChangePasswordPage />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Route>
+  </Routes>
   )
 }

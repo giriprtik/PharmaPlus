@@ -136,3 +136,14 @@ After any backend DTO change: restart the backend, then `npm run api:types` (it 
 - [ ] No `refetchInterval` on session-authenticated queries: polling keeps the session alive forever (F53). Use `staleTime`.
 - [ ] Month names come from i18n (`platform.months.m1…m12`); the Nepali translation adds बैशाख… later (F-FE2).
 Tests: `bsDate.test.ts`, `ReadinessBanner.test.tsx` (warning, critical, no request without the permission).
+
+## Settings screen (Step 7, 7c): `src/platform/SettingsPage.tsx`, `settingsApi.ts`, `settingLabels.ts`
+Table of every setting (label + help from i18n, value with unit, default, range, last change); edit in a modal with an
+`InputNumber` limited to the range (2 decimals for DECIMAL settings); reset only for changed ones. Sends the `version` it
+saw (null at default) → 409 on a concurrent change. Every change refreshes the settings list, the client values and the
+calendar banner. Menu item only for GLOBAL `platform.settings.manage` (nav items support `global: true`).
+- [ ] A new backend setting needs a row in `settingLabels.ts` + `settings.items.<id>` texts (otherwise the raw key shows).
+Tests: `SettingsPage.test.tsx` (labels/units/range/last change; edit sends value + version).
+
+
+"openapi-fetch calls fetch(Request): inspect writes via mock.calls[i][0] (a Request), .method, .url, await req.clone().json()."
