@@ -330,8 +330,26 @@ const en = {
         saved: 'Saved.',
         addTitle: 'Add {{what}}',
         editTitle: 'Edit {{what}} {{code}}',
-        what: { unit: 'unit', manufacturer: 'manufacturer', generic: 'generic' },
+        what: { unit: 'unit', manufacturer: 'manufacturer', generic: 'generic', category: 'category', customField: 'custom field', },
+        categories: {
+            addTop: 'Add top-level category',
+            addChild: 'Add sub-category',
+            parent: 'Parent',
+            topLevel: '(top level)',
+            depthHelp: 'Categories go at most 3 levels deep. A category can’t be deactivated while it has active sub-categories.',
+        },
+        customFields: {
+            type: 'Type',
+            options: 'Options',
+            optionsHelp: 'Type an option and press Enter. Options can be added or reordered later, but not removed.',
+            required: 'Required',
+            requiredWarning: 'Required applies to every product: each product will need a value the next time it is edited.',
+            sortOrder: 'Order',
+            yes: 'Yes',
+            types: { TEXT: 'Text', NUMBER: 'Number', BOOLEAN: 'Yes / No', DATE: 'Date', SELECT: 'List of options' },
+        },
     },
+    
     numbering: {
         title: 'Document numbers',
         intro: 'Each document type has its own number series. Numbers restart at 1 every fiscal year and never skip.',

@@ -76,7 +76,7 @@ F65 (update): now three modules carry their own AuthorizationManager helpers (or
 F75: concurrent category moves can exceed 3 levels (no lock). Admin-only and rare; revisit if categories are ever edited in bulk.
 F77: cache barcode lookups (short TTL, evicted on product update) only if Step 10 measures the scan path as slow.
 F78, search or filter products by custom field value (decide indexing once real fields exist), and F79, a guided "rename option" flow that rewrites stored values in one audited step, if grow-only proves too strict.
-
+F-FE9, a polish pass on the catalogue screens (layout, empty states, Nepali labels) once Step 8's function is complete.
 
 ## Business questions
 ### Open

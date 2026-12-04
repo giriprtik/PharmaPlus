@@ -28,6 +28,28 @@ beforeEach(() => {
     }
     if (url.pathname === '/api/v1/catalog/units') return json(200, UNITS)
     if (url.pathname === '/api/v1/catalog/manufacturers') return json(200, { items: [], page: 0, size: 20, total: 0 })
+        if (url.pathname === '/api/v1/catalog/categories') {
+      return json(200, [
+        { id: 1, parentId: null, code: 'MEDICINES', name: 'Medicines', active: true, version: 0 },
+        { id: 2, parentId: 1, code: 'ANALGESICS', name: 'Analgesics', active: true, version: 0 },
+      ])
+    }
+    if (url.pathname === '/api/v1/catalog/custom-fields' && request.method === 'POST') {
+      return json(201, { id: 9, code: 'STORAGE', name: 'Storage', type: 'SELECT', options: ['Cold chain'],
+        required: false, sortOrder: 0, active: true, version: 0 })
+    }
+    if (url.pathname === '/api/v1/catalog/custom-fields') return json(200, [])
+    if (url.pathname === '/api/v1/catalog/categories') {
+        return json(200, [
+            { id: 1, parentId: null, code: 'MEDICINES', name: 'Medicines', active: true, version: 0 },
+            { id: 2, parentId: 1, code: 'ANALGESICS', name: 'Analgesics', active: true, version: 0 },
+        ])
+        }
+    if (url.pathname === '/api/v1/catalog/custom-fields' && request.method === 'POST') {
+        return json(201, { id: 9, code: 'STORAGE', name: 'Storage', type: 'SELECT', options: ['Cold chain'],
+            required: false, sortOrder: 0, active: true, version: 0 })
+        }
+    if (url.pathname === '/api/v1/catalog/custom-fields') return json(200, [])
     return json(404, {})
   })
 })
@@ -76,6 +98,36 @@ describe('CatalogSetupPage', () => {
 
     await vi.waitFor(() => {
       expect(requests().some((r) => r.url.includes('/api/v1/catalog/manufacturers') && r.url.includes('q=cipla'))).toBe(true)
+    })
+  })
+  it('shows categories as a tree', async () => {
+    renderWithProviders(<CatalogSetupPage />)
+
+    fireEvent.click(await screen.findByRole('tab', { name: 'Categories' }))
+    expect(await screen.findByText('Medicines')).toBeTruthy()
+    expect(await screen.findByText('Analgesics')).toBeTruthy()      // expanded under its parent
+  })
+
+  it('lets a manager add a list-of-options custom field', async () => {
+    permissions = { 'catalog.read': COMPANY, 'catalog.manage': COMPANY }
+    renderWithProviders(<CatalogSetupPage />)
+
+    fireEvent.click(await screen.findByRole('tab', { name: 'Custom fields' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Add' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.change(within(dialog).getByLabelText('Code'), { target: { value: 'STORAGE' } })
+    fireEvent.change(within(dialog).getByLabelText('Name'), { target: { value: 'Storage' } })
+    fireEvent.mouseDown(within(dialog).getByLabelText('Type'))
+    fireEvent.click(await screen.findByTitle('List of options'))
+    const options = await within(dialog).findByLabelText('Options')
+    fireEvent.change(options, { target: { value: 'Cold chain' } })
+    fireEvent.keyDown(options, { key: 'Enter', code: 'Enter', keyCode: 13 })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+
+    await vi.waitFor(async () => {
+      const post = requests().find((r) => r.method === 'POST' && r.url.endsWith('/api/v1/catalog/custom-fields'))
+      expect(post).toBeTruthy()
+      expect(await post!.clone().json()).toMatchObject({ code: 'STORAGE', type: 'SELECT', options: ['Cold chain'] })
     })
   })
 })

@@ -187,3 +187,10 @@ Generics (server search `q` + paging, `keepPreviousData`). Manage actions only w
 `catalogApi.ts`: one query key root `['catalog']`; every catalogue mutation invalidates it. Toggles are typed per
 resource (openapi-fetch needs literal paths). Code rules live on the server; the UI shows help text + the 422.
 Tests: `CatalogSetupPage.test.tsx` (reader sees no actions, manager adds a unit, server-side search).
+
+- Categories tab: flat API list → tree (`categoryTree.ts`: `buildTree`, `parentOptions`); add top-level / sub-category
+  (not below level 3), edit = rename + move (parent picker greys out self, descendants and parents with no room).
+  Server rules stay authoritative (`CATEGORY_TREE_INVALID` reasons).
+- Custom fields tab: code and type fixed after create; options only for SELECT (tags, add/reorder only); a warning when
+  turning on Required (affects every product's next edit).
+Tests: `categoryTree.test.ts`, 2 more in `CatalogSetupPage.test.tsx`.

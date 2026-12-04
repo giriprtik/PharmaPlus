@@ -6,6 +6,9 @@ type S = components['schemas']
 export type UnitView = S['UnitView']
 export type ManufacturerView = S['ManufacturerView']
 export type GenericView = S['GenericView']
+export type CategoryView = S['CategoryView']
+export type CustomFieldView = S['CustomFieldView']
+export type CustomFieldType = NonNullable<CustomFieldView['type']>
 
 export const PAGE_SIZE = 20
 
@@ -14,6 +17,8 @@ export const catalogKeys = {
   units: ['catalog', 'units'] as const,
   manufacturers: (q: string, page: number) => ['catalog', 'manufacturers', q, page] as const,
   generics: (q: string, page: number) => ['catalog', 'generics', q, page] as const,
+  categories: ['catalog', 'categories'] as const,
+  customFields: ['catalog', 'custom-fields'] as const,
 }
 
 // ---- reads ----
@@ -40,6 +45,15 @@ export function useGenerics(q: string, page: number) {
   })
 }
 
+/** Flat list (small); the screen builds the tree. */
+export function useCategories() {
+    return useQuery({ queryKey: catalogKeys.categories, queryFn: () => call(() => api.GET('/api/v1/catalog/categories')) })
+  }
+  
+  export function useCustomFields() {
+    return useQuery({ queryKey: catalogKeys.customFields, queryFn: () => call(() => api.GET('/api/v1/catalog/custom-fields')) })
+  }
+
 // ---- writes: any catalogue change refreshes every catalogue list (they're small; products show these names) ----
 
 function useCatalogMutation<V, R>(mutationFn: (variables: V) => Promise<R>) {
@@ -65,8 +79,18 @@ export const useCreateGeneric = () => useCatalogMutation((body: S['CreateGeneric
 export const useUpdateGeneric = () => useCatalogMutation(({ id, body }: Update<S['UpdateGenericRequest']>) =>
   call(() => api.PUT('/api/v1/catalog/generics/{id}', { ...path(id), body })))
 
+export const useCreateCategory = () => useCatalogMutation((body: S['CreateCategoryRequest']) =>
+  call(() => api.POST('/api/v1/catalog/categories', { body })))
+export const useUpdateCategory = () => useCatalogMutation(({ id, body }: Update<S['UpdateCategoryRequest']>) =>
+  call(() => api.PUT('/api/v1/catalog/categories/{id}', { ...path(id), body })))
+  
+export const useCreateCustomField = () => useCatalogMutation((body: S['CreateCustomFieldRequest']) =>
+  call(() => api.POST('/api/v1/catalog/custom-fields', { body })))
+export const useUpdateCustomField = () => useCatalogMutation(({ id, body }: Update<S['UpdateCustomFieldRequest']>) =>
+  call(() => api.PUT('/api/v1/catalog/custom-fields/{id}', { ...path(id), body })))
+
 /** Typed per resource: openapi-fetch needs literal paths, so no string building. 7b adds categories and custom fields. */
-export type ToggleResource = 'units' | 'manufacturers' | 'generics'
+export type ToggleResource = 'units' | 'manufacturers' | 'generics' | 'categories' | 'custom-fields'
 const TOGGLES: Record<ToggleResource, (id: number, active: boolean) => Promise<unknown>> = {
   units: (id, active) => active
     ? call(() => api.POST('/api/v1/catalog/units/{id}/activate', path(id)))
@@ -77,6 +101,12 @@ const TOGGLES: Record<ToggleResource, (id: number, active: boolean) => Promise<u
   generics: (id, active) => active
     ? call(() => api.POST('/api/v1/catalog/generics/{id}/activate', path(id)))
     : call(() => api.POST('/api/v1/catalog/generics/{id}/deactivate', path(id))),
+  categories: (id, active) => active
+    ? call(() => api.POST('/api/v1/catalog/categories/{id}/activate', path(id)))
+    : call(() => api.POST('/api/v1/catalog/categories/{id}/deactivate', path(id))),
+  'custom-fields': (id, active) => active
+    ? call(() => api.POST('/api/v1/catalog/custom-fields/{id}/activate', path(id)))
+    : call(() => api.POST('/api/v1/catalog/custom-fields/{id}/deactivate', path(id))),  
 }
 
 export const useSetActive = () => useCatalogMutation(
