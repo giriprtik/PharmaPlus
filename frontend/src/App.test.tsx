@@ -79,12 +79,19 @@ describe('App', () => {
 
   it('reaches top-level sections by their own URL (regression: routes nested by mistake)', async () => {
     const GLOBAL = [{ level: 'GLOBAL', id: null }]
-    const admin = user({ permissions: { 'identity.user.read': GLOBAL, 'platform.settings.manage': GLOBAL } })
+    const admin = user({
+      permissions: {
+        'identity.user.read': GLOBAL,
+        'platform.settings.manage': GLOBAL,
+        'platform.audit.read': GLOBAL,                                        // ← new
+      },
+    })
     fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
       const url = input instanceof Request ? input.url : String(input)
       if (url.includes('/api/v1/auth/me')) return json(200, admin)
       if (url.includes('/api/v1/calendar/readiness')) return json(200, { level: 'OK', windowDays: 30, findings: [] })
       if (url.includes('/api/v1/calendar/today')) return json(200, {})
+      if (url.includes('/api/v1/audit')) return json(200, { items: [], page: 0, size: 50, hasMore: false })   // ← new
       return json(200, [])                                   // the /users and /settings lists
     })
 
@@ -95,6 +102,11 @@ describe('App', () => {
 
     renderApp('/settings')
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeTruthy()
+    expect(screen.queryByText('Page not found')).toBeNull()
+    cleanup()                                                                  // ← new
+
+    renderApp('/audit')                                                        // ← new
+    expect(await screen.findByRole('heading', { name: 'Audit log' })).toBeTruthy()
     expect(screen.queryByText('Page not found')).toBeNull()
   })
 })

@@ -147,3 +147,11 @@ Tests: `SettingsPage.test.tsx` (labels/units/range/last change; edit sends value
 
 
 "openapi-fetch calls fetch(Request): inspect writes via mock.calls[i][0] (a Request), .method, .url, await req.clone().json()."
+
+## Audit log viewer (Step 7, 7d): `src/platform/AuditPage.tsx`, `AuditChanges.tsx`, `auditApi.ts`
+Filters (dates → [start of first day, start of the day after last) as instants; action; record type + id), newest first,
+"Load more" via `useInfiniteQuery` + the API's `hasMore` (no total count). Expanding a row shows before/after per field
+(changes highlighted), reason and request ID. Users link to `/users/:id`. Menu only for GLOBAL `platform.audit.read`.
+- [ ] A new backend `AuditAction` needs `AUDIT_ACTIONS` + `audit.actions.<NAME>` (the `satisfies` check fails if the API drops one).
+- [ ] A new audited entity type needs `AUDIT_ENTITIES` + `audit.entities.<Type>`.
+Tests: `AuditPage.test.tsx` (labels + user link, expanded before/after, load more only with `hasMore`).
