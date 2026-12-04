@@ -2,7 +2,7 @@ import { Alert, Button, DatePicker, Form, Input, Select, Space, Table, Typograph
 import dayjs, { type Dayjs } from 'dayjs'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { errorMessageKey } from '../api/errorMessage'
 import { PageTitle } from '../components/PageTitle'
 import { AuditChanges } from './AuditChanges'
@@ -22,7 +22,12 @@ const isKnownEntity = (type?: string): type is AuditEntityType => !!type && (AUD
 export function AuditPage() {
   const { t } = useTranslation()
   const [form] = Form.useForm<FilterForm>()
-  const [filters, setFilters] = useState<AuditFilters>({})
+  const [params] = useSearchParams()
+  const [filters, setFilters] = useState<AuditFilters>(() => ({
+    actorId: Number(params.get('actorId')) || undefined,
+    entityType: params.get('entityType') ?? undefined,
+    entityId: params.get('entityId') ?? undefined,
+  }))
   const log = useAuditLog(filters)
   const entries = log.data?.pages.flatMap((p) => p.items ?? []) ?? []
 
@@ -56,7 +61,8 @@ export function AuditPage() {
       <PageTitle title={t('audit.title')} />
       <Typography.Paragraph type="secondary">{t('audit.intro')}</Typography.Paragraph>
 
-      <Form form={form} layout="inline" onFinish={apply} style={{ marginBottom: 16, rowGap: 8 }}>
+      <Form form={form} layout="inline" onFinish={apply} style={{ marginBottom: 16, rowGap: 8 }}
+            initialValues={{ entityType: filters.entityType, entityId: filters.entityId }}>
         <Form.Item name="dates" label={t('audit.filters.dates')}>
           <DatePicker.RangePicker disabledDate={(d) => d.isAfter(dayjs(), 'day')} />
         </Form.Item>

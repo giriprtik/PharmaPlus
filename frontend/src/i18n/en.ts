@@ -113,6 +113,7 @@ const en = {
         never: 'Never',
         generate: 'Generate',
         tempPasswordHint: 'Give this to the user in person. They must change it at their first sign-in.',
+        auditTrail: 'Audit trail',
         fields: {
           username: 'Username',
           displayName: 'Full name',

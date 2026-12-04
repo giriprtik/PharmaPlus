@@ -172,3 +172,10 @@ the server stays the authority. Menu: `platform.numbering.manage` at any scope (
 used by user admin (`ScopeFields`) and numbering.
 - [ ] A rule change in `NumberPattern` must change `numbering.ts` and `numbering.test.ts` in the same commit.
 Tests: `numbering.test.ts` (the server's cases), `NumberingPage.test.tsx` (auto company, lock when in use, live check + preview).
+
+## Loading (Step 7, 7g)
+Screens are `React.lazy` (App.tsx) and render inside `<Suspense>` in `AppLayout`, so the shell stays while a screen loads.
+Login, change-password, home and not-found load eagerly (needed at once). A new screen is added as a lazy import.
+`AuditPage` reads `actorId`, `entityType`, `entityId` from the address: link to `/audit?actorId=5` from any screen.
+
+"Startup bundle ~970 kB (~315 kB gzipped): React, router, antd core, i18n, query. chunkSizeWarningLimit: 1000 in vite.config.ts; if it's exceeded, do F-FE8 before raising it."

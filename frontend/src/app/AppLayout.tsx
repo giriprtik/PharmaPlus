@@ -1,6 +1,6 @@
 import { ApartmentOutlined, TeamOutlined, HomeOutlined, KeyOutlined, LogoutOutlined, UserOutlined, SettingOutlined, AuditOutlined, CalendarOutlined, NumberOutlined } from '@ant-design/icons'
-import { Button, Dropdown, Layout, Menu, Space, Typography, theme as antTheme } from 'antd'
-import type { ReactNode } from 'react'
+import { Button, Dropdown, Layout, Menu, Space, Spin, Typography, theme as antTheme } from 'antd'
+import { Suspense, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { IdleWarning } from '../auth/IdleWarning'
@@ -73,10 +73,11 @@ export function AppLayout({ user }: { user: CurrentUser }) {
 
         <Layout.Content style={{ padding: 24 }}>
           <ReadinessBanner />
-          <Outlet />
+          <Suspense fallback={<Spin style={{ display: 'block', marginTop: 48 }} />}>
+            <Outlet />
+          </Suspense>
         </Layout.Content>
-      </Layout>
-
+    </Layout>
       <IdleWarning />
     </Layout>
   )

@@ -16,6 +16,11 @@ export default defineConfig({
       '/actuator': { target: backend },
     },
   },
+  build: {
+    // The startup bundle (React, router, antd core, i18n, query) is ~970 kB / ~315 kB gzipped; every screen is its own
+    // lazy chunk (Step 7, F-FE3). Warn only if the startup bundle grows past 1 MB, then look at F-FE8 (vendor chunk).
+    chunkSizeWarningLimit: 1000,
+  },
   test: {
     environment: 'jsdom',          // gives tests document.cookie, like a browser
     setupFiles: ['./src/test/setup.ts'],

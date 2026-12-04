@@ -71,5 +71,13 @@ describe('AuditPage', () => {
     expect(await screen.findByText('Signed in')).toBeTruthy()
     expect(requestedUrls().some((u) => u.includes('page=1'))).toBe(true)
     expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull()
-  })
+})
+
+    it('starts with the filters from the address (links from other screens)', async () => {
+    serve({ 0: { items: [ENTRY], hasMore: false } })
+    renderWithProviders(<MemoryRouter initialEntries={['/audit?actorId=1']}><AuditPage /></MemoryRouter>)
+
+    await screen.findByText('Profile changed')
+    expect(requestedUrls().some((u) => u.includes('actorId=1'))).toBe(true)
+    })
 })
