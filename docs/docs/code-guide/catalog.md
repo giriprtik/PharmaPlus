@@ -98,3 +98,7 @@ Pack sizes are history (C18). Step 9 stores stock in base units. Changing a pack
 Barcodes have no history of their own. They're replaced on edit, and the audit snapshot keeps the before and after lists.
 Search by category includes sub-categories, so "Medicines" finds products in "Medicines → Analgesics". The tree is loaded once per search, which is fine for a few hundred categories.
 List limits: 20 ingredients, 10 packs and 20 barcodes per pack. That keeps the barcode IN (...) well below SQL Server's 2,100-parameter limit, and caps what one request can do.
+Search runs on the server. Manufacturers and generics will grow into the thousands, so the table pages through the API (q, page). keepPreviousData stops the table from flashing empty between pages.
+Units have no paging. There are tens of them, and the product editor (7c) needs them all for its picker.
+One invalidation covers the catalogue. Every change refreshes all ['catalog', …] queries. The lists are small, and product screens show these names, so a stale name never lingers.
+The UI doesn't reimplement code rules. It shows the help text, and the server's 422 shows up in the dialog. One rule in one place, the lesson from the unit-code mismatch.

@@ -179,3 +179,11 @@ Login, change-password, home and not-found load eagerly (needed at once). A new 
 `AuditPage` reads `actorId`, `entityType`, `entityId` from the address: link to `/audit?actorId=5` from any screen.
 
 "Startup bundle ~970 kB (~315 kB gzipped): React, router, antd core, i18n, query. chunkSizeWarningLimit: 1000 in vite.config.ts; if it's exceeded, do F-FE8 before raising it."
+
+## Catalogue setup (Step 8, 7a): `src/catalog/`
+`/catalog` (menu: `catalog.read`, **any scope**). Tabs (lazy, `destroyOnHidden`): Units (full list), Manufacturers and
+Generics (server search `q` + paging, `keepPreviousData`). Manage actions only with `catalog.manage`: Add/Edit
+(`EntryModal`; code create-only), Activate/Deactivate (`RowActions`; deactivate asks first).
+`catalogApi.ts`: one query key root `['catalog']`; every catalogue mutation invalidates it. Toggles are typed per
+resource (openapi-fetch needs literal paths). Code rules live on the server; the UI shows help text + the 422.
+Tests: `CatalogSetupPage.test.tsx` (reader sees no actions, manager adds a unit, server-side search).
