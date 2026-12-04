@@ -21,6 +21,7 @@ const SettingsPage = lazy(() => import('./platform/SettingsPage').then((m) => ({
 const AuditPage = lazy(() => import('./platform/AuditPage').then((m) => ({ default: m.AuditPage })))
 const CalendarPage = lazy(() => import('./platform/CalendarPage').then((m) => ({ default: m.CalendarPage })))
 const NumberingPage = lazy(() => import('./platform/NumberingPage').then((m) => ({ default: m.NumberingPage })))
+const CatalogSetupPage = lazy(() => import('./catalog/CatalogSetupPage').then((m) => ({ default: m.CatalogSetupPage })))
 
 
 /**
@@ -111,6 +112,15 @@ export default function App() {
           element={
             <RequirePermission permission={Permission.SETTINGS_MANAGE}>
               <CalendarPage />
+            </RequirePermission>
+          }
+      />
+
+      <Route
+          path="catalog"
+          element={
+            <RequirePermission permission={Permission.CATALOG_READ}>
+              <CatalogSetupPage />
             </RequirePermission>
           }
       />

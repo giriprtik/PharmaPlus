@@ -35,3 +35,5 @@ Regression: Step 7 was once branched from a `main` without Step 6, so V006/V007 
 | `openapi-typescript` | 7.13.0, run via `npx` (not a project dependency) | peer `typescript ^5`, project is on 6 | a release supports TypeScript 6: then make it a devDependency again |
 
 Rule: never merge with `--force` / `--legacy-peer-deps`; hold the update and record it here.
+
+Small PRs: gh pr merge --squash --auto --delete-branch (merges itself once checks are green; never --admin)."

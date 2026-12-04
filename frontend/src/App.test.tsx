@@ -85,6 +85,7 @@ describe('App', () => {
         'platform.settings.manage': GLOBAL,
         'platform.audit.read': GLOBAL,                                        // ← new
         'platform.numbering.manage': GLOBAL,
+        'catalog.read': GLOBAL,
       },
     })
     fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
@@ -95,6 +96,7 @@ describe('App', () => {
       if (url.includes('/api/v1/audit')) return json(200, { items: [], page: 0, size: 50, hasMore: false })   // ← new
       if (url.includes('/api/v1/calendar/years')) return json(200, [])
       if (url.includes('/api/v1/companies')) return json(200, [])
+      if (url.includes('/api/v1/catalog/units')) return json(200, [])
         
       return json(200, [])                                   // the /users and /settings lists
     })
@@ -121,6 +123,11 @@ describe('App', () => {
     cleanup()
     renderApp('/numbering')
     expect(await screen.findByRole('heading', { name: 'Document numbers' })).toBeTruthy()
+    expect(screen.queryByText('Page not found')).toBeNull()
+
+    cleanup()
+    renderApp('/catalog')
+    expect(await screen.findByRole('heading', { name: 'Catalogue setup' })).toBeTruthy()
     expect(screen.queryByText('Page not found')).toBeNull()
   })
 })

@@ -140,3 +140,5 @@ cloud-first), [ADR-013](docs/adr/ADR-013-configurable-product.md) (rules in code
 
 Detailed design for every step: [docs/architecture/PharmaPlus_Architecture.md](docs/architecture/PharmaPlus_Architecture.md) (§10.3 build order).
 What each file does: [docs/code-guide/README.md](docs/code-guide/README.md).
+
+Roadmap / Step 8 plan: change File 6, custom fields, from V016 to V017.
