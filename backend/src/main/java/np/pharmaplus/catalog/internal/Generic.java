@@ -27,7 +27,7 @@ class Generic extends BaseEntity {
         this.name = name;
     }
 
-    void update(String name, String country) {
+    void update(String name) {
         this.name = name;
     }
 

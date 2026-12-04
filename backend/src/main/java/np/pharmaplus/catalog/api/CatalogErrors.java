@@ -15,7 +15,11 @@ public enum CatalogErrors implements ErrorCode {
     /** A referenced category, manufacturer, generic or unit doesn't exist or is inactive. Details: "field". */
     REFERENCE_NOT_FOUND(HttpStatus.UNPROCESSABLE_CONTENT),
     /** Category tree deeper than 3 levels, or a category under itself. */
-    CATEGORY_TREE_INVALID(HttpStatus.UNPROCESSABLE_CONTENT);
+    CATEGORY_TREE_INVALID(HttpStatus.UNPROCESSABLE_CONTENT),
+    /** Details: "entity", "id". */
+    CATALOG_ENTRY_NOT_FOUND(HttpStatus.NOT_FOUND),
+    /** Code not A–Z 0–9 '-' or wrong length; details: "min", "max". */
+    INVALID_CODE(HttpStatus.UNPROCESSABLE_CONTENT);
 
     private final HttpStatus status;
 

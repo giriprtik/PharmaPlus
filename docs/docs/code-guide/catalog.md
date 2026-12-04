@@ -36,3 +36,24 @@ Uniqueness **across** products (code, barcode) is the service's job (File 4) + t
 `PackBreakdown`: base quantity → packs, largest first (display).
 - [ ] A new rule → a code here + a row in this table + a test in `ProductRulesTest`; the frontend shows it by code (File 7).
 Tests: `ProductRulesTest`, `PackBreakdownTest`, `CatalogSchemaIntegrationTest.everyJavaEnumValueIsAcceptedByTheDatabase`.
+
+## Master-data API (Step 8, File 3) — `/api/v1/catalog`
+| Resource | GET | POST | PUT `/{id}` | POST `/{id}/activate`, `/deactivate` |
+| --- | --- | --- | --- | --- |
+| `units` | list (`?active=`) | `{code, name}` | `{name, version}` | ✓ |
+| `categories` | flat list (`?active=`), client builds the tree | `{parentId, code, name}` | `{parentId, name, version}` (move + rename) | ✓ |
+| `manufacturers` | search `?q=&active=&page=&size=` → `{items, page, size, total}`; `/{id}` | `{code, name, country}` | `{name, country, version}` | ✓ |
+| `generics` | as manufacturers | `{code, name}` | `{name, version}` | ✓ |
+- GET → `catalog.read`, everything else → `catalog.manage`, both in **any** scope (C15); other `/catalog` URLs → 403.
+- Codes: trimmed, upper-cased, never change. Categories/manufacturers/generics `A-Z 0-9 -`, 2–30; units `A-Z 0-9 _`, 1–20
+  (enum style, `ck_unit_of_measure_code`). The API rule must match each table's CHECK, or a bad code becomes a 500.
+- Search: name or code contains `q`; `%`, `_`, `[` match literally. Sort fixed: name, id. Size ≤ 100.
+- Errors: `INVALID_CODE` 422, `DUPLICATE_CODE`/`DUPLICATE_NAME` 409 (`field`), `CATALOG_ENTRY_NOT_FOUND` 404,
+  `REFERENCE_NOT_FOUND` 422 (`field`), `CATEGORY_TREE_INVALID` 422 (`reason`: TOO_DEEP, CYCLE, PARENT_INACTIVE,
+  HAS_ACTIVE_CHILDREN), stale version 409, missing field 400.
+- Audit: `CATALOG_ENTRY_CREATED/UPDATED/ACTIVATED/DEACTIVATED`, entity type = class name, before/after on create/update.
+  Activate/deactivate are idempotent: no change, no entry.
+Tests: `CategoryTreeTest`, `SearchTextTest`, `CatalogMastersIntegrationTest`.
+
+Names unique, case-insensitive (DB collation): units, manufacturers, generics globally; categories among siblings.
+The service checks first (409); V015 `uq_generic_name` and V016 constraints are the race backstop.

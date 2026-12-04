@@ -24,3 +24,12 @@ One installation serves one customer, who may run several companies (distributor
 | C12 | VAT category per product (EXEMPT / STANDARD); the rate comes from tax rules (later) | Q-CAT-1 decides defaults per kind |
 | C13 | Bulk import later (import tools, 13+) | format known once a real list exists |
 "A starter category per item group is seeded (top level); categories are where the catalogue grows."
+C15: catalogue permissions count in any scope. The catalogue is shared, not owned by a company, so the cashier's catalog.read granted at company level is enough to read it. Settings needed GLOBAL; the catalogue doesn't.
+C16: deactivating only hides an item from pickers. Existing products that use it keep working. Nothing cascades, and nothing is deleted.
+C17: category tree rules. At most 3 levels and no cycles. A category can't be deactivated while it has active children, and can't be activated under an inactive parent. Names are unique among siblings.
+- **C15 Permissions in any scope.** The catalogue is shared, so `catalog.read`/`catalog.manage` count at any scope
+  (a cashier's company-level `catalog.read` is enough). Contrast: settings require GLOBAL.
+- **C16 Deactivate = hide from pickers.** Products already using an inactive unit/category/manufacturer/generic keep
+  working; nothing cascades, nothing is deleted.
+- **C17 Category tree.** ≤ 3 levels, no cycles, names unique among siblings; no deactivation with active children;
+  no activation under an inactive parent.

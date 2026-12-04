@@ -72,6 +72,9 @@ Questions for Ramesh sir: [notes/questions-for-ramesh-sir.md](../notes/questions
 | F-FE7 | Vitest `pool: 'vmThreads'` (or `isolate: false`) | jsdom is created once per test file (26% of test time) | When the frontend test suite gets slow |
 F74: "Offline POS number blocks (doc_series_block) | Offline registers can't reach the counter (Q-POS-1) | When IRD answers Q-POS-1"
 F-T1: "Shared organization test fixture (createCompany/createBranch) | Copied into several tests | Next test that needs it"
+F65 (update): now three modules carry their own AuthorizationManager helpers (organization, platform, catalog). Move global/company/anyScope into identity.api before Step 9.
+F75: concurrent category moves can exceed 3 levels (no lock). Admin-only and rare; revisit if categories are ever edited in bulk.
+
 
 ## Business questions
 ### Open
