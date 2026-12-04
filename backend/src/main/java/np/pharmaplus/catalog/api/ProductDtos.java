@@ -34,6 +34,7 @@ public final class ProductDtos {
                                  @Size(max = 40) String ddaRegistrationNo, @Size(max = 12) String hsCode,
                                  @Valid @Size(max = 20) List<IngredientRequest> ingredients,
                                  @Valid @Size(max = 10) List<PackRequest> packs,
+                                 @Size(max = 50) java.util.Map<@Size(max = 40) String, @Size(max = 500) String> customFields,
                                  Long version) {}
 
     public record IngredientView(long genericId, String genericName, BigDecimal strengthValue, StrengthUnit strengthUnit) {}
@@ -46,7 +47,8 @@ public final class ProductDtos {
                               DosageForm dosageForm, String strengthText, long baseUnitId, String baseUnitCode,
                               VatCategory vatCategory, boolean prescriptionRequired, ControlledClass controlledClass,
                               boolean expiryTracked, String ddaRegistrationNo, String hsCode, boolean active, long version,
-                              List<IngredientView> ingredients, List<PackView> packs) {}
+                              List<IngredientView> ingredients, List<PackView> packs, 
+                              java.util.Map<String, String> customFields) {}
 
     public record ProductSummary(long id, String code, String name, String localName, ProductKind kind, String strengthText,
                                  String categoryName, String manufacturerName, boolean prescriptionRequired,

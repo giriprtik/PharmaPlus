@@ -239,6 +239,77 @@ class ProductsIntegrationTest extends AbstractIntegrationTest {
         assertThat(send(request(API + "/barcodes/" + barcode()).GET()).statusCode()).isEqualTo(401);
     }
 
+    @Test
+    void customFieldDefinitions_everyTypeIsAccepted_optionsOnlyGrow() throws Exception {
+        for (String type : List.of("TEXT", "NUMBER", "BOOLEAN", "DATE")) customField(fieldCode(), type, "null", false);
+        String code = fieldCode();
+        long id = customField(code, "SELECT", "[\"Room temperature\", \"Cold chain\"]", false);
+
+        assertError(post("/custom-fields", """
+                {"code": "%s", "name": "Field %s", "type": "TEXT", "options": ["x"], "required": false, "sortOrder": 0}"""
+                .formatted(fieldCode(), fieldCode())), 422, "CUSTOM_FIELD_DEFINITION_INVALID");
+        assertError(post("/custom-fields", """
+                {"code": "%s", "name": "FIELD %s", "type": "TEXT", "options": null, "required": false, "sortOrder": 0}"""
+                .formatted(fieldCode(), code)), 409, "DUPLICATE_NAME");
+
+        var removed = put("/custom-fields/" + id, """
+                {"name": "Field %s", "options": ["Cold chain"], "required": false, "sortOrder": 1, "version": 0}"""
+                .formatted(code));
+        assertError(removed, 422, "CUSTOM_FIELD_DEFINITION_INVALID");
+        assertThat((String) JsonPath.read(removed.body(), "$.reason")).isEqualTo("OPTION_REMOVED");
+
+        var grown = put("/custom-fields/" + id, """
+                {"name": "Field %s", "options": ["Cold chain", "Room temperature", "Frozen"], "required": false,
+                 "sortOrder": 1, "version": 0}""".formatted(code));
+        assertThat(grown.statusCode()).as(grown.body()).isEqualTo(200);
+        assertThat(strings(grown, "$.options")).containsExactly("Cold chain", "Room temperature", "Frozen");
+    }
+
+    @Test
+    void productsCarryValidatedCanonicalCustomValues() throws Exception {
+        Refs r = refs();
+        String storage = fieldCode(), discount = fieldCode();
+        customField(storage, "SELECT", "[\"Room temperature\", \"Cold chain\"]", false);
+        customField(discount, "NUMBER", "null", false);
+
+        var created = post("/products", product(code("P"), r, ingredient(r.genericA(), "500", "MG"), basicPacks(), null,
+                "{\"%s\": \"cold chain\", \"%s\": \"12.50\"}".formatted(storage.toLowerCase(Locale.ROOT), discount)));
+        assertThat(created.statusCode()).as(created.body()).isEqualTo(201);
+        assertThat((String) JsonPath.read(created.body(), "$.customFields." + storage)).isEqualTo("Cold chain");
+        assertThat((String) JsonPath.read(created.body(), "$.customFields." + discount)).isEqualTo("12.5");
+
+        var bad = post("/products", product(code("P"), r, ingredient(r.genericA(), "500", "MG"), basicPacks(), null,
+                "{\"%s\": \"Frozen\", \"%s\": \"lots\", \"NO_SUCH_FIELD\": \"1\"}".formatted(storage, discount)));
+        assertThat(violations(bad)).contains("CUSTOM_FIELD_INVALID");
+        assertThat((String) JsonPath.read(bad.body(), "$.customFields." + storage)).isEqualTo("NOT_AN_OPTION");
+        assertThat((String) JsonPath.read(bad.body(), "$.customFields." + discount)).isEqualTo("NOT_A_NUMBER");
+        assertThat((String) JsonPath.read(bad.body(), "$.customFields.NO_SUCH_FIELD")).isEqualTo("UNKNOWN_FIELD");
+    }
+
+    @Test
+    void requiredAppliesWhileActive_valuesOfInactiveFieldsAreKept() throws Exception {
+        Refs r = refs();
+        String note = fieldCode();
+        long fieldId = customField(note, "TEXT", "null", true);
+        try {
+            var missing = post("/products", product(code("P"), r, ingredient(r.genericA(), "500", "MG"), basicPacks(), null));
+            assertThat((String) JsonPath.read(missing.body(), "$.customFields." + note)).isEqualTo("REQUIRED");
+
+            String code = code("P");
+            var created = post("/products", product(code, r, ingredient(r.genericA(), "500", "MG"), basicPacks(), null,
+                    "{\"%s\": \"Keep dry\"}".formatted(note)));
+            assertThat(created.statusCode()).as(created.body()).isEqualTo(201);
+
+            post("/custom-fields/" + fieldId + "/deactivate", "");
+            var updated = put("/products/" + id(created), product(code, r, ingredient(r.genericA(), "500", "MG"),
+                    existingPacks(created), version(created)));                      // no customFields sent
+            assertThat(updated.statusCode()).as(updated.body()).isEqualTo(200);
+            assertThat((String) JsonPath.read(updated.body(), "$.customFields." + note)).isEqualTo("Keep dry");
+        } finally {
+            post("/custom-fields/" + fieldId + "/deactivate", "");   // a required field would break every other product test
+        }
+    }
+
     // ---- fixtures ----
 
     private Refs refs() throws Exception {
@@ -255,12 +326,28 @@ class ProductsIntegrationTest extends AbstractIntegrationTest {
     }
 
     private static String product(String code, Refs r, String ingredients, String packs, Long version) {
+        return product(code, r, ingredients, packs, version, "{}");
+    }
+
+    private static String product(String code, Refs r, String ingredients, String packs, Long version, String customFields) {
         return """
                 {"code": "%s", "name": "Cetamol %s", "kind": "MEDICINE", "categoryId": %d, "manufacturerId": %d,
                  "dosageForm": "TABLET", "strengthText": "500 mg", "baseUnitId": %d, "vatCategory": "EXEMPT",
                  "prescriptionRequired": false, "controlledClass": "NONE", "expiryTracked": true,
-                 "ingredients": [%s], "packs": [%s], "version": %s}""".formatted(
-                code, code, r.categoryId(), r.manufacturerId(), r.unitId(), ingredients, packs, version);
+                 "ingredients": [%s], "packs": [%s], "customFields": %s, "version": %s}""".formatted(
+                code, code, r.categoryId(), r.manufacturerId(), r.unitId(), ingredients, packs, customFields, version);
+    }
+
+    private long customField(String code, String type, String options, boolean required) throws Exception {
+        var response = post("/custom-fields", """
+                {"code": "%s", "name": "Field %s", "type": "%s", "options": %s, "required": %b, "sortOrder": 1}"""
+                .formatted(code, code, type, options, required));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(201);
+        return id(response);
+    }
+
+    private static String fieldCode() {
+        return "F_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT);
     }
 
     private static String ingredient(long genericId, String value, String unit) {

@@ -51,6 +51,18 @@ final class MasterSupport {
         return code;
     }
 
+    private static final Pattern FIELD_CODE_CHARS = Pattern.compile("[A-Z0-9_]{2,40}");
+
+    /** A–Z, 0–9, '_', 2–40. Matches ck_product_custom_field_code. */
+    static String fieldCode(String raw) {
+        String code = ProductRules.normalizeCode(raw);
+        if (code == null || !FIELD_CODE_CHARS.matcher(code).matches()) {
+            throw new BusinessException(CatalogErrors.INVALID_CODE, "Field codes use A-Z, 0-9 and '_', 2 to 40 characters.",
+                    Map.of("min", "2", "max", "40"));
+        }
+        return code;
+    }
+
     static String optional(String raw) {
         return raw == null || raw.isBlank() ? null : raw.strip();
     }

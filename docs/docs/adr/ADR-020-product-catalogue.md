@@ -40,3 +40,10 @@ C19: an update is the full picture. Every existing pack must be in the request, 
   (stock and history are in base units from Step 9). To change a pack: deactivate it, add a new one.
 - **C19 Updates send the whole aggregate.** Every existing pack must be listed (active or not; packs are never deleted).
   Composition and barcodes are replaced by the request. One request → one audit entry with before/after.
+
+  C20:
+  Five types: TEXT, NUMBER, BOOLEAN, DATE, SELECT. Values are stored as canonical text: 12.5, true, 2026-12-04 and the option exactly as defined. DATE is stored in AD; the UI shows BS through the calendar (Step 7).
+The definition is shared like the catalogue (catalog.manage). Its code and type never change. SELECT options can be added or reordered, but not removed or renamed, because products already store them. To retire a field, deactivate it.
+Values travel with the product aggregate as customFields: {CODE: value}, validated together with the other rules (C19). A blank value means "no value".
+Required applies only while the field is active. Adding a required field later means an old product must be given a value at its next edit, and the UI will show the missing field.
+Inactive fields' values are kept. They aren't in the request, but they aren't deleted either. Reactivating a field brings its values back.

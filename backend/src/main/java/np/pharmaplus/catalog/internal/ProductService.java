@@ -45,10 +45,11 @@ class ProductService {
     private final UnitOfMeasureRepository units;
     private final AuditLog audit;
     private final EntityManager entityManager;
+    private final CustomFieldRepository customFields;
 
     ProductService(ProductRepository products, BarcodeRepository barcodes, ProductCategoryRepository categories,
                    ManufacturerRepository manufacturers, GenericRepository generics, UnitOfMeasureRepository units,
-                   AuditLog audit, EntityManager entityManager) {
+                   AuditLog audit, EntityManager entityManager, CustomFieldRepository customFields) {
         this.products = products;
         this.barcodes = barcodes;
         this.categories = categories;
@@ -57,6 +58,7 @@ class ProductService {
         this.units = units;
         this.audit = audit;
         this.entityManager = entityManager;
+        this.customFields = customFields;
     }
 
     // ---- reads ----
@@ -91,7 +93,10 @@ class ProductService {
         ProductSpec spec = spec(code, request);
         List<String> violations = new ArrayList<>(ProductRules.violations(spec));
         violations.addAll(ProductChangeRules.forNew(spec));
-        reject(violations);
+        List<CustomField> activeFields = customFields.findByActive(true, CustomFieldRepository.ORDER);
+        CustomFieldRules.Result custom = CustomFieldRules.check(
+                activeFields.stream().map(CustomField::definition).toList(), request.customFields());
+        reject(violations, custom.errors());
         if (products.existsByCode(code)) {
             throw new BusinessException(CatalogErrors.DUPLICATE_PRODUCT_CODE, "Another product already uses this code.",
                     Map.of("code", code));
@@ -103,8 +108,10 @@ class ProductService {
         product.applyDetails(spec);
         syncIngredients(product, spec.ingredients());
         syncPacks(product, spec.packs(), Map.of());
+        syncCustomValues(product, custom.values(), ids(activeFields));
         Product saved = save(product);
-        audit.record(AuditEvent.of(AuditAction.CATALOG_ENTRY_CREATED).entity(ENTITY, saved.getId()).after(snapshot(saved)));
+        audit.record(AuditEvent.of(AuditAction.CATALOG_ENTRY_CREATED).entity(ENTITY, saved.getId())
+                .after(withCustom(snapshot(saved), saved)));
         return detail(saved);
     }
 
@@ -114,14 +121,17 @@ class ProductService {
         ProductSpec spec = spec(product.getCode(), request);
         List<String> violations = new ArrayList<>(ProductRules.violations(spec));
         violations.addAll(ProductChangeRules.violations(stored(product), request.code(), spec));
-        reject(violations);
+        List<CustomField> activeFields = customFields.findByActive(true, CustomFieldRepository.ORDER);
+        CustomFieldRules.Result custom = CustomFieldRules.check(
+                activeFields.stream().map(CustomField::definition).toList(), request.customFields());
+        reject(violations, custom.errors());
         checkReferences(spec, product);
         checkBarcodesFree(spec, id);
 
         // Packs, barcodes and ingredients are their own rows (inverse side): editing only them would not bump the
         // product's version, so a concurrent edit would go unnoticed. Force it, and hold the row until commit.
         entityManager.lock(product, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
-        Map<String, Object> before = snapshot(product);
+        Map<String, Object> before = withCustom(snapshot(product), product);
 
         releaseUniques(product, spec);           // phase 1: free names, defaults, barcodes, removed ingredients
         products.flush();
@@ -130,9 +140,11 @@ class ProductService {
         Map<Long, PackUnit> existing = product.packs().stream()
                 .collect(Collectors.toMap(PackUnit::getId, Function.identity()));
         syncPacks(product, spec.packs(), existing);
+        syncCustomValues(product, custom.values(), ids(activeFields));
         Product saved = save(product);
 
-        audit.record(AuditEvent.of(AuditAction.CATALOG_ENTRY_UPDATED).entity(ENTITY, id).before(before).after(snapshot(saved)));
+        audit.record(AuditEvent.of(AuditAction.CATALOG_ENTRY_UPDATED).entity(ENTITY, id)
+                .before(before).after(withCustom(snapshot(saved), saved)));
         return detail(saved);
     }
 
@@ -156,10 +168,12 @@ class ProductService {
 
     // ---- checks ----
 
-    private static void reject(List<String> violations) {
-        if (!violations.isEmpty()) {
+    private static void reject(List<String> violations, Map<String, String> customFieldErrors) {
+        Set<String> all = new LinkedHashSet<>(violations);
+        if (!customFieldErrors.isEmpty()) all.add(CustomFieldRules.CUSTOM_FIELD_INVALID);
+        if (!all.isEmpty()) {
             throw new BusinessException(CatalogErrors.PRODUCT_RULES_VIOLATED, "The product breaks one or more catalogue rules.",
-                    Map.of("violations", List.copyOf(new LinkedHashSet<>(violations))));
+                    Map.of("violations", List.copyOf(all), "customFields", customFieldErrors));
         }
     }
 
@@ -303,6 +317,40 @@ class ProductService {
         return List.copyOf(result);
     }
 
+    /** Values of active fields follow the request; values of inactive fields are kept untouched (C20). */
+    private static void syncCustomValues(Product product, Map<Long, String> wanted, Set<Long> activeFieldIds) {
+        product.customValues().removeIf(v -> activeFieldIds.contains(v.getFieldId()) && !wanted.containsKey(v.getFieldId()));
+        Map<Long, ProductCustomValue> have = product.customValues().stream()
+                .collect(Collectors.toMap(ProductCustomValue::getFieldId, Function.identity()));
+        wanted.forEach((fieldId, value) -> {
+            ProductCustomValue existing = have.get(fieldId);
+            if (existing != null) existing.update(value);
+            else product.customValues().add(new ProductCustomValue(product, fieldId, value));
+        });
+    }
+
+    private static Set<Long> ids(List<CustomField> fields) {
+        return fields.stream().map(CustomField::getId).collect(Collectors.toSet());
+    }
+
+    /** field code → value, in definition order; includes values of inactive fields. */
+    private Map<String, String> customValues(Product p) {
+        Map<Long, String> byField = p.customValues().stream()
+                .collect(Collectors.toMap(ProductCustomValue::getFieldId, ProductCustomValue::getValue));
+        Map<String, String> result = new LinkedHashMap<>();
+        if (byField.isEmpty()) return result;
+        for (CustomField f : customFields.findAll(CustomFieldRepository.ORDER)) {
+            String value = byField.get(f.getId());
+            if (value != null) result.put(f.getCode(), value);
+        }
+        return result;
+    }
+
+    private Map<String, Object> withCustom(Map<String, Object> snapshot, Product p) {
+        snapshot.put("customFields", customValues(p));
+        return snapshot;
+    }
+
     private static Map<String, Object> snapshot(Product p) {
         return fields("code", p.getCode(), "name", p.getName(), "kind", p.getKind().name(),
                 "categoryId", p.getCategoryId(), "manufacturerId", p.getManufacturerId(), "baseUnitId", p.getBaseUnitId(),
@@ -346,7 +394,8 @@ class ProductService {
                         .map(k -> new PackView(k.getId(), k.getName(), k.getBaseQty(), k.isBase(), k.isSellable(),
                                 k.isPurchasable(), k.isDefaultSale(), k.isDefaultPurchase(), k.isActive(),
                                 k.barcodes().stream().map(Barcode::getCode).sorted().toList()))
-                        .toList());
+                        .toList(),
+                customValues(p));
     }
 
     private static ProductSummary summary(Product p, Map<Long, String> categoryNames, Map<Long, String> manufacturerNames) {

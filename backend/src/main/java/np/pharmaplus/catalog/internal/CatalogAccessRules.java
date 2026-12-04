@@ -18,7 +18,7 @@ class CatalogAccessRules implements HttpAuthorizationRules {
     static final String MANAGE = "catalog.manage";
 
     private static final String CATALOG = "/api/v1/catalog";
-    private static final String[] MASTERS = {"units", "categories", "manufacturers", "generics", "products"};
+    private static final String[] MASTERS = {"units", "categories", "manufacturers", "generics", "products", "custom-fields"};
 
     @Override
     public void configure(AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry rules) {

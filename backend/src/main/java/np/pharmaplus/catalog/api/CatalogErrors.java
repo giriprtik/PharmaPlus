@@ -21,7 +21,10 @@ public enum CatalogErrors implements ErrorCode {
     /** Code not A–Z 0–9 '-' or wrong length; details: "min", "max". */
     INVALID_CODE(HttpStatus.UNPROCESSABLE_CONTENT),
     /** No pack has this barcode (or it isn't a valid barcode). Details: "barcode". */
-    BARCODE_NOT_FOUND(HttpStatus.NOT_FOUND);
+    BARCODE_NOT_FOUND(HttpStatus.NOT_FOUND),
+    /** Bad custom-field definition; details: "reason" (OPTIONS_REQUIRED, OPTIONS_NOT_ALLOWED, OPTION_INVALID,
+    DUPLICATE_OPTION, OPTION_REMOVED). */
+    CUSTOM_FIELD_DEFINITION_INVALID(HttpStatus.UNPROCESSABLE_CONTENT);
 
     private final HttpStatus status;
 

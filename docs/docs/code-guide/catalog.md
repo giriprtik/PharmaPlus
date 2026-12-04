@@ -80,7 +80,16 @@ Tests: `ProductChangeRulesTest`, `ProductsIntegrationTest`.
 - POS rule (Step 10): sell the returned pack (`packId`, `packBaseQty`), never assume the base unit; refuse when not saleable.
 Tests: 3 in `ProductsIntegrationTest`.
 
-
+## Custom fields (Step 8, File 6) — V017
+- Definitions: `/api/v1/catalog/custom-fields` (list `?active=`, POST, PUT `/{id}`, activate/deactivate).
+  Code `A-Z 0-9 _` 2–40 (fixed), name unique, type fixed (TEXT, NUMBER, BOOLEAN, DATE, SELECT), options SELECT-only,
+  1–30, grow-only (add/reorder; removing → 422 `CUSTOM_FIELD_DEFINITION_INVALID` reason `OPTION_REMOVED`).
+- Values: `customFields: {CODE: value}` on the product request/response. Canonical storage: number plain (≤ 1e15,
+  ≤ 6 decimals), `true`/`false`, ISO AD date, option text as defined, text ≤ 500. Blank = no value.
+- Errors join the product 422: violation `CUSTOM_FIELD_INVALID` + details `customFields: {CODE: reason}`
+  (UNKNOWN_FIELD, REQUIRED, TOO_LONG, NOT_A_NUMBER, NOT_A_BOOLEAN, NOT_A_DATE, NOT_AN_OPTION).
+- Required applies while active; inactive fields' values are kept (not sent, not deleted).
+Tests: `CustomFieldRulesTest`, 3 in `ProductsIntegrationTest`.
 
 Things to watch out for
 Hibernate writes rows in its own order: inserts first, then updates, then deletes. A barcode moving from Strip to Box (insert before delete), a default moving between packs, or a chain rename all violate a unique index halfway through, even though the end state is valid. The update therefore runs in two phases: phase 1 frees names, defaults, barcodes and removed ingredients, then flushes; phase 2 writes the new state. The update test exercises all three cases at once.

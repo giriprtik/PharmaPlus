@@ -111,6 +111,11 @@ class Product extends BaseEntity {
     Set<ProductIngredient> ingredients() { return ingredients; }
     Set<PackUnit> packs() { return packs; }
 
+    @OneToMany(mappedBy = "product", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<ProductCustomValue> customValues = new LinkedHashSet<>();
+
+    Set<ProductCustomValue> customValues() { return customValues; }
+
     String getCode() { return code; }
     String getName() { return name; }
     String getLocalName() { return localName; }
