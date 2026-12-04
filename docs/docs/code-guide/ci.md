@@ -14,8 +14,14 @@ Weekly (Monday, Nepal time): Maven (Spring grouped), npm (React grouped, dev too
 PR required (0 approvals while solo), checks `backend` + `frontend` required and up to date, no force push, no deletion,
 no bypass. Squash merge only; head branches auto-deleted.
 
-## Daily flow
-`git switch -c step5/<file>` → commit → `git push -u origin HEAD` → PR → green → **Squash and merge** → `git switch main && git pull`.
+## Daily flow (one branch and one draft PR per step, since Step 6)
+1. Start a step: `git switch main && git pull` → `git switch -c step-<n>-<name>` → first commit → `git push -u origin HEAD`
+   → `gh pr create --draft` (CI now runs on every push).
+2. Each file: code + tests + **its docs** in one commit → `git push` → `gh pr checks --watch`.
+3. Step done: PR → **Ready for review** → green → **Squash and merge** → `git switch main && git pull`.
+
+Before starting a new step, make sure the previous step's PR is **merged** (`gh pr list --state all --limit 3`).
+Regression: Step 7 was once branched from a `main` without Step 6, so V006/V007 were missing.
 
 ## Before you change it
 - [ ] Renaming a CI job changes the required check name: update the ruleset at the same time.

@@ -417,3 +417,113 @@ Used by the frontend to generate TypeScript types (Step 5, File 5).
 ### Before you change it
 - [ ] Never enable in production.
 - [ ] Keep `springdoc.version` on the line matching the Spring Boot major.
+---
+
+## Settings contract: `SettingKey`, `Settings`, `InvalidSettingValueException`
+**Path:** `backend/src/main/java/np/pharmaplus/shared/settings/`
+**Added in:** Step 7, File 1 (moved from `platform.api` so identity can read settings without depending on platform)
+
+### What it does
+`SettingKey` is the registry of every admin-adjustable value: stored key, type (`INTEGER` / `DECIMAL`), default, min, max,
+and whether any signed-in user may see it. `Settings` is the read interface other modules use; `platform.internal.SettingsService`
+implements it.
+
+| Key | Type | Default | Range | Client-visible | Used by |
+| --- | --- | --- | --- | --- | --- |
+| `security.session.idle-timeout-minutes` | int | 10 | 5–120 | yes | login: each session's idle timeout |
+| `security.lockout.max-attempts` | int | 5 | 3–10 | **no** | `LoginAttemptService` |
+| `security.lockout.duration-minutes` | int | 15 | 5–1440 | **no** | `LoginAttemptService` |
+| `security.password.min-length` | int | 10 | 10–64 | yes | `PasswordPolicy` (new passwords only) |
+| `sales.discount.max-without-override-percent` | decimal (2 dp) | 5 | 0–100 | yes | POS (Step 11) |
+| `pos.offline.max-pending-sales` | int | 500 | 0–5000 | yes | offline POS |
+| `pos.offline.max-hours` | int | 24 | 0–72 | yes | offline POS |
+| `platform.calendar.review-days-before` | int | 30 | 7–90 | no | `CalendarReadinessService` |
+
+### Rules it guarantees
+- **Ranges are security floors.** An admin can't set the password minimum below 10 or turn lockout off.
+- `normalize(raw)` validates admin input and returns the canonical stored form; errors carry a reason
+  (`NOT_A_NUMBER`, `TOO_PRECISE`, `OUT_OF_RANGE`).
+- `parseStored(stored)` never throws: a corrupt stored value falls back to the default.
+- `Settings.intValue` refuses decimal settings (programming error).
+
+### Before you change it
+- [ ] **Never rename or remove a key after release.** The key string is what's stored; renaming silently resets it.
+- [ ] Adding a setting = one enum constant (+ its row in the table above). No migration.
+- [ ] Lowering a floor is a security decision: say why in the commit and in ADR-018.
+- [ ] Lockout values stay `clientVisible = false` (they'd tell an attacker how many guesses are free).
+
+### Tests
+`SettingKeyTest` (every key: default valid, fits the DB CHECK; floors; canonical form; bad input).
+
+---
+
+## Audit contract: `AuditLog`, `AuditEvent`, `AuditAction`
+**Path:** `backend/src/main/java/np/pharmaplus/shared/audit/`
+**Added in:** Step 7, File 4a
+
+### What it does
+The one way any module writes to the audit log. `platform.internal.JdbcAuditLog` implements it.
+
+```java
+audit.record(AuditEvent.of(AuditAction.USER_UNLOCKED).entity("AppUser", user.getId()));
+audit.record(AuditEvent.of(AuditAction.SETTING_CHANGED).entity("Setting", key)
+        .before(Map.of("value", "5")).after(Map.of("value", "6")));
+audit.recordIndependently(AuditEvent.of(AuditAction.OVERRIDE_REJECTED).after(details));   // kept even if the request fails
+```
+
+### Rules it guarantees
+- `record` = part of the caller's transaction (no entry for a change that rolled back). `recordIndependently` = own transaction.
+- **No secrets:** keys matching password / hash / secret / token / session / cookie / otp (case-insensitive) are refused
+  with `IllegalArgumentException`. Tests catch a violation before it ships.
+- before/after hold **only the fields that matter**, never whole entities. Null values are allowed.
+- `reason` is cut to 500 characters; `entityType` (≤ 60) and `entityId` (≤ 64) that don't fit are rejected.
+- Actor, client IP and correlation ID are filled in by the writer. Only login and override approval set the actor explicitly.
+
+### Before you change it
+- [ ] **Never rename an `AuditAction`** after release (the name is stored and filtered on). Add new ones.
+- [ ] A rejection that must be kept (security-relevant denial) uses `recordIndependently`.
+- [ ] Use `LinkedHashMap` when a value can be null (`Map.of` throws on null).
+- [ ] Never put what the user typed for a username or password into an audit row unless it's a known account.
+
+### Tests
+`AuditEventTest`; writer behaviour in `AuditLogIntegrationTest`; call sites in `AuditTrailIntegrationTest` and per-module tests.
+Unit tests use `RecordingAuditLog` (test sources).
+
+---
+
+## Calendar contract: `BsDate`, `FiscalYear`, `BsCalendar`, `BsCalendarTable`, `CalendarStatus`, `CalendarErrors`
+**Path:** `backend/src/main/java/np/pharmaplus/shared/calendar/`
+**Added in:** Step 7, Files 5a and 5b
+
+### What it does
+| Type | Role |
+| --- | --- |
+| `BsDate` | record (year, month 1–12, day 1–32); `parse("2082-04-01")`, `toString()` in the same form, ordered |
+| `FiscalYear` | Nepal's fiscal year: 1 Shrawan (month 4) to the last day of Asar; `of(date)`, `label()` = `"2082/83"`, `firstDay()` |
+| `BsCalendar` | interface: `toBs`, `toAd`, `daysInMonth`, `statusOf`, `hasDataFor`, `today()` (Nepal), `fiscalYearOf`, `lastDayOf(fy)`; constant `NEPAL` = `Asia/Kathmandu` |
+| `BsCalendarTable` | the pure converter over loaded year data (no Spring, no I/O); validates the data on construction |
+| `CalendarStatus` | `OFFICIAL` / `PUBLISHED_SOURCES` / `PROJECTED` |
+| `CalendarErrors` | `BS_DATE_OUT_OF_RANGE` (422), `INVALID_BS_DATE` (422) |
+
+### Rules it guarantees
+- **Never guesses:** outside the loaded years → `BS_DATE_OUT_OF_RANGE`; a day that doesn't exist → `INVALID_BS_DATE`.
+- Broken data (gap between years, wrong start date, month outside 29–32) → `IllegalStateException` at construction,
+  which stops the application at startup.
+- Fiscal-year boundary: 2082-03-32 → FY 2081/82; 2082-04-01 → FY 2082/83.
+
+### Before you change it
+- [ ] Business dates are Nepal dates: use `BsCalendar.today()` or `LocalDate.now(clock.withZone(BsCalendar.NEPAL))`, never plain `LocalDate.now()`.
+- [ ] Don't add arithmetic shortcuts (e.g. "BS = AD + 57 years"); always go through the table.
+- [ ] The fiscal-year label format is printed on IRD documents. Changing it changes invoice numbers (File 6).
+
+### Tests
+`BsCalendarTableTest` (anchor dates incl. the FY boundary, every day 2080–2083 round-trips, broken data, out of range),
+`CalendarHttpIntegrationTest` (the seeded table, every day 2070–2090).
+
+## Numbering contract: `DocType`, `DocumentNumbers`, `DocumentNumber`, `NumberPattern`, `NumberingErrors`
+**Path:** `backend/src/main/java/np/pharmaplus/shared/numbering/` · **Added in:** Step 7, File 6b
+`DocumentNumbers.next(companyId, branchId, type, documentDate)` → `DocumentNumber(value, sequence, fiscalYear, seriesId)`.
+`NumberPattern.parse(pattern, width)` validates (reasons: BLANK, TOO_LONG, WIDTH_OUT_OF_RANGE, UNKNOWN_TOKEN, SEQ_COUNT,
+FISCAL_YEAR_COUNT, INVALID_CHARACTERS, NUMBER_TOO_LONG) and renders: `SI-{FY_SHORT}-{SEQ}`, width 6 → `SI-82/83-000001`.
+Errors: `SERIES_NOT_CONFIGURED`, `SERIES_EXHAUSTED`, `INVALID_PATTERN` (422), `SERIES_IN_USE`, `DUPLICATE_SERIES` (409).
+- [ ] Never rename a `DocType` (stored). Must be called inside the posting transaction (ADR-019).

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { errorMessageKey } from '../api/errorMessage'
-import { Permission, can } from '../auth/permissions'
+import { Permission, can, hasGlobal } from '../auth/permissions'
 import { useMe } from '../auth/useAuth'
 import { PageTitle } from '../components/PageTitle'
 import { RoleLabel, ScopeLabel, UserStatusTags } from './UserLabels'
@@ -62,24 +62,27 @@ export function UserDetailPage() {
       <PageTitle
         breadcrumb={[{ title: <Link to="/users">{t('users.title')}</Link> }, { title: user.username }]}
         title={user.displayName ?? user.username}
-        extra={canManage && (
+        extra={
           <Space wrap>
-            <Button icon={<EditOutlined />} onClick={() => setEditing(true)}>{t('users.editProfile')}</Button>
-            {!isSelf && <Button icon={<KeyOutlined />} onClick={() => setResetting(true)}>{t('users.resetPassword')}</Button>}
-            {user.locked && (
+            {hasGlobal(me, Permission.AUDIT_READ) && (
+              <Link to={`/audit?actorId=${user.id}`}><Button>{t('users.auditTrail')}</Button></Link>
+            )}
+            {canManage && <Button icon={<EditOutlined />} onClick={() => setEditing(true)}>{t('users.editProfile')}</Button>}
+            {canManage && !isSelf && <Button icon={<KeyOutlined />} onClick={() => setResetting(true)}>{t('users.resetPassword')}</Button>}
+            {canManage && user.locked && (
               <Button icon={<UnlockOutlined />} loading={unlock.isPending}
                       onClick={() => unlock.mutate(undefined, { onSuccess: () => void message.success(t('users.unlocked')), onError: failed })}>
                 {t('users.unlock')}
               </Button>
             )}
-            {!isSelf && (user.active
+            {canManage && !isSelf && (user.active
               ? <Button danger icon={<StopOutlined />} onClick={confirmDeactivate}>{t('users.deactivate')}</Button>
               : <Button icon={<CheckOutlined />} loading={activate.isPending}
                         onClick={() => activate.mutate(undefined, { onSuccess: () => void message.success(t('users.activated')), onError: failed })}>
                   {t('users.activate')}
                 </Button>)}
           </Space>
-        )}
+        }
       />
 
       <Descriptions bordered size="small" column={{ xs: 1, md: 2 }} items={[

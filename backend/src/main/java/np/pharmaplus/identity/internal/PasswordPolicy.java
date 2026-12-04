@@ -3,6 +3,8 @@ package np.pharmaplus.identity.internal;
 import np.pharmaplus.identity.api.IdentityErrors;
 import np.pharmaplus.identity.api.IdentityLimits;
 import np.pharmaplus.shared.error.BusinessException;
+import np.pharmaplus.shared.settings.SettingKey;
+import np.pharmaplus.shared.settings.Settings;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -14,7 +16,7 @@ import java.util.Map;
 
 /**
  * The rules for a NEW password. Length over complexity (NIST SP 800-63B): no "must contain a symbol",
- * no forced expiry. Minimum is counted in characters; maximum in UTF-8 bytes (bcrypt reads only 72).
+ * no forced expiry. Minimum is counted in characters (admin setting); maximum in UTF-8 bytes (bcrypt reads only 72).
  */
 @Component
 class PasswordPolicy {
@@ -28,12 +30,17 @@ class PasswordPolicy {
     /** Usernames shorter than this only block an exact match ("ram" must not block "Programming-2026"). */
     private static final int CONTAINS_CHECK_MIN_USERNAME = 4;
 
-    private final PasswordPolicyProperties properties;
+    private final Settings settings;
     private final PasswordEncoder encoder;
 
-    PasswordPolicy(PasswordPolicyProperties properties, PasswordEncoder encoder) {
-        this.properties = properties;
+    PasswordPolicy(Settings settings, PasswordEncoder encoder) {
+        this.settings = settings;
         this.encoder = encoder;
+    }
+
+    /** Current minimum (admin setting, never below the floor in SettingKey). Applies to NEW passwords only. */
+    int minLength() {
+        return settings.intValue(SettingKey.PASSWORD_MIN_LENGTH);
     }
 
     /** True if bcrypt can't handle it. Also used at login, before bcrypt ever sees the password. */
@@ -43,12 +50,28 @@ class PasswordPolicy {
 
     /** @param currentHash the user's current hash, or null for a brand-new user */
     List<String> violations(String password, String username, String currentHash) {
+        return violations(password, username, currentHash, minLength());
+    }
+
+    void check(String password, String username, String currentHash) {
+        int minLength = minLength();   // read once: the rule and the error details always agree
+        List<String> violations = violations(password, username, currentHash, minLength);
+        if (!violations.isEmpty()) {
+            throw new BusinessException(IdentityErrors.PASSWORD_POLICY_VIOLATION,
+                    "The new password does not meet the password rules.",
+                    Map.of("violations", violations,
+                           "minLength", minLength,
+                           "maxBytes", IdentityLimits.PASSWORD_MAX_BYTES));
+        }
+    }
+
+    private List<String> violations(String password, String username, String currentHash, int minLength) {
         List<String> violations = new ArrayList<>();
         if (password == null || password.isBlank()) {
             violations.add(BLANK);
             return violations;
         }
-        if (password.codePointCount(0, password.length()) < properties.minLength()) {
+        if (password.codePointCount(0, password.length()) < minLength) {
             violations.add(TOO_SHORT);
         }
         boolean tooLong = exceedsBcryptLimit(password);
@@ -62,17 +85,6 @@ class PasswordPolicy {
             violations.add(SAME_AS_CURRENT);
         }
         return violations;
-    }
-
-    void check(String password, String username, String currentHash) {
-        List<String> violations = violations(password, username, currentHash);
-        if (!violations.isEmpty()) {
-            throw new BusinessException(IdentityErrors.PASSWORD_POLICY_VIOLATION,
-                    "The new password does not meet the password rules.",
-                    Map.of("violations", violations,
-                           "minLength", properties.minLength(),
-                           "maxBytes", IdentityLimits.PASSWORD_MAX_BYTES));
-        }
     }
 
     private static boolean containsUsername(String password, String username) {

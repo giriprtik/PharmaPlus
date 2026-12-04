@@ -1,6 +1,6 @@
 # ADR-013: Rules in code, values in settings
 
-**Status:** Accepted, 2026-12-01
+**Status:** Accepted, 2026-12-01. **Amended by [ADR-018](ADR-018-platform-services.md)** (2026-12-03): settings are global for now (per company → F64), defaults live in code (not seeded), key names and ranges differ, see ADR-018.
 
 ## Context
 Discovery answers repeatedly say "depends on client" or "make it changeable". Each customer needs

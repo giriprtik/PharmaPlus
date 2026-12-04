@@ -1,6 +1,10 @@
 package np.pharmaplus.identity.internal;
 
 import np.pharmaplus.identity.api.AccessScope;
+import np.pharmaplus.shared.audit.AuditAction;
+import np.pharmaplus.shared.audit.AuditEvent;
+import np.pharmaplus.shared.audit.AuditLog;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -11,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionOperations;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Creates the first SYSTEM_ADMIN on a fresh installation (no users), from PP_BOOTSTRAP_ADMIN_* variables.
@@ -33,10 +38,11 @@ class FirstAdminBootstrap implements ApplicationRunner {
     private final PasswordPolicy policy;
     private final PasswordEncoder encoder;
     private final TransactionOperations transactions;
+    private final AuditLog audit;
 
     FirstAdminBootstrap(BootstrapAdminProperties properties, AppUserRepository users, RoleRepository roles,
                         UserRoleScopeRepository grants, PasswordPolicy policy, PasswordEncoder encoder,
-                        TransactionOperations transactions) {
+                        TransactionOperations transactions, AuditLog audit) {
         this.properties = properties;
         this.users = users;
         this.roles = roles;
@@ -44,6 +50,7 @@ class FirstAdminBootstrap implements ApplicationRunner {
         this.policy = policy;
         this.encoder = encoder;
         this.transactions = transactions;
+        this.audit = audit;
     }
 
     @Override
@@ -87,6 +94,10 @@ class FirstAdminBootstrap implements ApplicationRunner {
                 Role role = roles.findByCode(ADMIN_ROLE)
                         .orElseThrow(() -> new IllegalStateException("Role " + ADMIN_ROLE + " is missing (V004 seed)"));
                 grants.saveAndFlush(new UserRoleScope(admin, role, AccessScope.global()));
+                audit.record(AuditEvent.of(AuditAction.USER_CREATED).entity("AppUser", admin.getId())
+                .after(Map.of("username", username)).reason("First-admin bootstrap"));
+                audit.record(AuditEvent.of(AuditAction.ROLE_GRANTED).entity("AppUser", admin.getId())
+                .after(Map.of("role", "SYSTEM_ADMIN", "scope", "GLOBAL")).reason("First-admin bootstrap"));
             });
         } catch (DataIntegrityViolationException createdConcurrently) {
             log.info("First administrator was created by another instance starting at the same time.");

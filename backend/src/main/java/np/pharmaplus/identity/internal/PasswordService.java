@@ -1,6 +1,9 @@
 package np.pharmaplus.identity.internal;
 
 import np.pharmaplus.identity.api.IdentityErrors;
+import np.pharmaplus.shared.audit.AuditAction;
+import np.pharmaplus.shared.audit.AuditEvent;
+import np.pharmaplus.shared.audit.AuditLog;
 import np.pharmaplus.shared.error.BusinessException;
 import np.pharmaplus.shared.error.CommonErrors;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,14 +21,16 @@ class PasswordService {
     private final PasswordEncoder encoder;
     private final LoginAttemptService loginAttempts;
     private final Clock clock;
+    private final AuditLog audit;
 
     PasswordService(AppUserRepository users, PasswordPolicy policy, PasswordEncoder encoder,
-                    LoginAttemptService loginAttempts, Clock clock) {
+                    LoginAttemptService loginAttempts, Clock clock, AuditLog audit) {
         this.users = users;
         this.policy = policy;
         this.encoder = encoder;
         this.loginAttempts = loginAttempts;
         this.clock = clock;
+        this.audit = audit;
     }
 
     @Transactional
@@ -43,5 +48,7 @@ class PasswordService {
 
         user.changePassword(encoder.encode(newPassword), clock.instant());
         users.saveAndFlush(user);
+
+        audit.record(AuditEvent.of(AuditAction.PASSWORD_CHANGED).entity("AppUser", user.getId()));
     }
 }

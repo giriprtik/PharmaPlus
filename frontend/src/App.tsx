@@ -1,20 +1,27 @@
-import { Button, Flex, Result, Spin } from 'antd'
-import { useTranslation } from 'react-i18next'
-import { Route, Routes } from 'react-router'
-import { AppLayout } from './app/AppLayout'
-import { ChangePasswordPage } from './auth/ChangePasswordPage'
+import { lazy } from 'react'
 import { LoginPage } from './auth/LoginPage'
-import { Permission } from './auth/permissions'
-import { RequirePermission } from './auth/RequirePermission'
-import { useMe } from './auth/useAuth'
-import { CompaniesPage } from './organization/CompaniesPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { Outlet } from 'react-router'
-import { BranchDetailPage } from './organization/BranchDetailPage'
-import { CompanyDetailPage } from './organization/CompanyDetailPage'
-import { UserDetailPage } from './users/UserDetailPage'
-import { UsersPage } from './users/UsersPage'
+import { ChangePasswordPage } from './auth/ChangePasswordPage'
+import { useTranslation } from 'react-i18next'
+import { useMe } from './auth/useAuth'
+import { Button, Flex, Result, Spin } from 'antd'
+import { Outlet, Route, Routes } from 'react-router'
+import { AppLayout } from './app/AppLayout'
+import { RequirePermission } from './auth/RequirePermission'
+import { Permission } from './auth/permissions'
+
+// Screens load on first visit (F-FE3). Named exports → map to `default` for React.lazy.
+const CompaniesPage = lazy(() => import('./organization/CompaniesPage').then((m) => ({ default: m.CompaniesPage })))
+const CompanyDetailPage = lazy(() => import('./organization/CompanyDetailPage').then((m) => ({ default: m.CompanyDetailPage })))
+const BranchDetailPage = lazy(() => import('./organization/BranchDetailPage').then((m) => ({ default: m.BranchDetailPage })))
+const UsersPage = lazy(() => import('./users/UsersPage').then((m) => ({ default: m.UsersPage })))
+const UserDetailPage = lazy(() => import('./users/UserDetailPage').then((m) => ({ default: m.UserDetailPage })))
+const SettingsPage = lazy(() => import('./platform/SettingsPage').then((m) => ({ default: m.SettingsPage })))
+const AuditPage = lazy(() => import('./platform/AuditPage').then((m) => ({ default: m.AuditPage })))
+const CalendarPage = lazy(() => import('./platform/CalendarPage').then((m) => ({ default: m.CalendarPage })))
+const NumberingPage = lazy(() => import('./platform/NumberingPage').then((m) => ({ default: m.NumberingPage })))
+
 
 /**
  * Who sees what:
@@ -53,34 +60,73 @@ export default function App() {
 
   return (
     <Routes>
-      <Route element={<AppLayout user={me.data} />}>
-        <Route index element={<HomePage />} />
-        <Route
-          path="companies"
-          element={
-            <RequirePermission permission={Permission.ORGANIZATION_READ}>
-              <Outlet />
-            </RequirePermission>
-          }
-        >
-        <Route
-          path="users"
-          element={
-            <RequirePermission permission={Permission.USER_READ}>
-              <Outlet />
-            </RequirePermission>
-          }
-        >
-          <Route index element={<UsersPage />} />
-          <Route path=":userId" element={<UserDetailPage />} />
-        </Route>
-          <Route index element={<CompaniesPage />} />
-          <Route path=":companyId" element={<CompanyDetailPage />} />
-          <Route path=":companyId/branches/:branchId" element={<BranchDetailPage />} />
-        </Route>
-        <Route path="account/password" element={<ChangePasswordPage />} />
-        <Route path="*" element={<NotFoundPage />} />
+    <Route element={<AppLayout user={me.data} />}>
+      <Route index element={<HomePage />} />
+
+      <Route
+        path="companies"
+        element={
+          <RequirePermission permission={Permission.ORGANIZATION_READ}>
+            <Outlet />
+          </RequirePermission>
+        }
+      >
+        <Route index element={<CompaniesPage />} />
+        <Route path=":companyId" element={<CompanyDetailPage />} />
+        <Route path=":companyId/branches/:branchId" element={<BranchDetailPage />} />
       </Route>
-    </Routes>
+
+      <Route
+        path="users"
+        element={
+          <RequirePermission permission={Permission.USER_READ}>
+            <Outlet />
+          </RequirePermission>
+        }
+      >
+        <Route index element={<UsersPage />} />
+        <Route path=":userId" element={<UserDetailPage />} />
+      </Route>
+
+      <Route
+        path="settings"
+        element={
+          <RequirePermission permission={Permission.SETTINGS_MANAGE}>
+            <SettingsPage />
+          </RequirePermission>
+        }
+      />
+
+      <Route
+          path="audit"
+          element={
+            <RequirePermission permission={Permission.AUDIT_READ}>
+              <AuditPage />
+            </RequirePermission>
+          }
+      />
+
+      <Route
+          path="calendar"
+          element={
+            <RequirePermission permission={Permission.SETTINGS_MANAGE}>
+              <CalendarPage />
+            </RequirePermission>
+          }
+      />
+
+      <Route
+          path="numbering"
+          element={
+            <RequirePermission permission={Permission.NUMBERING_MANAGE}>
+              <NumberingPage />
+            </RequirePermission>
+          }
+      />
+
+      <Route path="account/password" element={<ChangePasswordPage />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Route>
+  </Routes>
   )
 }

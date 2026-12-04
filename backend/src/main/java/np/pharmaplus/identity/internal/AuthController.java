@@ -2,12 +2,19 @@ package np.pharmaplus.identity.internal;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import np.pharmaplus.identity.api.AuthDtos.CurrentUser;
 import np.pharmaplus.identity.api.AuthDtos.LoginRequest;
 import np.pharmaplus.identity.api.IdentityErrors;
 import np.pharmaplus.identity.api.PharmaUserPrincipal;
+import np.pharmaplus.shared.audit.AuditAction;
+import np.pharmaplus.shared.audit.AuditEvent;
+import np.pharmaplus.shared.audit.AuditLog;
 import np.pharmaplus.shared.error.BusinessException;
+import np.pharmaplus.shared.settings.SettingKey;
+import np.pharmaplus.shared.settings.Settings;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -32,6 +39,8 @@ import org.springframework.security.authentication.BadCredentialsException;
 import np.pharmaplus.identity.api.AuthDtos.ChangePasswordRequest;
 
 import java.time.Clock;
+import java.time.Duration;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -58,11 +67,13 @@ class AuthController {
     private final PasswordService passwords;
     private final UserSessions userSessions;
     private final IdentityUserDetailsService userDetailsService;
+    private final Settings settings;
+    private final AuditLog audit;
 
     AuthController(AuthenticationManager authenticationManager, SessionAuthenticationStrategy sessionStrategy,
                    SecurityContextRepository contextRepository, CsrfTokenRepository csrfCookieRepository, Clock clock,
                    LoginAttemptService loginAttempts, PasswordService passwords, UserSessions userSessions,
-                   IdentityUserDetailsService userDetailsService) {
+                   IdentityUserDetailsService userDetailsService, Settings settings, AuditLog audit) {
         this.loginAttempts = loginAttempts;
         this.passwords = passwords;
         this.userSessions = userSessions;
@@ -73,6 +84,8 @@ class AuthController {
         this.logoutHandler.setSecurityContextRepository(contextRepository);
         this.csrfLogoutHandler = new CsrfLogoutHandler(csrfCookieRepository);
         this.clock = clock;
+        this.settings = settings;
+        this.audit = audit;
     }
 
     /** Loading the token makes Spring write the XSRF-TOKEN cookie. The SPA reads the cookie, not this body. */
@@ -116,17 +129,22 @@ class AuthController {
         holder.setContext(context);
         contextRepository.saveContext(context, request, response);              // Spring Security 7: explicit save
 
+        // Idle timeout from settings, fixed for this session's life: a later change applies at the next sign-in,
+        // so nobody already at the counter is cut off by an admin's change.
+        request.getSession().setMaxInactiveInterval(
+                (int) Duration.ofMinutes(settings.intValue(SettingKey.SESSION_IDLE_TIMEOUT_MINUTES)).toSeconds());
+
         request.getSession().setAttribute(AbsoluteSessionTimeoutFilter.AUTHENTICATED_AT, clock.instant());
         PharmaUserPrincipal principal = (PharmaUserPrincipal) authentication.getPrincipal();
         loginAttempts.recordSuccess(principal.getUserId(), principal.getUsername());
         writeNewCsrfCookie(request);
 
-        return toCurrentUser((PharmaUserPrincipal) authentication.getPrincipal());
+        return toCurrentUser((PharmaUserPrincipal) authentication.getPrincipal(), request);
     }
 
     @GetMapping("/me")
-    CurrentUser me(@AuthenticationPrincipal PharmaUserPrincipal principal) {
-        return toCurrentUser(principal);
+    CurrentUser me(@AuthenticationPrincipal PharmaUserPrincipal principal, HttpServletRequest request) {
+        return toCurrentUser(principal, request);
     }
 
 
@@ -152,11 +170,14 @@ class AuthController {
         holder.setContext(context);
         contextRepository.saveContext(context, request, response);
 
-        return toCurrentUser(refreshed);
+        return toCurrentUser(refreshed, request);
     }
 
     @PostMapping("/logout")
     ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response, Authentication authentication) {
+        if (authentication != null && authentication.getPrincipal() instanceof PharmaUserPrincipal p) {
+            audit.record(AuditEvent.of(AuditAction.LOGOUT).entity("AppUser", p.getUserId()));
+        }
         csrfLogoutHandler.logout(request, response, authentication);
         logoutHandler.logout(request, response, authentication);   // invalidates session (row deleted, cookie expired)
         return ResponseEntity.noContent().build();
@@ -169,8 +190,10 @@ class AuthController {
         }
     }
 
-    private static CurrentUser toCurrentUser(PharmaUserPrincipal p) {
-        return new CurrentUser(p.getUserId(), p.getUsername(), p.getDisplayName(),
-                p.isMustChangePassword(), p.permissions());
-    }
+private static CurrentUser toCurrentUser(PharmaUserPrincipal p, HttpServletRequest request) {
+HttpSession session = request.getSession(false);
+return new CurrentUser(p.getUserId(), p.getUsername(), p.getDisplayName(),
+        p.isMustChangePassword(), p.permissions(),
+        session == null ? null : session.getMaxInactiveInterval());
+}
 }

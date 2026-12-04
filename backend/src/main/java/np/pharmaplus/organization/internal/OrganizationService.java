@@ -10,14 +10,22 @@ import np.pharmaplus.organization.api.LocationDtos.CreateLocationRequest;
 import np.pharmaplus.organization.api.LocationDtos.LocationResponse;
 import np.pharmaplus.organization.api.LocationDtos.UpdateLocationRequest;
 import np.pharmaplus.organization.api.OrganizationErrors;
+import np.pharmaplus.shared.audit.AuditAction;
+import np.pharmaplus.shared.audit.AuditEvent;
+import np.pharmaplus.shared.audit.AuditLog;
 import np.pharmaplus.shared.error.BusinessException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Business rules for company -> branch -> location.
@@ -38,12 +46,17 @@ class OrganizationService {
     private final CompanyRepository companies;
     private final BranchRepository branches;
     private final LocationRepository locations;
-
+    private final ObjectMapper json;
+    private final AuditLog audit;
+    
     /** Constructor injection (~ .NET constructor DI). No @Autowired needed with a single constructor. */
-    OrganizationService(CompanyRepository companies, BranchRepository branches, LocationRepository locations) {
+    OrganizationService(CompanyRepository companies, BranchRepository branches, LocationRepository locations,
+                            ObjectMapper json, AuditLog audit) {
         this.companies = companies;
         this.branches = branches;
         this.locations = locations;
+        this.json = json;
+        this.audit = audit;
     }
 
     // ===================================================================== companies
@@ -73,6 +86,7 @@ class OrganizationService {
 
         Company saved = companies.saveAndFlush(company);
         log.info("Company {} created (id {})", saved.getCode(), saved.getId());
+        audit.record(AuditEvent.of(AuditAction.COMPANY_CREATED).entity("Company", saved.getId()).after(snapshot(OrganizationMapper.toResponse(saved))));
         return OrganizationMapper.toResponse(saved);
     }
 
@@ -80,6 +94,7 @@ class OrganizationService {
     public CompanyResponse updateCompany(Long companyId, UpdateCompanyRequest request) {
         Company company = findCompany(companyId);
         company.assertVersion(request.version());
+        Map<String, Object> before = snapshot(OrganizationMapper.toResponse(company));   // branch / location in the other two
 
         boolean deactivating = company.isActive() && !request.active();
         if (deactivating && branches.existsByCompanyIdAndActiveTrue(companyId)) {
@@ -93,7 +108,10 @@ class OrganizationService {
                 request.phone(), request.email());
         if (request.active()) company.activate(); else company.deactivate();
 
-        return OrganizationMapper.toResponse(companies.saveAndFlush(company));
+        var response = OrganizationMapper.toResponse(companies.saveAndFlush(company));
+        audit.record(AuditEvent.of(AuditAction.COMPANY_UPDATED).entity("Company", company.getId())
+                .before(before).after(snapshot(response)));
+        return response;
     }
 
     // ===================================================================== branches
@@ -123,6 +141,7 @@ class OrganizationService {
 
         Branch saved = branches.saveAndFlush(branch);
         log.info("Branch {} created under company {} (id {})", saved.getCode(), company.getCode(), saved.getId());
+        audit.record(AuditEvent.of(AuditAction.BRANCH_CREATED).entity("Branch", saved.getId()).after(snapshot(OrganizationMapper.toResponse(saved))));
         return OrganizationMapper.toResponse(saved);
     }
 
@@ -130,6 +149,7 @@ class OrganizationService {
     public BranchResponse updateBranch(Long companyId, Long branchId, UpdateBranchRequest request) {
         Branch branch = findBranch(companyId, branchId);
         branch.assertVersion(request.version());
+        Map<String, Object> before = snapshot(OrganizationMapper.toResponse(branch));   // branch / location in the other two
 
         boolean activating = !branch.isActive() && request.active();
         boolean deactivating = branch.isActive() && !request.active();
@@ -146,7 +166,10 @@ class OrganizationService {
         branch.updateDetails(request.ddaLicenseNo(), request.address(), request.phone());
         if (request.active()) branch.activate(); else branch.deactivate();
 
-        return OrganizationMapper.toResponse(branches.saveAndFlush(branch));
+        var response = OrganizationMapper.toResponse(branches.saveAndFlush(branch));
+        audit.record(AuditEvent.of(AuditAction.BRANCH_UPDATED).entity("Branch", branch.getId())
+                .before(before).after(snapshot(response)));
+        return response;
     }
 
     // ===================================================================== locations
@@ -178,6 +201,7 @@ class OrganizationService {
         Location saved = locations.saveAndFlush(location);
         log.info("Location {} ({}) created in branch {} (id {})",
                 saved.getCode(), saved.getType(), branch.getCode(), saved.getId());
+        audit.record(AuditEvent.of(AuditAction.LOCATION_CREATED).entity("Location", saved.getId()).after(snapshot(OrganizationMapper.toResponse(saved))));
         return OrganizationMapper.toResponse(saved);
     }
 
@@ -186,6 +210,7 @@ class OrganizationService {
         Branch branch = findBranch(companyId, branchId);
         Location location = findLocation(branchId, locationId);
         location.assertVersion(request.version());
+        Map<String, Object> before = snapshot(OrganizationMapper.toResponse(location));   // branch / location in the other two
 
         if (!request.active() && request.allowsSale()) {
             throw new BusinessException(OrganizationErrors.SALE_NOT_ALLOWED,
@@ -199,7 +224,10 @@ class OrganizationService {
         if (request.active()) location.activate(); else location.deactivate();
         if (request.allowsSale()) location.allowSale(); else location.stopSale();   // allowSale() re-checks the type
 
-        return OrganizationMapper.toResponse(locations.saveAndFlush(location));
+        var response = OrganizationMapper.toResponse(locations.saveAndFlush(location));
+        audit.record(AuditEvent.of(AuditAction.LOCATION_UPDATED).entity("Location", location.getId())
+                .before(before).after(snapshot(response)));
+        return response;
     }
 
     // ===================================================================== helpers
@@ -228,5 +256,14 @@ class OrganizationService {
     private static BusinessException parentInactive(String what, String code) {
         return new BusinessException(OrganizationErrors.PARENT_INACTIVE,
                 "The " + what + " " + code + " is inactive", Map.of(what + "Code", code));
+    }
+
+    /** Business fields of a response DTO for audit before/after (technical fields dropped). */
+    private static final Set<String> AUDIT_NOISE = Set.of("id", "version", "createdAt", "createdBy", "updatedAt", "updatedBy");
+
+    private Map<String, Object> snapshot(Object response) {
+        Map<String, Object> fields = new LinkedHashMap<>(json.convertValue(response, new TypeReference<Map<String, Object>>() {}));
+        fields.keySet().removeAll(AUDIT_NOISE);
+        return fields;
     }
 }

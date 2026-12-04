@@ -114,6 +114,9 @@ Query inside dialogs with within(await screen.findByRole('dialog')): table heade
 (level → company → branch → location; companies = all for GLOBAL admins, own COMPANY scopes otherwise),
 `UserLabels` (role/scope labels, status tags), `usersApi` (hooks; every change refreshes list + detail).
 Self-protection mirrored in the UI (no deactivate/reset/revoke on yourself); the backend enforces ADR-017.
+Tests: `tempPassword.test.ts` (length, no look-alike characters, unique), `UsersPage.test.tsx` (status tags, "New user" only with manage).
+Backend additions for these screens: `GrantView.scopeName` ("Company / Branch / Location") and `UserSummary.version` (profile edits send it back; stale → 409).
+After any backend DTO change: restart the backend, then `npm run api:types` (it reads the spec from the running backend on 8080).
 
 ## Frontend follow-ups
 | # | Item | When |
@@ -122,3 +125,57 @@ Self-protection mirrored in the UI (no deactivate/reset/revoke on yourself); the
 | F-FE2 | Nepali `ne.ts` + language switch; antd locale follows i18n | When translations are ready |
 | F-FE3 | Route-based code splitting (removes the 500 kB warning) | Step 5, File 9 |
 | F-FE4 | CI check that `schema.d.ts` matches the backend's spec | Before a second developer joins |
+| F-FE6 | Idle warning uses the server's per-session timeout (backend sets it at sign-in from the setting since Step 7, File 3) | Step 7, File 7 |
+| F-FE7 | Vitest `pool: 'vmThreads'` (or `isolate: false`): jsdom is created once per test file | When the suite gets slow |
+
+
+## Platform pieces (Step 7, File 7a): `src/platform/`
+`types.ts` (calendar types from the schema), `bsDate.ts` (`formatBs` "2083-08-17", `formatBsLong` "Mangsir 17, 2083",
+`formatAd`), `platformApi.ts` (`useCalendarToday`, `useCalendarReadiness` (GLOBAL settings admins only), `useClientSettings`),
+`ReadinessBanner` (above every page's content: CRITICAL red, REVIEW_NEEDED yellow, nothing when OK), `TodayBadge` (header).
+- [ ] No `refetchInterval` on session-authenticated queries: polling keeps the session alive forever (F53). Use `staleTime`.
+- [ ] Month names come from i18n (`platform.months.m1…m12`); the Nepali translation adds बैशाख… later (F-FE2).
+Tests: `bsDate.test.ts`, `ReadinessBanner.test.tsx` (warning, critical, no request without the permission).
+
+## Settings screen (Step 7, 7c): `src/platform/SettingsPage.tsx`, `settingsApi.ts`, `settingLabels.ts`
+Table of every setting (label + help from i18n, value with unit, default, range, last change); edit in a modal with an
+`InputNumber` limited to the range (2 decimals for DECIMAL settings); reset only for changed ones. Sends the `version` it
+saw (null at default) → 409 on a concurrent change. Every change refreshes the settings list, the client values and the
+calendar banner. Menu item only for GLOBAL `platform.settings.manage` (nav items support `global: true`).
+- [ ] A new backend setting needs a row in `settingLabels.ts` + `settings.items.<id>` texts (otherwise the raw key shows).
+Tests: `SettingsPage.test.tsx` (labels/units/range/last change; edit sends value + version).
+
+
+"openapi-fetch calls fetch(Request): inspect writes via mock.calls[i][0] (a Request), .method, .url, await req.clone().json()."
+
+## Audit log viewer (Step 7, 7d): `src/platform/AuditPage.tsx`, `AuditChanges.tsx`, `auditApi.ts`
+Filters (dates → [start of first day, start of the day after last) as instants; action; record type + id), newest first,
+"Load more" via `useInfiniteQuery` + the API's `hasMore` (no total count). Expanding a row shows before/after per field
+(changes highlighted), reason and request ID. Users link to `/users/:id`. Menu only for GLOBAL `platform.audit.read`.
+- [ ] A new backend `AuditAction` needs `AUDIT_ACTIONS` + `audit.actions.<NAME>` (the `satisfies` check fails if the API drops one).
+- [ ] A new audited entity type needs `AUDIT_ENTITIES` + `audit.entities.<Type>`.
+Tests: `AuditPage.test.tsx` (labels + user link, expanded before/after, load more only with `hasMore`).
+
+## Calendar screen (Step 7, 7e): `src/platform/CalendarPage.tsx`, `calendarApi.ts`, `StatusTag.tsx`
+Today card (BS, AD, fiscal year and its bounds, data status); years table (1 Baisakh, 12 month lengths, total, status,
+who confirmed); Confirm dialog lists what to compare with the printed calendar and needs a tick ("I checked … they match");
+sends `version` (409 if changed meanwhile); a mismatch means "don't confirm, contact support" (editing is F71). Converter AD↔BS.
+Confirming refreshes years, the banner and today. The banner links to `/calendar`. Menu: GLOBAL `platform.settings.manage`.
+Tests: `CalendarPage.test.tsx` (statuses, Confirm only where needed, tick required, version sent).
+
+## Number series screen (Step 7, 7f): `src/platform/NumberingPage.tsx`, `numbering.ts`, `numberingApi.ts`
+Company picker (auto when only one; kept in `?company=`), series table (type, whole company / branch name, pattern, digits,
+this year's next number or "Full", issued this year, In use), New series (type → default pattern, company-wide or one branch),
+Edit only while unused. `numbering.ts` mirrors the server's `NumberPattern` (same checks, order and reason names, live preview);
+the server stays the authority. Menu: `platform.numbering.manage` at any scope (company owners see their own companies).
+`organization/useCompaniesFor(permission)`: companies a user may act on for a permission (GLOBAL → all; else own COMPANY grants);
+used by user admin (`ScopeFields`) and numbering.
+- [ ] A rule change in `NumberPattern` must change `numbering.ts` and `numbering.test.ts` in the same commit.
+Tests: `numbering.test.ts` (the server's cases), `NumberingPage.test.tsx` (auto company, lock when in use, live check + preview).
+
+## Loading (Step 7, 7g)
+Screens are `React.lazy` (App.tsx) and render inside `<Suspense>` in `AppLayout`, so the shell stays while a screen loads.
+Login, change-password, home and not-found load eagerly (needed at once). A new screen is added as a lazy import.
+`AuditPage` reads `actorId`, `entityType`, `entityId` from the address: link to `/audit?actorId=5` from any screen.
+
+"Startup bundle ~970 kB (~315 kB gzipped): React, router, antd core, i18n, query. chunkSizeWarningLimit: 1000 in vite.config.ts; if it's exceeded, do F-FE8 before raising it."

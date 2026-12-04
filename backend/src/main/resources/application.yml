@@ -41,6 +41,9 @@ spring:
           preferred_instant_jdbc_type: TIMESTAMP   # Instant -> DATETIME2 (default would be DATETIMEOFFSET)
 
 server:
+  # Behind nginx: take the client IP from X-Forwarded-For, but only when the request comes from a private-network
+  # proxy (Tomcat's default internal-proxies list). A client on the internet can't fake its IP this way.
+  request.header.forwarded.strategy: web-server
   port: ${PP_PORT:8080}
   servlet:
     session:
@@ -72,14 +75,9 @@ pharmaplus:
   his:
     mode: manual                   # PatientLookup seam: manual today, "his" later
   security:
-    session-idle-timeout: ${PP_SESSION_IDLE_TIMEOUT:10m}
+    session-idle-timeout: ${PP_SESSION_IDLE_TIMEOUT:10m}        # Fallback only: every signed-in session gets its idle timeout from the admin setting at login.
     session-max-age: ${PP_SESSION_MAX_AGE:24h}      # 0 = unlimited (ADR-013: admin setting later, F20)
     cookie-secure: ${PP_COOKIE_SECURE:true}         # false ONLY for local http
-    login:
-      max-failed-attempts: ${PP_LOGIN_MAX_FAILED_ATTEMPTS:5}
-      lockout-duration: ${PP_LOGIN_LOCKOUT_DURATION:15m}
-    password:
-      min-length: ${PP_PASSWORD_MIN_LENGTH:10}
   bootstrap:
     admin:
       username: ${PP_BOOTSTRAP_ADMIN_USERNAME:}

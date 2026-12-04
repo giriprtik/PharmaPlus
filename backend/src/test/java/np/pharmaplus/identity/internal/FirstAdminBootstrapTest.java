@@ -1,6 +1,9 @@
 package np.pharmaplus.identity.internal;
 
 import np.pharmaplus.identity.api.AccessScope;
+import np.pharmaplus.shared.audit.RecordingAuditLog;
+import np.pharmaplus.shared.settings.TestSettings;
+
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -23,8 +26,9 @@ class FirstAdminBootstrapTest {
     private final RoleRepository roles = mock(RoleRepository.class);
     private final UserRoleScopeRepository grants = mock(UserRoleScopeRepository.class);
     private final PasswordEncoder encoder = new PasswordConfig().passwordEncoder();
-    private final PasswordPolicy policy = new PasswordPolicy(new PasswordPolicyProperties(10), encoder);
+    private final PasswordPolicy policy = new PasswordPolicy(TestSettings.defaults(), encoder);
     private final Role adminRole = mock(Role.class);
+    private final RecordingAuditLog audit = new RecordingAuditLog();
 
     @Test
     void createsAMustChangeSystemAdmin_whenNoUsersAndConfigured() {
@@ -94,6 +98,6 @@ class FirstAdminBootstrapTest {
 
     private FirstAdminBootstrap bootstrap(String username, String password) {
         return new FirstAdminBootstrap(new BootstrapAdminProperties(username, password, null),
-                users, roles, grants, policy, encoder, TransactionOperations.withoutTransaction());
+                users, roles, grants, policy, encoder, TransactionOperations.withoutTransaction(), audit);
     }
 }

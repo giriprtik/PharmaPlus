@@ -11,6 +11,14 @@ in the same package as the code they test.
 **Test data rule:** integration tests share one database. Each test creates its own data with unique
 codes/PANs and never depends on another test or on run order.
 - Test data must be unique across ALL test classes (they share one database): use `unique("prefix")` from `AbstractIntegrationTest`.
+- **Global state must be restored.** Settings and calendar data are installation-wide and every test class shares one app
+  context. A test that changes a setting calls `SettingsTestSupport.resetAll()` in `@AfterEach`; a test that changes calendar
+  data restores it and calls `JdbcBsCalendar.reload()`. A leaked change (e.g. lockout = 3) breaks unrelated tests later.
+- **Every `@SpringBootTest` class uses exactly** `@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)`,
+  so Spring reuses one cached context. `AbstractIntegrationTest` itself has no `@SpringBootTest` (it only starts the database);
+  a class without the annotation gets `null` for every `@Autowired` field.
+- **One test class per file**, file name = class name. A package-private class can sit in any file, so a pasted class can
+  silently replace another one's content. (Regression: `AuditTrailIntegrationTest` once overwrote `AuditLogIntegrationTest`.)
 ---
 
 ## `AbstractIntegrationTest`
@@ -230,6 +238,10 @@ JDK cookie manager won't send `Secure` cookies over http.
 | `failuresWhileLockedDoNotExtendTheLock` | attackers can't extend a lock |
 | `afterTheLockExpiresTheUserGetsFreshAttempts` | no instant re-lock |
 | `parallelWrongPasswordsAreAllCounted` | atomic counting |
+| `lockoutFollowsTheMaxAttemptsSetting` (Step 7) | with the setting at 3, the 3rd failure locks (not the 5th) |
+| `idleTimeoutIsFixedPerSessionAtSignIn` (Step 7) | default 10 min; a session keeps the timeout it got at sign-in after the setting changes |
+
+`AuthIntegrationTest` restores settings in `@AfterEach` (`SettingsTestSupport.resetAll()`).
 
 ---
 
@@ -250,6 +262,9 @@ JDK cookie manager won't send `Secure` cookies over http.
 | `changePasswordNeedsCsrf` | CSRF |
 | `passwordOver72BytesAtLoginIsAGenericFailure_andCounted` | never reaches bcrypt |
 | `changePasswordRequestNeverPrintsPasswords` | masked `toString()` |
+| `minimumComesFromSettings` (Step 7) | a 14-character minimum from settings; the error reports `minLength: 14` |
+
+`PasswordPolicyTest` builds the policy with `TestSettings.defaults()` / `TestSettings.with(...)`.
 
 ---
 
@@ -307,6 +322,9 @@ custom principals (`createSession`) and empty write bodies: **400 = past securit
 | `anotherInstanceCreatingItFirstIsNotAnError` | race between instances |
 | `propertiesNeverPrintThePassword` | masked `toString()` |
 
+Since Step 7 the bootstrap takes an `AuditLog`; the test passes a `RecordingAuditLog`. The audit map uses the known username and
+`"SYSTEM_ADMIN"` rather than entity getters, because mocks return `null` and `Map.of` rejects nulls (regression).
+
 ---
 
 ## `ApiDocsDisabledIntegrationTest`, `ApiDocsEnabledIntegrationTest`
@@ -323,3 +341,112 @@ custom principals (`createSession`) and empty write bodies: **400 = past securit
 ## `IdentitySeedIntegrationTest`
 Guards role → permission seeds across all migrations: SYSTEM_ADMIN has every permission, OWNER all but health details,
 CASHIER read-only until POS, overrides only for supervisors.
+---
+
+## Step 7 test support: `TestSettings`, `SettingsTestSupport`, `RecordingAuditLog`
+| Helper | Path | Use |
+| --- | --- | --- |
+| `TestSettings.defaults()` / `.with(Map<SettingKey, String>)` | `src/test/java/np/pharmaplus/shared/settings/` | unit tests that need `Settings` (no Spring) |
+| `SettingsTestSupport` (`@Component`) | `src/test/java/np/pharmaplus/platform/internal/` | integration tests in **any** module: `set(key, value)`, `resetAll()` (also clears the cache) |
+| `RecordingAuditLog` | `src/test/java/np/pharmaplus/shared/audit/` | unit tests: `events`, `actions()` |
+| `OrganizationTestData` | `src/test/java/np/pharmaplus/support/` | create company / branch / location over the API as admin: `new OrganizationTestData(port, this::asAdmin)`. Codes `FXC-/FXB-/FXL-` + global counter, PANs from 800,000,001 (no collisions with other tests) |
+
+`SettingsTestSupport` lives in test sources (never ships) and is picked up because test classes are on the scan path during tests.
+
+---
+
+## `SettingKeyTest`
+**Added in:** Step 7, File 1 (unit)
+Every key: default valid and in range, key fits the DB CHECK; keys unique; security floors can't be lowered; canonical form;
+bad input reasons; corrupt stored value → default; lockout keys not client-visible; `intValue` refuses decimals.
+
+## `SettingsServiceIntegrationTest`
+**Added in:** Step 7, File 2
+| Test | Proves |
+| --- | --- |
+| `defaultsApplyWhenNothingIsStored` | no rows → defaults, `changed=false`, `version=null` |
+| `updateStoresTheCanonicalValueAndIsReadBack` | `"7.50"` stored as `"7.5"`, audit columns filled |
+| `invalidValueIsRejectedWithReasonAndRange` | `INVALID_SETTING_VALUE` with `reason`, `min` |
+| `staleOrMissingVersionIsAConflict` | optimistic locking, incl. "still thinks it's default" |
+| `resetReturnsToTheDefault` | row deleted; reset at default is a no-op |
+| `unknownKeyIsNotFound` | `UNKNOWN_SETTING` |
+| `clientValuesNeverIncludeLockoutSettings` | client subset |
+| `aCorruptStoredValueFallsBackToTheDefault` | hand-edited row can't break login |
+| `everyRegisteredKeyIsAcceptedByTheDatabase` | **Regression:** the key CHECK once rejected every key |
+
+## `SettingsHttpIntegrationTest`
+**Added in:** Step 7, File 2b
+Admin list; update then stale update → 409; out of range → 422 with details; unknown → 404 `UNKNOWN_SETTING`; reset over HTTP;
+any signed-in user gets only client values; without the permission → 403; permission at company scope → 403 (GLOBAL required);
+anonymous → 401; unknown URL → 403.
+
+---
+
+## `AuditEventTest`
+**Added in:** Step 7, File 4a (unit)
+Secret-looking keys refused (7 cases); null values kept; long reason cut to 500; oversized ids rejected; every action fits the column.
+
+## `AuditLogIntegrationTest`
+**Added in:** Step 7, File 4a
+| Test | Proves |
+| --- | --- |
+| `writesTheEntryWithItsFields` | columns, JSON, `occurred_at` |
+| `actorDefaultsToTheSignedInUser` | actor from the security context |
+| `withoutAUserTheActorIsSystem` | `"system"`, `actor_id` null |
+| `recordRollsBackWithTheCaller` | no entry for a rolled-back change |
+| `recordIndependentlySurvivesTheCallersRollback` | kept even when the caller fails |
+Append-only (`DENY UPDATE, DELETE`) is proven by `DatabaseSetupIntegrationTest`.
+
+## `AuditTrailIntegrationTest`
+**Added in:** Step 7, File 4b (end to end over HTTP)
+| Test | Proves |
+| --- | --- |
+| `createUserWritesUserAndGrantWithOneCorrelationId` | `USER_CREATED` + `ROLE_GRANTED`, same correlation ID, actor, no password |
+| `loginRecordsSuccessWithTheForwardedClientIp` | `LOGIN_SUCCEEDED`, `client_ip` = `X-Forwarded-For` (proves the forwarded-headers config) |
+| `failedLoginIsKeptEvenThoughTheRequestFails` | `LOGIN_FAILED` survives the 401 |
+| `unknownUsernameIsNotStored` | what was typed never reaches the log |
+| `settingChangeRecordsBeforeAndAfter` | `SETTING_CHANGED` |
+| `rejectedChangeLeavesNoEntry` | 422 → no row |
+
+Override audit: `OverrideIntegrationTest` (approved actor = supervisor, rejected without the typed username, used exactly once).
+Organization audit: `OrganizationIntegrationTest.companyUpdateIsAuditedWithBeforeAndAfter`.
+
+## `AuditQueryIntegrationTest`
+**Added in:** Step 7, File 4c
+Filters by entity (newest first, before/after as objects); by action; paging with `hasMore`; date range; bad parameters → 400
+(size 500, unknown action, bad date, reversed range → `VALIDATION_FAILED`), never 500; only GLOBAL `platform.audit.read`
+(none / company scope → 403, anonymous → 401, unknown URL → 403).
+
+---
+
+## `BsCalendarTableTest`
+**Added in:** Step 7, File 5a (unit)
+Anchor dates both ways (New Years 2080–2082, FY starts 2081/2082, the last day of FY 2081/82 = 2082-03-32, the day the file was
+written); every day 2023-04-14 … 2027-04-13 round-trips; fiscal-year labels and boundary; `lastDayOf`; impossible day →
+`INVALID_BS_DATE`; outside the data → `BS_DATE_OUT_OF_RANGE`; broken data (late start, month 33, gap) fails construction.
+
+## `CalendarReadinessServiceTest`
+**Added in:** Step 7, File 5b (unit, fixed clock)
+Next year missing 30 days before New Year → CRITICAL; 31 days → OK; next year unconfirmed inside the window → REVIEW_NEEDED;
+current year unconfirmed → REVIEW_NEEDED all year; window from settings; today outside the data → CRITICAL;
+**00:15 Nepal time is already the new BS day** (UTC is still the previous day).
+
+## `CalendarHttpIntegrationTest`
+**Added in:** Step 7, File 5b
+The seeded table loads and every day 2070–2090 round-trips; `/today` = the Nepal date; conversions with the fiscal year;
+422 `INVALID_BS_DATE` / `BS_DATE_OUT_OF_RANGE`, 400 for malformed dates; month lengths; readiness and years admin-only;
+confirm → `OFFICIAL`, audited, calendar reloaded, stale version → 409. Restores year 2070 in `@AfterEach`.
+
+
+## `NumberPatternTest`, `DocumentNumbersIntegrationTest` (Step 7, File 6b)
+Patterns: rendering with both FY tokens; 12 invalid patterns with their reasons; sequence must fit the width.
+Numbering: starts at 1 per fiscal year (incl. the FY boundary 2082-03-32 / 2083-04-01); rollback returns the number;
+branch beats company; per-type series and `SERIES_NOT_CONFIGURED`; exhausted series doesn't move the counter;
+outside a transaction → `IllegalTransactionStateException`; impossible date; **200 parallel postings → exactly 1..200**;
+app login can't delete series/counters; every `DocType` passes the DB CHECK.
+
+## `DocSeriesHttpIntegrationTest` (Step 7, File 6c)
+Create → 201 + Location, list shows `nextNumber` for today's fiscal year; branch series with name; another company's branch → 404;
+duplicate → 409; pattern without fiscal year → 422 `FISCAL_YEAR_COUNT`; unknown type → 400; change allowed until the first
+number, then 409 `SERIES_IN_USE`; stale version → 409; audited; access by the company in the URL (own 200, other 403, none 403,
+anonymous 401, unknown URL 403, non-numeric id 400).

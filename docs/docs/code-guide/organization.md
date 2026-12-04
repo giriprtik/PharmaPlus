@@ -258,8 +258,15 @@ All business operations for companies, branches and locations. One transaction p
 - [ ] Package-private class: only this module's controller uses it. Other modules will get an `api` interface.
 - [ ] Log codes and ids only, never personal data.
 
+### Audit (Step 7, File 4b)
+Every create/update writes `COMPANY_*` / `BRANCH_*` / `LOCATION_*` (`CREATED` / `UPDATED`). before/after = the response DTO's
+business fields via `snapshot(...)` (Jackson `convertValue`), with `id`, `version` and the audit columns dropped. The update
+`before` snapshot is taken right after `assertVersion`, before anything changes. New fields are audited automatically.
+
+- [ ] If a DTO ever carries something sensitive, exclude it in `AUDIT_NOISE` (the secret-key guard only checks key names).
+
 ### Tests
-`OrganizationIntegrationTest` (File 8) covers every row of the rules table.
+`OrganizationIntegrationTest` (File 8) covers every row of the rules table; `companyUpdateIsAuditedWithBeforeAndAfter` (Step 7) the audit.
 
 ---
 

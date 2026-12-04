@@ -3,8 +3,8 @@ import { App as AntApp, Modal } from 'antd'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getLastServerActivity } from '../api/client'
-import { idleState } from './session'
-import { ME_KEY, endSession, useLogout } from './useAuth'
+import { SESSION_IDLE_MS, idleState } from './session'
+import { ME_KEY, endSession, useLogout, useMe } from './useAuth'
 
 /**
  * Warns a minute before the SERVER's idle timeout. Only the user's click keeps the session alive:
@@ -22,7 +22,10 @@ export function IdleWarning() {
     return () => clearInterval(timer)
   }, [])
 
-  const { warn, expired, secondsLeft } = idleState(now, getLastServerActivity())
+  const { data: me } = useMe()
+  // The server fixed this session's timeout at sign-in; use exactly that (never today's setting).
+  const idleMs = me?.idleTimeoutSeconds ? me.idleTimeoutSeconds * 1000 : SESSION_IDLE_MS
+  const { warn, expired, secondsLeft } = idleState(now, getLastServerActivity(), idleMs)
 
   useEffect(() => {
     if (expired) {

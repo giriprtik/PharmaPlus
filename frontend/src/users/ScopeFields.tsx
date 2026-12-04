@@ -1,37 +1,23 @@
-import { useQueries } from '@tanstack/react-query'
 import { Form, type FormInstance, Select } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { api, call } from '../api/client'
-import { Permission, hasGlobal } from '../auth/permissions'
-import { type CurrentUser, useMe } from '../auth/useAuth'
-import { orgKeys, useBranches, useCompanies, useLocations } from '../organization/orgApi'
+import { Permission } from '../auth/permissions'
+import { useBranches, useLocations } from '../organization/orgApi'
+import { useCompaniesFor } from '../organization/useCompaniesFor'
 import type { ScopeLevel } from './types'
 
-/** Companies the admin may assign roles in: all for GLOBAL admins, otherwise their own COMPANY-level scopes. */
-function useCompanyOptions(me: CurrentUser | null | undefined) {
-  const global = hasGlobal(me, Permission.USER_MANAGE)
-  const all = useCompanies(global)
-  const ownIds = (me?.permissions?.[Permission.USER_MANAGE] ?? [])
-    .filter((s) => s.level === 'COMPANY' && s.id != null)
-    .map((s) => s.id as number)
-  const own = useQueries({
-    queries: (global ? [] : ownIds).map((companyId) => ({
-      queryKey: orgKeys.company(companyId),
-      queryFn: () => call(() => api.GET('/api/v1/companies/{companyId}', { params: { path: { companyId } } })),
-    })),
-  })
-  const companies = global ? (all.data ?? []) : own.flatMap((q) => (q.data ? [q.data] : []))
-  return { global, options: companies.map((c) => ({ value: c.id as number, label: `${c.code} · ${c.name}` })) }
+/** Companies the admin may assign roles in. */
+function useCompanyOptions() {
+    const { global, companies } = useCompaniesFor(Permission.USER_MANAGE)
+    return { global, options: companies.map((c) => ({ value: c.id as number, label: `${c.code} · ${c.name}` })) }
 }
 
 /** Level, then company, branch, location as needed. Field names: level, companyId, branchId, locationId. */
 export function ScopeFields({ form }: { form: FormInstance }) {
   const { t } = useTranslation()
-  const { data: me } = useMe()
   const level = Form.useWatch('level', form) as ScopeLevel | undefined
   const companyId = Form.useWatch('companyId', form) as number | undefined
   const branchId = Form.useWatch('branchId', form) as number | undefined
-  const { global, options: companyOptions } = useCompanyOptions(me)
+  const { global, options: companyOptions } = useCompanyOptions()
   const branches = useBranches(companyId ?? Number.NaN)
   const locations = useLocations(companyId ?? Number.NaN, branchId ?? Number.NaN)
   const required = { required: true, message: t('org.validation.required') }

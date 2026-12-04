@@ -3,7 +3,10 @@ package np.pharmaplus.identity.internal;
 import com.jayway.jsonpath.JsonPath;
 import np.pharmaplus.identity.api.AccessScope;
 import np.pharmaplus.identity.api.AuthDtos.LoginRequest;
+import np.pharmaplus.shared.settings.SettingKey;
 import np.pharmaplus.support.AbstractIntegrationTest;
+
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -48,6 +51,12 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
     @Autowired PasswordEncoder encoder;
     @Autowired SessionRepository<? extends Session> sessions;
     @Autowired JdbcTemplate jdbc;
+    @Autowired np.pharmaplus.platform.internal.SettingsTestSupport settingsSupport;
+
+    @AfterEach
+    void restoreDefaultSettings() {
+        settingsSupport.resetAll();
+    }
 
     @Test
     void csrfEndpointSetsReadableXsrfCookie() throws Exception {
@@ -274,6 +283,47 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
             CompletableFuture.allOf(attempts).join();
     
             assertThat(row(user).get("locked_until")).isNotNull();             // no lost updates
+        }
+
+        // ---- policy from admin settings (Step 7, File 3) ------------------------------
+
+        @Test
+        void lockoutFollowsTheMaxAttemptsSetting() throws Exception {
+            settingsSupport.set(SettingKey.LOCKOUT_MAX_ATTEMPTS, "3");
+            AppUser user = createStaffUser();
+
+            for (int i = 0; i < 2; i++) {
+                assertThat(login(user.getUsername(), "Wrong-Password-1", null).statusCode()).isEqualTo(401);
+            }
+            assertThat(row(user).get("locked_until")).isNull();                // 2 < 3: not yet
+
+            assertThat(login(user.getUsername(), "Wrong-Password-1", null).statusCode()).isEqualTo(401);
+            assertThat(row(user).get("locked_until")).isNotNull();             // 3rd failure locks
+            assertThat(login(user.getUsername(), PASSWORD, null).statusCode()).isEqualTo(401);
+        }
+
+        @Test
+        void idleTimeoutIsFixedPerSessionAtSignIn() throws Exception {
+            HttpResponse<String> withDefault = login(createStaffUser().getUsername(), PASSWORD, null);
+            assertThat(sessionOf(withDefault).getMaxInactiveInterval()).isEqualTo(Duration.ofMinutes(10));
+            assertThat((Integer) JsonPath.read(withDefault.body(), "$.idleTimeoutSeconds")).isEqualTo(600);
+
+            settingsSupport.set(SettingKey.SESSION_IDLE_TIMEOUT_MINUTES, "30");
+            HttpResponse<String> first = login(createStaffUser().getUsername(), PASSWORD, null);
+            assertThat(sessionOf(first).getMaxInactiveInterval()).isEqualTo(Duration.ofMinutes(30));
+            assertThat((Integer) JsonPath.read(first.body(), "$.idleTimeoutSeconds")).isEqualTo(1800);
+
+            settingsSupport.set(SettingKey.SESSION_IDLE_TIMEOUT_MINUTES, "60");
+            HttpResponse<String> second = login(createStaffUser().getUsername(), PASSWORD, null);
+            assertThat(sessionOf(second).getMaxInactiveInterval()).isEqualTo(Duration.ofMinutes(60));
+            assertThat((Integer) JsonPath.read(second.body(), "$.idleTimeoutSeconds")).isEqualTo(3600);
+            assertThat(sessionOf(first).getMaxInactiveInterval())
+                    .as("an admin's change never shortens a session already running")
+                    .isEqualTo(Duration.ofMinutes(30));
+        }
+
+        private Session sessionOf(HttpResponse<String> login) {
+            return sessions.findById(decode(cookie(login, "PP_SESSION").orElseThrow()));
         }
     
         private Map<String, Object> row(AppUser user) {
