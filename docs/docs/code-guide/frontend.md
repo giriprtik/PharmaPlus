@@ -162,3 +162,13 @@ who confirmed); Confirm dialog lists what to compare with the printed calendar a
 sends `version` (409 if changed meanwhile); a mismatch means "don't confirm, contact support" (editing is F71). Converter AD↔BS.
 Confirming refreshes years, the banner and today. The banner links to `/calendar`. Menu: GLOBAL `platform.settings.manage`.
 Tests: `CalendarPage.test.tsx` (statuses, Confirm only where needed, tick required, version sent).
+
+## Number series screen (Step 7, 7f): `src/platform/NumberingPage.tsx`, `numbering.ts`, `numberingApi.ts`
+Company picker (auto when only one; kept in `?company=`), series table (type, whole company / branch name, pattern, digits,
+this year's next number or "Full", issued this year, In use), New series (type → default pattern, company-wide or one branch),
+Edit only while unused. `numbering.ts` mirrors the server's `NumberPattern` (same checks, order and reason names, live preview);
+the server stays the authority. Menu: `platform.numbering.manage` at any scope (company owners see their own companies).
+`organization/useCompaniesFor(permission)`: companies a user may act on for a permission (GLOBAL → all; else own COMPANY grants);
+used by user admin (`ScopeFields`) and numbering.
+- [ ] A rule change in `NumberPattern` must change `numbering.ts` and `numbering.test.ts` in the same commit.
+Tests: `numbering.test.ts` (the server's cases), `NumberingPage.test.tsx` (auto company, lock when in use, live check + preview).

@@ -18,6 +18,7 @@ import { UsersPage } from './users/UsersPage'
 import { SettingsPage } from './platform/SettingsPage'
 import { AuditPage } from './platform/AuditPage'
 import { CalendarPage } from './platform/CalendarPage'
+import { NumberingPage } from './platform/NumberingPage'
 
 /**
  * Who sees what:
@@ -107,6 +108,15 @@ export default function App() {
           element={
             <RequirePermission permission={Permission.SETTINGS_MANAGE}>
               <CalendarPage />
+            </RequirePermission>
+          }
+      />
+
+      <Route
+          path="numbering"
+          element={
+            <RequirePermission permission={Permission.NUMBERING_MANAGE}>
+              <NumberingPage />
             </RequirePermission>
           }
       />

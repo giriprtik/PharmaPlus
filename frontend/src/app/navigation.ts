@@ -3,7 +3,7 @@ import { Permission, type PermissionCode } from '../auth/permissions'
 /** The sidebar. An item without a permission is visible to everyone logged in. Add new areas here. */
 export interface NavItem {
   path: string
-  labelKey: 'nav.home' | 'nav.organization' | 'nav.users' | 'nav.settings' | 'nav.audit' | 'nav.calendar'
+  labelKey: 'nav.home' | 'nav.organization' | 'nav.users' | 'nav.settings' | 'nav.audit' | 'nav.calendar' | 'nav.numbering',
   permission?: PermissionCode
   global?: boolean  // permission must be held at GLOBAL scope
 }
@@ -15,4 +15,5 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/settings', labelKey: 'nav.settings', permission: Permission.SETTINGS_MANAGE, global: true },
   { path: '/audit', labelKey: 'nav.audit', permission: Permission.AUDIT_READ, global: true },
   { path: '/calendar', labelKey: 'nav.calendar', permission: Permission.SETTINGS_MANAGE, global: true },
+  { path: '/numbering', labelKey: 'nav.numbering', permission: Permission.NUMBERING_MANAGE },
 ]

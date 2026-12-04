@@ -84,6 +84,7 @@ describe('App', () => {
         'identity.user.read': GLOBAL,
         'platform.settings.manage': GLOBAL,
         'platform.audit.read': GLOBAL,                                        // ← new
+        'platform.numbering.manage': GLOBAL,
       },
     })
     fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
@@ -93,6 +94,8 @@ describe('App', () => {
       if (url.includes('/api/v1/calendar/today')) return json(200, {})
       if (url.includes('/api/v1/audit')) return json(200, { items: [], page: 0, size: 50, hasMore: false })   // ← new
       if (url.includes('/api/v1/calendar/years')) return json(200, [])
+      if (url.includes('/api/v1/companies')) return json(200, [])
+        
       return json(200, [])                                   // the /users and /settings lists
     })
 
@@ -113,6 +116,11 @@ describe('App', () => {
     cleanup()
     renderApp('/calendar')
     expect(await screen.findByRole('heading', { name: 'Nepali calendar' })).toBeTruthy()
+    expect(screen.queryByText('Page not found')).toBeNull()
+
+    cleanup()
+    renderApp('/numbering')
+    expect(await screen.findByRole('heading', { name: 'Document numbers' })).toBeTruthy()
     expect(screen.queryByText('Page not found')).toBeNull()
   })
 })

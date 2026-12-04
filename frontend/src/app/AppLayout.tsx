@@ -1,4 +1,4 @@
-import { ApartmentOutlined, TeamOutlined, HomeOutlined, KeyOutlined, LogoutOutlined, UserOutlined, SettingOutlined, AuditOutlined, CalendarOutlined } from '@ant-design/icons'
+import { ApartmentOutlined, TeamOutlined, HomeOutlined, KeyOutlined, LogoutOutlined, UserOutlined, SettingOutlined, AuditOutlined, CalendarOutlined, NumberOutlined } from '@ant-design/icons'
 import { Button, Dropdown, Layout, Menu, Space, Typography, theme as antTheme } from 'antd'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -17,6 +17,7 @@ const ICONS: Record<string, ReactNode> = {
   '/settings': <SettingOutlined />,
   '/audit': <AuditOutlined />,
   '/calendar': <CalendarOutlined />,
+  '/numbering': <NumberOutlined />,
 }
 
 /** The frame around every page: sidebar (filtered by permission), header with the user menu, idle warning. */
