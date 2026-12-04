@@ -1,5 +1,5 @@
 import { ApartmentOutlined, TeamOutlined, HomeOutlined, KeyOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons'
-import { Button, Dropdown, Layout, Menu, Typography, theme as antTheme } from 'antd'
+import { Button, Dropdown, Layout, Menu, Space, Typography, theme as antTheme } from 'antd'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
@@ -7,6 +7,8 @@ import { IdleWarning } from '../auth/IdleWarning'
 import { can } from '../auth/permissions'
 import { type CurrentUser, useLogout } from '../auth/useAuth'
 import { NAV_ITEMS } from './navigation'
+import { ReadinessBanner } from '../platform/ReadinessBanner'
+import { TodayBadge } from '../platform/TodayBadge'
 
 const ICONS: Record<string, ReactNode> = {
   '/': <HomeOutlined />,
@@ -46,6 +48,8 @@ export function AppLayout({ user }: { user: CurrentUser }) {
         <Layout.Header
           style={{ background: token.colorBgContainer, display: 'flex', justifyContent: 'flex-end', alignItems: 'center', paddingInline: 24 }}
         >
+          <Space size="large">
+          <TodayBadge />
           <Dropdown
             trigger={['click']}
             menu={{
@@ -59,9 +63,11 @@ export function AppLayout({ user }: { user: CurrentUser }) {
           >
             <Button type="text" icon={<UserOutlined />}>{user.displayName ?? user.username}</Button>
           </Dropdown>
+          </Space>
         </Layout.Header>
 
         <Layout.Content style={{ padding: 24 }}>
+          <ReadinessBanner />
           <Outlet />
         </Layout.Content>
       </Layout>

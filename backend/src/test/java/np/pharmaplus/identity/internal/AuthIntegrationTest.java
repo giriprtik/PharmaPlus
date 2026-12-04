@@ -306,14 +306,17 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
         void idleTimeoutIsFixedPerSessionAtSignIn() throws Exception {
             HttpResponse<String> withDefault = login(createStaffUser().getUsername(), PASSWORD, null);
             assertThat(sessionOf(withDefault).getMaxInactiveInterval()).isEqualTo(Duration.ofMinutes(10));
+            assertThat((Integer) JsonPath.read(withDefault.body(), "$.idleTimeoutSeconds")).isEqualTo(600);
 
             settingsSupport.set(SettingKey.SESSION_IDLE_TIMEOUT_MINUTES, "30");
             HttpResponse<String> first = login(createStaffUser().getUsername(), PASSWORD, null);
             assertThat(sessionOf(first).getMaxInactiveInterval()).isEqualTo(Duration.ofMinutes(30));
+            assertThat((Integer) JsonPath.read(first.body(), "$.idleTimeoutSeconds")).isEqualTo(1800);
 
             settingsSupport.set(SettingKey.SESSION_IDLE_TIMEOUT_MINUTES, "60");
             HttpResponse<String> second = login(createStaffUser().getUsername(), PASSWORD, null);
             assertThat(sessionOf(second).getMaxInactiveInterval()).isEqualTo(Duration.ofMinutes(60));
+            assertThat((Integer) JsonPath.read(second.body(), "$.idleTimeoutSeconds")).isEqualTo(3600);
             assertThat(sessionOf(first).getMaxInactiveInterval())
                     .as("an admin's change never shortens a session already running")
                     .isEqualTo(Duration.ofMinutes(30));

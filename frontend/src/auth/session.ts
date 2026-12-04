@@ -1,6 +1,6 @@
 /**
- * Must match the backend's pharmaplus.security.session-idle-timeout (default 10m).
- * F-FE6: read it from the settings API once the settings module exists (Step 7).
+ * Fallback only: the real value is this session's idle timeout from /me (`idleTimeoutSeconds`),
+ * fixed by the server at sign-in from the admin setting (Step 7, F-FE6).
  */
 export const SESSION_IDLE_MS = 10 * 60_000
 export const IDLE_WARNING_MS = 60_000

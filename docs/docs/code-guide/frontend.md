@@ -127,3 +127,12 @@ After any backend DTO change: restart the backend, then `npm run api:types` (it 
 | F-FE4 | CI check that `schema.d.ts` matches the backend's spec | Before a second developer joins |
 | F-FE6 | Idle warning uses the server's per-session timeout (backend sets it at sign-in from the setting since Step 7, File 3) | Step 7, File 7 |
 | F-FE7 | Vitest `pool: 'vmThreads'` (or `isolate: false`): jsdom is created once per test file | When the suite gets slow |
+
+
+## Platform pieces (Step 7, File 7a): `src/platform/`
+`types.ts` (calendar types from the schema), `bsDate.ts` (`formatBs` "2083-08-17", `formatBsLong` "Mangsir 17, 2083",
+`formatAd`), `platformApi.ts` (`useCalendarToday`, `useCalendarReadiness` (GLOBAL settings admins only), `useClientSettings`),
+`ReadinessBanner` (above every page's content: CRITICAL red, REVIEW_NEEDED yellow, nothing when OK), `TodayBadge` (header).
+- [ ] No `refetchInterval` on session-authenticated queries: polling keeps the session alive forever (F53). Use `staleTime`.
+- [ ] Month names come from i18n (`platform.months.m1…m12`); the Nepali translation adds बैशाख… later (F-FE2).
+Tests: `bsDate.test.ts`, `ReadinessBanner.test.tsx` (warning, critical, no request without the permission).

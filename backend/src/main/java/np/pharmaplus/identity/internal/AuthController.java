@@ -2,6 +2,7 @@ package np.pharmaplus.identity.internal;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import np.pharmaplus.identity.api.AuthDtos.CurrentUser;
 import np.pharmaplus.identity.api.AuthDtos.LoginRequest;
@@ -138,12 +139,12 @@ class AuthController {
         loginAttempts.recordSuccess(principal.getUserId(), principal.getUsername());
         writeNewCsrfCookie(request);
 
-        return toCurrentUser((PharmaUserPrincipal) authentication.getPrincipal());
+        return toCurrentUser((PharmaUserPrincipal) authentication.getPrincipal(), request);
     }
 
     @GetMapping("/me")
-    CurrentUser me(@AuthenticationPrincipal PharmaUserPrincipal principal) {
-        return toCurrentUser(principal);
+    CurrentUser me(@AuthenticationPrincipal PharmaUserPrincipal principal, HttpServletRequest request) {
+        return toCurrentUser(principal, request);
     }
 
 
@@ -169,7 +170,7 @@ class AuthController {
         holder.setContext(context);
         contextRepository.saveContext(context, request, response);
 
-        return toCurrentUser(refreshed);
+        return toCurrentUser(refreshed, request);
     }
 
     @PostMapping("/logout")
@@ -189,8 +190,10 @@ class AuthController {
         }
     }
 
-    private static CurrentUser toCurrentUser(PharmaUserPrincipal p) {
-        return new CurrentUser(p.getUserId(), p.getUsername(), p.getDisplayName(),
-                p.isMustChangePassword(), p.permissions());
-    }
+private static CurrentUser toCurrentUser(PharmaUserPrincipal p, HttpServletRequest request) {
+HttpSession session = request.getSession(false);
+return new CurrentUser(p.getUserId(), p.getUsername(), p.getDisplayName(),
+        p.isMustChangePassword(), p.permissions(),
+        session == null ? null : session.getMaxInactiveInterval());
+}
 }

@@ -20,6 +20,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/numbering/companies/{companyId}/series/{seriesId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_1"];
+        put: operations["update_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/companies/{companyId}": {
         parameters: {
             query?: never;
@@ -180,6 +212,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/{key}/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/overrides": {
         parameters: {
             query?: never;
@@ -190,6 +238,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/numbering/companies/{companyId}/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_1"];
+        put?: never;
+        post: operations["create_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -244,6 +308,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/calendar/years/{year}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/password": {
         parameters: {
             query?: never;
@@ -292,6 +372,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["all"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/client": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["client"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar/years": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["years"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar/years/{year}/months": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["months"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["today"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar/to-bs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["toBs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar/to-ad": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["toAd"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["readiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/me": {
         parameters: {
             query?: never;
@@ -316,6 +524,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["csrf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["search"];
         put?: never;
         post?: never;
         delete?: never;
@@ -363,6 +587,54 @@ export interface components {
             mustChangePassword?: boolean;
             /** Format: date-time */
             lastLoginAt?: string;
+            /** Format: int32 */
+            version?: number;
+        };
+        UpdateSettingRequest: {
+            value: string;
+            /** Format: int32 */
+            version?: number;
+        };
+        SettingView: {
+            key?: string;
+            type?: string;
+            value?: string;
+            defaultValue?: string;
+            min?: string;
+            max?: string;
+            clientVisible?: boolean;
+            changed?: boolean;
+            /** Format: int32 */
+            version?: number;
+            updatedBy?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        UpdateSeriesRequest: {
+            pattern: string;
+            /** Format: int32 */
+            seqWidth: number;
+            /** Format: int32 */
+            version: number;
+        };
+        SeriesView: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            companyId?: number;
+            /** Format: int64 */
+            branchId?: number;
+            branchName?: string;
+            /** @enum {string} */
+            docType?: "SALES_INVOICE" | "SALES_RETURN" | "DELIVERY_CHALLAN" | "PURCHASE_RECEIPT" | "PURCHASE_RETURN" | "STOCK_TRANSFER" | "STOCK_ADJUSTMENT";
+            pattern?: string;
+            /** Format: int32 */
+            seqWidth?: number;
+            fiscalYear?: string;
+            nextNumber?: string;
+            /** Format: int64 */
+            issuedThisYear?: number;
+            inUse?: boolean;
             /** Format: int32 */
             version?: number;
         };
@@ -470,6 +742,10 @@ export interface components {
         ResetPasswordRequest: {
             temporaryPassword: string;
         };
+        ResetSettingRequest: {
+            /** Format: int32 */
+            version?: number;
+        };
         OverrideRequest: {
             /** @enum {string} */
             action: "VOID_BILL" | "DISCOUNT_ABOVE_LIMIT" | "PRICE_CHANGE" | "RETURN" | "BELOW_COST_SALE" | "REPRINT_ORIGINAL";
@@ -485,6 +761,15 @@ export interface components {
             /** Format: date-time */
             expiresAt?: string;
             approvedBy?: string;
+        };
+        CreateSeriesRequest: {
+            /** Format: int64 */
+            branchId?: number;
+            /** @enum {string} */
+            docType: "SALES_INVOICE" | "SALES_RETURN" | "DELIVERY_CHALLAN" | "PURCHASE_RECEIPT" | "PURCHASE_RETURN" | "STOCK_TRANSFER" | "STOCK_ADJUSTMENT";
+            pattern: string;
+            /** Format: int32 */
+            seqWidth: number;
         };
         CreateCompanyRequest: {
             code: string;
@@ -511,6 +796,26 @@ export interface components {
             type: "WAREHOUSE" | "RETAIL_STORE" | "MAIN_STORE" | "OPD" | "IPD_WARD" | "ER" | "OT" | "QUARANTINE" | "DISPOSAL" | "IN_TRANSIT";
             allowsSale: boolean;
         };
+        ConfirmYearRequest: {
+            /** Format: int32 */
+            version?: number;
+        };
+        YearView: {
+            /** Format: int32 */
+            year?: number;
+            /** Format: date */
+            startsOn?: string;
+            days?: number[];
+            /** Format: int32 */
+            totalDays?: number;
+            /** @enum {string} */
+            status?: "OFFICIAL" | "PUBLISHED_SOURCES" | "PROJECTED";
+            /** Format: int32 */
+            version?: number;
+            updatedBy?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
@@ -524,15 +829,99 @@ export interface components {
             permissions?: {
                 [key: string]: components["schemas"]["AccessScope"][];
             };
+            /** Format: int32 */
+            idleTimeoutSeconds?: number;
         };
         LoginRequest: {
             username: string;
             password: string;
         };
+        MonthsView: {
+            /** Format: int32 */
+            year?: number;
+            /** Format: date */
+            startsOn?: string;
+            days?: number[];
+            /** @enum {string} */
+            status?: "OFFICIAL" | "PUBLISHED_SOURCES" | "PROJECTED";
+        };
+        BsDate: {
+            /** Format: int32 */
+            year?: number;
+            /** Format: int32 */
+            month?: number;
+            /** Format: int32 */
+            day?: number;
+        };
+        TodayView: {
+            bs?: components["schemas"]["BsDate"];
+            /** Format: date */
+            ad?: string;
+            fiscalYear?: string;
+            fiscalYearStart?: components["schemas"]["BsDate"];
+            fiscalYearEnd?: components["schemas"]["BsDate"];
+            /** @enum {string} */
+            status?: "OFFICIAL" | "PUBLISHED_SOURCES" | "PROJECTED";
+        };
+        DateView: {
+            bs?: components["schemas"]["BsDate"];
+            /** Format: date */
+            ad?: string;
+            fiscalYear?: string;
+            /** @enum {string} */
+            status?: "OFFICIAL" | "PUBLISHED_SOURCES" | "PROJECTED";
+        };
+        Readiness: {
+            /** @enum {string} */
+            level?: "OK" | "REVIEW_NEEDED" | "CRITICAL";
+            today?: components["schemas"]["BsDate"];
+            /** Format: int32 */
+            windowDays?: number;
+            findings?: components["schemas"]["ReadinessFinding"][];
+        };
+        ReadinessFinding: {
+            /** @enum {string} */
+            issue?: "TODAY_OUT_OF_RANGE" | "NEXT_YEAR_MISSING" | "NEXT_YEAR_UNCONFIRMED" | "CURRENT_YEAR_UNCONFIRMED";
+            /** Format: int32 */
+            bsYear?: number;
+            /** Format: date */
+            startsOn?: string;
+            /** Format: int64 */
+            daysUntil?: number;
+        };
         CsrfToken: {
-            token?: string;
-            parameterName?: string;
             headerName?: string;
+            parameterName?: string;
+            token?: string;
+        };
+        AuditEntryView: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: date-time */
+            occurredAt?: string;
+            /** Format: int64 */
+            actorId?: number;
+            actorName?: string;
+            action?: string;
+            entityType?: string;
+            entityId?: string;
+            reason?: string;
+            correlationId?: string;
+            clientIp?: string;
+            before?: {
+                [key: string]: unknown;
+            };
+            after?: {
+                [key: string]: unknown;
+            };
+        };
+        AuditPage: {
+            items?: components["schemas"]["AuditEntryView"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            hasMore?: boolean;
         };
     };
     responses: never;
@@ -587,6 +976,82 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UserDetail"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSettingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SettingView"];
+                };
+            };
+        };
+    };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                companyId: number;
+                seriesId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SeriesView"];
+                };
+            };
+        };
+    };
+    update_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                companyId: number;
+                seriesId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSeriesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SeriesView"];
                 };
             };
         };
@@ -916,6 +1381,32 @@ export interface operations {
             };
         };
     };
+    reset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetSettingRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SettingView"];
+                };
+            };
+        };
+    };
     approve: {
         parameters: {
             query?: never;
@@ -936,6 +1427,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["OverrideResponse"];
+                };
+            };
+        };
+    };
+    list_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                companyId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SeriesView"][];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                companyId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSeriesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SeriesView"];
                 };
             };
         };
@@ -1082,6 +1621,32 @@ export interface operations {
             };
         };
     };
+    confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmYearRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["YearView"];
+                };
+            };
+        };
+    };
     changePassword: {
         parameters: {
             query?: never;
@@ -1148,6 +1713,174 @@ export interface operations {
             };
         };
     };
+    all: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SettingView"][];
+                };
+            };
+        };
+    };
+    client: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
+    years: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["YearView"][];
+                };
+            };
+        };
+    };
+    months: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MonthsView"];
+                };
+            };
+        };
+    };
+    today: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TodayView"];
+                };
+            };
+        };
+    };
+    toBs: {
+        parameters: {
+            query: {
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DateView"];
+                };
+            };
+        };
+    };
+    toAd: {
+        parameters: {
+            query: {
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DateView"];
+                };
+            };
+        };
+    };
+    readiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Readiness"];
+                };
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -1185,6 +1918,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                action?: "LOGIN_SUCCEEDED" | "LOGIN_FAILED" | "ACCOUNT_LOCKED" | "LOGOUT" | "PASSWORD_CHANGED" | "USER_CREATED" | "USER_PROFILE_UPDATED" | "USER_PASSWORD_RESET" | "USER_UNLOCKED" | "USER_DEACTIVATED" | "USER_ACTIVATED" | "ROLE_GRANTED" | "ROLE_REVOKED" | "OVERRIDE_APPROVED" | "OVERRIDE_REJECTED" | "OVERRIDE_USED" | "COMPANY_CREATED" | "COMPANY_UPDATED" | "BRANCH_CREATED" | "BRANCH_UPDATED" | "LOCATION_CREATED" | "LOCATION_UPDATED" | "SETTING_CHANGED" | "SETTING_RESET" | "CALENDAR_YEAR_CONFIRMED" | "DOC_SERIES_CREATED" | "DOC_SERIES_UPDATED";
+                actorId?: number;
+                entityType?: string;
+                entityId?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AuditPage"];
+                };
             };
         };
     };

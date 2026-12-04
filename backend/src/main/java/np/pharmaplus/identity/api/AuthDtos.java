@@ -32,12 +32,13 @@ public final class AuthDtos {
     }
 }
 
-    /** What the SPA needs to show the user and decide which screens and buttons to enable. */
-    public record CurrentUser(
-            Long userId,
-            String username,
-            String displayName,
-            boolean mustChangePassword,
-            Map<String, Set<AccessScope>> permissions) {
-    }
+/** What the SPA needs to show the user and decide which screens and buttons to enable. */
+public record CurrentUser(
+    Long userId,
+    String username,
+    String displayName,
+    boolean mustChangePassword,
+    Map<String, Set<AccessScope>> permissions,
+    Integer idleTimeoutSeconds) {           // this session's idle timeout (fixed at sign-in); null without a session
+}
 }

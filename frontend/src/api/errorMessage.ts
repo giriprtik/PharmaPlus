@@ -24,6 +24,15 @@ export type ErrorMessageKey =
   | 'errors.selfChange'
   | 'errors.lastAdmin'
   | 'errors.passwordPolicy'
+  | 'errors.unknownSetting'
+  | 'errors.invalidSettingValue'
+  | 'errors.bsDateOutOfRange'
+  | 'errors.invalidBsDate'
+  | 'errors.seriesNotConfigured'
+  | 'errors.seriesExhausted'
+  | 'errors.invalidPattern'
+  | 'errors.seriesInUse'
+  | 'errors.duplicateSeries'
 
 const BY_CODE: Record<string, ErrorMessageKey> = {
   INVALID_CREDENTIALS: 'errors.invalidCredentials',
@@ -47,6 +56,15 @@ const BY_CODE: Record<string, ErrorMessageKey> = {
   SELF_CHANGE_NOT_ALLOWED: 'errors.selfChange',
   LAST_ADMIN: 'errors.lastAdmin',
   PASSWORD_POLICY_VIOLATION: 'errors.passwordPolicy',
+  UNKNOWN_SETTING: 'errors.unknownSetting',
+  INVALID_SETTING_VALUE: 'errors.invalidSettingValue',
+  BS_DATE_OUT_OF_RANGE: 'errors.bsDateOutOfRange',
+  INVALID_BS_DATE: 'errors.invalidBsDate',
+  SERIES_NOT_CONFIGURED: 'errors.seriesNotConfigured',
+  SERIES_EXHAUSTED: 'errors.seriesExhausted',
+  INVALID_PATTERN: 'errors.invalidPattern',
+  SERIES_IN_USE: 'errors.seriesInUse',
+  DUPLICATE_SERIES: 'errors.duplicateSeries',
 }
 
 /** Which message to show for an error: by our stable code, never by the server's English text. */

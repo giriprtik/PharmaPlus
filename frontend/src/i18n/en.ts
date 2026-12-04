@@ -167,6 +167,26 @@ const en = {
         roleAdded: 'Role added.',
         roleRevoked: 'Role revoked.',
     },
+    platform: {
+        months: {
+          m1: 'Baisakh', m2: 'Jestha', m3: 'Asar', m4: 'Shrawan', m5: 'Bhadra', m6: 'Aswin',
+          m7: 'Kartik', m8: 'Mangsir', m9: 'Poush', m10: 'Magh', m11: 'Falgun', m12: 'Chaitra',
+        },
+        today: 'Today',
+        fiscalYear: 'FY {{label}}',
+        calendarStatus: {
+          OFFICIAL: 'Confirmed',
+          PUBLISHED_SOURCES: 'Not yet confirmed',
+          PROJECTED: 'Projected',
+        },
+        readiness: {
+          TODAY_OUT_OF_RANGE: 'Nepali calendar data is missing for today. Dates can’t be converted. Contact support now.',
+          NEXT_YEAR_MISSING: 'There is no calendar data for BS {{year}}. From {{date}} ({{days}} days), dates can’t be converted and billing will stop. Contact support now.',
+          NEXT_YEAR_UNCONFIRMED: 'BS {{year}} starts on {{date}} ({{days}} days). Its month lengths haven’t been confirmed against the official calendar.',
+          CURRENT_YEAR_UNCONFIRMED: 'The month lengths for BS {{year}} haven’t been confirmed against the official calendar.',
+          action: 'Check them against the printed calendar and confirm each year.',
+        },
+    },
     password: {
         title: 'Choose a new password',
         forcedIntro: 'For your security, choose a new password before you continue.',
@@ -214,6 +234,15 @@ const en = {
         selfChange: 'You cannot do this to your own account.',
         lastAdmin: 'At least one active system administrator must remain.',
         passwordPolicy: 'The password does not meet the password rules.',
+        unknownSetting: 'That setting does not exist.',
+        invalidSettingValue: 'That value is not allowed for this setting.',
+        bsDateOutOfRange: 'Nepali calendar data is not available for this date.',
+        invalidBsDate: 'That day does not exist in this Nepali month.',
+        seriesNotConfigured: 'No document number series is set up for this document type.',
+        seriesExhausted: 'This number series is full for the fiscal year.',
+        invalidPattern: 'The number pattern is not valid.',
+        seriesInUse: 'Numbers were already issued from this series, so its format can’t change.',
+        duplicateSeries: 'A series for this document type already exists here.',
     },
   }
   
