@@ -15,3 +15,24 @@ Tables: `unit_of_measure` "generic units (tablet, capsule, piece, pair, roll, ml
 Permissions: `catalog.read` (SYSTEM_ADMIN, OWNER, BRANCH_MANAGER, STAFF, CASHIER), `catalog.manage` (SYSTEM_ADMIN, OWNER; GLOBAL).
 - [ ] A new kind / dosage form / strength unit needs a migration extending its CHECK, plus the Java enum (File 2).
 Tests: `CatalogSchemaIntegrationTest`.
+
+## Domain (Step 8, File 2)
+Enums (`catalog.api`): `ProductKind` (+ `hasComposition()`), `DosageForm`, `VatCategory`, `ControlledClass`, `StrengthUnit`,
+`CatalogErrors`. Entities (`catalog.internal`): `UnitOfMeasure`, `ProductCategory`, `Manufacturer`, `Generic`, and the
+aggregate `Product` → `ProductIngredient` (replaced on edit) + `PackUnit` (never deleted) → `Barcode` (replaced on edit).
+Other masters are referenced by id.
+
+### `ProductRules` (pure; all violations at once → 422 `PRODUCT_RULES_VIOLATED`, details `violations`)
+| Rule | Code |
+| --- | --- |
+| code `[A-Z0-9-]{2,30}` (normalised), name, kind, base unit, VAT category | `CODE_INVALID`, `NAME_REQUIRED`, `KIND_REQUIRED`, `BASE_UNIT_REQUIRED`, `VAT_CATEGORY_REQUIRED` |
+| MEDICINE needs composition; only medicines/supplements may have composition or dosage form | `COMPOSITION_REQUIRED`, `COMPOSITION_NOT_ALLOWED`, `DOSAGE_FORM_NOT_ALLOWED` |
+| prescription / controlled only on MEDICINE; controlled → prescription | `MEDICINE_ONLY_FLAG`, `CONTROLLED_NEEDS_PRESCRIPTION` |
+| ingredient generic once; strength value + unit together, > 0 | `DUPLICATE_INGREDIENT`, `STRENGTH_INCOMPLETE` |
+| exactly one active base pack = 1 (never retired); whole-number packs ≥ 1; unique names | `NO_BASE_PACK`, `MULTIPLE_BASE_PACKS`, `BASE_PACK_NOT_ONE`, `PACK_QTY_INVALID`, `DUPLICATE_PACK_NAME`, `PACK_NAME_REQUIRED` |
+| ≥ 1 sellable and ≥ 1 purchasable; exactly one default of each, and usable | `NO_SELLABLE_PACK`, `NO_PURCHASABLE_PACK`, `DEFAULT_SALE_COUNT`, `DEFAULT_PURCHASE_COUNT`, `DEFAULT_NOT_USABLE` |
+| barcodes A–Z 0–9, 4–50 (spaces removed), unique within the product | `BARCODE_INVALID`, `DUPLICATE_BARCODE` |
+Uniqueness **across** products (code, barcode) is the service's job (File 4) + the database.
+`PackBreakdown`: base quantity → packs, largest first (display).
+- [ ] A new rule → a code here + a row in this table + a test in `ProductRulesTest`; the frontend shows it by code (File 7).
+Tests: `ProductRulesTest`, `PackBreakdownTest`, `CatalogSchemaIntegrationTest.everyJavaEnumValueIsAcceptedByTheDatabase`.

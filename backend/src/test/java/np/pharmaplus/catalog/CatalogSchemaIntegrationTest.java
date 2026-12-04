@@ -104,6 +104,19 @@ class CatalogSchemaIntegrationTest extends AbstractIntegrationTest {
         assertThatThrownBy(() -> jdbc.update("DELETE FROM dbo.generic WHERE id = ?", generic())).hasMessageContaining("DELETE");
     }
 
+    @Test
+    void everyJavaEnumValueIsAcceptedByTheDatabase() {
+        for (var kind : np.pharmaplus.catalog.api.ProductKind.values()) {
+            product(kind.name(), null, false, "NONE");
+        }
+        for (var form : np.pharmaplus.catalog.api.DosageForm.values()) {
+            product("MEDICINE", form.name(), false, "NONE");
+        }
+        for (var cls : np.pharmaplus.catalog.api.ControlledClass.values()) {
+            product("MEDICINE", null, true, cls.name());
+        }
+    }
+
     // ---- helpers ----
 
     private long product(String kind, String dosageForm, boolean prescription, String controlled) {
