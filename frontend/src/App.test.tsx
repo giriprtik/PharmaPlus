@@ -92,6 +92,7 @@ describe('App', () => {
       if (url.includes('/api/v1/calendar/readiness')) return json(200, { level: 'OK', windowDays: 30, findings: [] })
       if (url.includes('/api/v1/calendar/today')) return json(200, {})
       if (url.includes('/api/v1/audit')) return json(200, { items: [], page: 0, size: 50, hasMore: false })   // ← new
+      if (url.includes('/api/v1/calendar/years')) return json(200, [])
       return json(200, [])                                   // the /users and /settings lists
     })
 
@@ -107,6 +108,11 @@ describe('App', () => {
 
     renderApp('/audit')                                                        // ← new
     expect(await screen.findByRole('heading', { name: 'Audit log' })).toBeTruthy()
+    expect(screen.queryByText('Page not found')).toBeNull()
+
+    cleanup()
+    renderApp('/calendar')
+    expect(await screen.findByRole('heading', { name: 'Nepali calendar' })).toBeTruthy()
     expect(screen.queryByText('Page not found')).toBeNull()
   })
 })

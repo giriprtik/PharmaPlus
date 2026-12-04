@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { clearCsrfCookie, json, routeFetch, setCsrfCookie } from '../test/http'
 import { renderWithProviders } from '../test/render'
 import { ReadinessBanner } from './ReadinessBanner'
+import { MemoryRouter } from 'react-router'
 
 const fetchMock = vi.fn()
 const GLOBAL = [{ level: 'GLOBAL', id: null }]
@@ -29,7 +30,7 @@ describe('ReadinessBanner', () => {
         findings: [{ issue: 'NEXT_YEAR_UNCONFIRMED', bsYear: 2084, startsOn: '2027-04-14', daysUntil: 20 }],
       }),
     })
-    renderWithProviders(<ReadinessBanner />)
+    renderWithProviders(<MemoryRouter><ReadinessBanner /></MemoryRouter>)
 
     expect(await screen.findByText(/BS 2084 starts on/)).toBeTruthy()
     expect(screen.getByText(/\(20 days\)/)).toBeTruthy()
@@ -43,14 +44,14 @@ describe('ReadinessBanner', () => {
         findings: [{ issue: 'NEXT_YEAR_MISSING', bsYear: 2091, startsOn: '2034-04-14', daysUntil: 20 }],
       }),
     })
-    renderWithProviders(<ReadinessBanner />)
+    renderWithProviders(<MemoryRouter><ReadinessBanner /></MemoryRouter>)
 
     expect(await screen.findByText(/billing will stop/)).toBeTruthy()
   })
 
   it('never asks the server without the permission', async () => {
     routeFetch(fetchMock, { 'GET /api/v1/auth/me': me({}) })
-    const { container } = renderWithProviders(<ReadinessBanner />)
+    const { container } = renderWithProviders(<MemoryRouter><ReadinessBanner /></MemoryRouter>)
 
     await new Promise((r) => setTimeout(r, 50))
     expect(container.textContent).toBe('')

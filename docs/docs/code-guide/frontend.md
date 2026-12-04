@@ -155,3 +155,10 @@ Filters (dates → [start of first day, start of the day after last) as instants
 - [ ] A new backend `AuditAction` needs `AUDIT_ACTIONS` + `audit.actions.<NAME>` (the `satisfies` check fails if the API drops one).
 - [ ] A new audited entity type needs `AUDIT_ENTITIES` + `audit.entities.<Type>`.
 Tests: `AuditPage.test.tsx` (labels + user link, expanded before/after, load more only with `hasMore`).
+
+## Calendar screen (Step 7, 7e): `src/platform/CalendarPage.tsx`, `calendarApi.ts`, `StatusTag.tsx`
+Today card (BS, AD, fiscal year and its bounds, data status); years table (1 Baisakh, 12 month lengths, total, status,
+who confirmed); Confirm dialog lists what to compare with the printed calendar and needs a tick ("I checked … they match");
+sends `version` (409 if changed meanwhile); a mismatch means "don't confirm, contact support" (editing is F71). Converter AD↔BS.
+Confirming refreshes years, the banner and today. The banner links to `/calendar`. Menu: GLOBAL `platform.settings.manage`.
+Tests: `CalendarPage.test.tsx` (statuses, Confirm only where needed, tick required, version sent).

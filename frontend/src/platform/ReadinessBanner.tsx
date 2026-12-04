@@ -2,6 +2,7 @@ import { Alert } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { formatAd } from './bsDate'
 import { useCalendarReadiness } from './platformApi'
+import { Link } from 'react-router'
 
 /** Shown on every page to calendar admins when the BS calendar needs attention (ADR-018 D4). */
 export function ReadinessBanner() {
@@ -25,7 +26,7 @@ export function ReadinessBanner() {
           ))}
         </>
       }
-      description={t('platform.readiness.action')}
+      description={<>{t('platform.readiness.action')} <Link to="/calendar">{t('platform.readiness.open')}</Link></>}
     />
   )
 }

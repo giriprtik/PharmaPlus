@@ -17,6 +17,7 @@ import { UserDetailPage } from './users/UserDetailPage'
 import { UsersPage } from './users/UsersPage'
 import { SettingsPage } from './platform/SettingsPage'
 import { AuditPage } from './platform/AuditPage'
+import { CalendarPage } from './platform/CalendarPage'
 
 /**
  * Who sees what:
@@ -97,6 +98,15 @@ export default function App() {
           element={
             <RequirePermission permission={Permission.AUDIT_READ}>
               <AuditPage />
+            </RequirePermission>
+          }
+      />
+
+      <Route
+          path="calendar"
+          element={
+            <RequirePermission permission={Permission.SETTINGS_MANAGE}>
+              <CalendarPage />
             </RequirePermission>
           }
       />
