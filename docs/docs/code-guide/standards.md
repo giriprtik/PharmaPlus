@@ -66,6 +66,9 @@ database and make later migrations impossible to write.
   `LocalDateTime`, never through the JVM's time zone. **Business dates are Nepal dates** (`BsCalendar.NEPAL`).
 - Never commit build output: `backend/target/`, `frontend/dist/`, `node_modules/` are in `.gitignore`.
   If one shows up in `git status`, run `git rm -r --cached <path>`; don't commit it.
+  - **CHECK constraints and NULL:** a CHECK only rejects FALSE; NULL makes a comparison UNKNOWN, which passes.
+  Every optional column in a CHECK needs an explicit `IS NOT NULL` where it must be set.
+  Regression: `ck_product_ingredient_strength` (V015) accepted a strength without a unit.
 
 ## 2. API
 - Base path **`/api/v1/...`**, plural nouns: `/api/v1/companies/{id}/branches`.

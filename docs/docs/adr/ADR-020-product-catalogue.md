@@ -1,0 +1,26 @@
+# ADR-020: Product catalogue
+
+**Status:** Accepted · **Date:** 2026-12-04 · **Related:** ADR-012, ADR-013, ADR-015, ADR-018, F24, Q-CAT-1…4
+
+## Context
+A pharmacy stocks medicines and much more: syringes, bandages, gloves, diapers, supplements, cosmetics, baby food,
+devices. Stock, purchases, POS and invoices all build on the product list, so its shape is hard to change later.
+One installation serves one customer, who may run several companies (distributor + retail).
+
+## Decisions
+| # | Decision | Why |
+| --- | --- | --- |
+| C1 | **One catalogue per installation**, shared by all companies; codes and barcodes unique installation-wide | companies differ in stock and prices, not in what an item is |
+| C2 | **Product kind** (fixed): MEDICINE, SUPPLEMENT, MEDICAL_DEVICE, MEDICAL_SUPPLY, PERSONAL_CARE, COSMETIC, BABY_CARE, GENERAL | the kind decides rules (composition, prescription, controlled class, dosage form) |
+| C3 | **Category tree** (user-defined, ≤ 3 levels) for browsing and reports, separate from kind | kind = rules, category = where it's listed |
+| C4 | Composition (generics + strength) for medicines; optional for supplements; none for other kinds | a diaper has no active ingredient |
+| C5 | Prescription-only and controlled class only on MEDICINE (database CHECK) | no "narcotic bandage" |
+| C6 | **Every product is stock- and batch-tracked**; only the expiry date can be off per product (`expiry_tracked`, default on) | recalls and counts work for every item; a thermometer has a lot number but no expiry |
+| C7 | "Units of measure are a master table seeded with generic counting/measuring units only (tablet, capsule, piece, pair, sachet, vial, ampoule, bottle, tube, roll, kit, dose, ml, l, g, kg, metre). Item names count in PIECE; pack names are pack units; admins add a unit only when truly missing. Stock is counted in the product's base unit."
+| C8 | **Pack units** convert to the base unit by a **whole number**; exactly one base pack (= 1); sellable / purchasable flags; one default sale and one default purchase pack (filtered unique indexes) | "Box = 10 strips = 100 tablets" is exact; scanning a box sells 100 |
+| C9 | **Barcodes point to a pack**, several per pack, unique installation-wide | scanning gives product *and* quantity |
+| C10 | No hard deletes of masters (products, packs, generics, manufacturers, categories, units): `DENY DELETE`, deactivate instead. Composition rows and barcodes are replaced inside a product edit (audited) | stock history and documents keep pointing at real rows |
+| C11 | `catalog.read`: everyone who handles stock; `catalog.manage`: SYSTEM_ADMIN + OWNER at **GLOBAL** | the catalogue serves all companies |
+| C12 | VAT category per product (EXEMPT / STANDARD); the rate comes from tax rules (later) | Q-CAT-1 decides defaults per kind |
+| C13 | Bulk import later (import tools, 13+) | format known once a real list exists |
+"A starter category per item group is seeded (top level); categories are where the catalogue grows."
