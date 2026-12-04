@@ -47,4 +47,10 @@ class ProductIngredient extends BaseEntity {
     BigDecimal getStrengthValue() { return strengthValue; }
     StrengthUnit getStrengthUnit() { return strengthUnit; }
     int getSortOrder() { return sortOrder; }
+
+    void update(BigDecimal strengthValue, StrengthUnit strengthUnit, int sortOrder) {
+        this.strengthValue = strengthValue;
+        this.strengthUnit = strengthUnit;
+        this.sortOrder = (byte) sortOrder;
+    }
 }

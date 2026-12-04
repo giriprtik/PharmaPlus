@@ -33,3 +33,10 @@ C17: category tree rules. At most 3 levels and no cycles. A category can't be de
   working; nothing cascades, nothing is deleted.
 - **C17 Category tree.** ≤ 3 levels, no cycles, names unique among siblings; no deactivation with active children;
   no activation under an inactive parent.
+  C18: what can't change after creation. A product's code and base unit, and every existing pack's size and base flag, are fixed. Stock, prices and history from Step 9 onward are stored in base units, so changing "Strip = 10" to "Strip = 15" would silently rewrite every past quantity. To change a pack, deactivate it and add a new one.
+C19: an update is the full picture. Every existing pack must be in the request, active or not, because packs are never deleted. Composition and barcodes are replaced by whatever the request says.
+
+- **C18 Fixed after creation.** Product code, base unit, and each existing pack's size and base flag never change
+  (stock and history are in base units from Step 9). To change a pack: deactivate it, add a new one.
+- **C19 Updates send the whole aggregate.** Every existing pack must be listed (active or not; packs are never deleted).
+  Composition and barcodes are replaced by the request. One request → one audit entry with before/after.

@@ -19,7 +19,9 @@ public enum CatalogErrors implements ErrorCode {
     /** Details: "entity", "id". */
     CATALOG_ENTRY_NOT_FOUND(HttpStatus.NOT_FOUND),
     /** Code not A–Z 0–9 '-' or wrong length; details: "min", "max". */
-    INVALID_CODE(HttpStatus.UNPROCESSABLE_CONTENT);
+    INVALID_CODE(HttpStatus.UNPROCESSABLE_CONTENT),
+    /** No pack has this barcode (or it isn't a valid barcode). Details: "barcode". */
+    BARCODE_NOT_FOUND(HttpStatus.NOT_FOUND);
 
     private final HttpStatus status;
 

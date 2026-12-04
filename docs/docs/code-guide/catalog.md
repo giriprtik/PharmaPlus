@@ -57,3 +57,35 @@ Tests: `CategoryTreeTest`, `SearchTextTest`, `CatalogMastersIntegrationTest`.
 
 Names unique, case-insensitive (DB collation): units, manufacturers, generics globally; categories among siblings.
 The service checks first (409); V015 `uq_generic_name` and V016 constraints are the race backstop.
+
+## Product API (Step 8, File 4) — `/api/v1/catalog/products`
+- `GET ?q=&kind=&categoryId=&genericId=&active=&page=&size=` → `{items: ProductSummary[], page, size, total}`.
+  `q` = code/name/local name contains; `categoryId` includes sub-categories; `genericId` = products containing it.
+- `GET /{id}` → `ProductView` (with category/manufacturer/unit/generic names, packs sorted by size, barcodes).
+- `POST` / `PUT /{id}` → whole aggregate (`ProductRequest`); `POST /{id}/activate|deactivate`.
+- Errors: 422 `PRODUCT_RULES_VIOLATED` (`violations`: `ProductRules` codes + `CODE_IMMUTABLE`, `BASE_UNIT_IMMUTABLE`,
+  `UNKNOWN_PACK`, `PACK_MISSING`, `PACK_QTY_IMMUTABLE`, `BASE_PACK_CHANGED`), 422 `REFERENCE_NOT_FOUND` (`field`, e.g.
+  `ingredients[0].genericId`), 409 `DUPLICATE_PRODUCT_CODE` (`code`), 409 `DUPLICATE_BARCODE` (`barcode`), stale version 409.
+- References: new ones must be active; ones already on the product may be inactive (C16).
+- Write: two phases (free uniques → flush → apply) because Hibernate's own write order breaks unique indexes on
+  swaps/moves; `PESSIMISTIC_FORCE_INCREMENT` so pack-only edits still bump the product version.
+- Limits: 20 ingredients, 10 packs, 20 barcodes per pack.
+Tests: `ProductChangeRulesTest`, `ProductsIntegrationTest`.
+
+## Barcode lookup (Step 8, File 5) — `GET /api/v1/catalog/barcodes/{code}`
+- `catalog.read` (any scope; cashiers). Normalised like storage (spaces removed, upper-case).
+- → `BarcodeMatch`: product (id, code, names, kind, strength, base unit, Rx/controlled, expiry tracking, active) + the
+  **pack** the barcode belongs to (id, name, base qty, sellable, active) + `saleable` (product active ∧ pack active ∧ sellable).
+- Unknown or malformed → 404 `BARCODE_NOT_FOUND` (malformed never reaches the database). Inactive → found, `saleable=false`.
+- POS rule (Step 10): sell the returned pack (`packId`, `packBaseQty`), never assume the base unit; refuse when not saleable.
+Tests: 3 in `ProductsIntegrationTest`.
+
+
+
+Things to watch out for
+Hibernate writes rows in its own order: inserts first, then updates, then deletes. A barcode moving from Strip to Box (insert before delete), a default moving between packs, or a chain rename all violate a unique index halfway through, even though the end state is valid. The update therefore runs in two phases: phase 1 frees names, defaults, barcodes and removed ingredients, then flushes; phase 2 writes the new state. The update test exercises all three cases at once.
+Editing only a pack doesn't change the product's version. Packs and barcodes are separate rows on the inverse side, so Hibernate wouldn't bump product.version, and two admins editing packs at once would overwrite each other silently. PESSIMISTIC_FORCE_INCREMENT bumps the version and holds the product row until commit.
+Pack sizes are history (C18). Step 9 stores stock in base units. Changing a pack's size would make "3 Strips" in an old purchase mean something else. Deactivate and add instead.
+Barcodes have no history of their own. They're replaced on edit, and the audit snapshot keeps the before and after lists.
+Search by category includes sub-categories, so "Medicines" finds products in "Medicines → Analgesics". The tree is loaded once per search, which is fine for a few hundred categories.
+List limits: 20 ingredients, 10 packs and 20 barcodes per pack. That keeps the barcode IN (...) well below SQL Server's 2,100-parameter limit, and caps what one request can do.

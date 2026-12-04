@@ -80,4 +80,15 @@ class PackUnit extends BaseEntity {
     boolean isDefaultSale() { return defaultSale; }
     boolean isDefaultPurchase() { return defaultPurchase; }
     boolean isActive() { return active; }
+
+        /**
+     * Update phase 1: free this pack's unique name and default flags so phase 2 can hand them to another pack.
+     * Without it, swapping "default sale" or names between two packs trips the unique indexes, because Hibernate
+     * writes the rows in its own order, not ours. The temporary name never commits (same transaction).
+     */
+        void releaseUniques(boolean rename, boolean dropDefaultSale, boolean dropDefaultPurchase) {
+            if (rename) this.name = "~" + getId();
+            if (dropDefaultSale) this.defaultSale = false;
+            if (dropDefaultPurchase) this.defaultPurchase = false;
+        }
 }

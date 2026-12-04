@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 interface ManufacturerRepository extends Repository<Manufacturer, Long> {
@@ -20,6 +21,8 @@ interface ManufacturerRepository extends Repository<Manufacturer, Long> {
     boolean existsByName(String name);
 
     boolean existsByNameAndIdNot(String name, Long id);
+
+    List<Manufacturer> findAllById(Iterable<Long> ids);          // List<Manufacturer> in ManufacturerRepository
 
     @Query("""
             select m from Manufacturer m

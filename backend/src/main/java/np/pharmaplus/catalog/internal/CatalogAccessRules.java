@@ -18,7 +18,7 @@ class CatalogAccessRules implements HttpAuthorizationRules {
     static final String MANAGE = "catalog.manage";
 
     private static final String CATALOG = "/api/v1/catalog";
-    private static final String[] MASTERS = {"units", "categories", "manufacturers", "generics"};
+    private static final String[] MASTERS = {"units", "categories", "manufacturers", "generics", "products"};
 
     @Override
     public void configure(AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry rules) {
@@ -29,6 +29,7 @@ class CatalogAccessRules implements HttpAuthorizationRules {
                 .requestMatchers(HttpMethod.POST, base, base + "/*/activate", base + "/*/deactivate").access(anyScope(MANAGE))
                 .requestMatchers(HttpMethod.PUT, base + "/*").access(anyScope(MANAGE));
         }
+        rules.requestMatchers(HttpMethod.GET, CATALOG + "/barcodes/*").access(anyScope(READ));
         rules.requestMatchers(CATALOG, CATALOG + "/**").denyAll();
     }
 
