@@ -37,3 +37,6 @@ Regression: Step 7 was once branched from a `main` without Step 6, so V006/V007 
 Rule: never merge with `--force` / `--legacy-peer-deps`; hold the update and record it here.
 
 Small PRs: gh pr merge --squash --auto --delete-branch (merges itself once checks are green; never --admin)."
+
+- Merge with an explicit subject: `gh pr merge <number> --squash --auto --subject "Step N: <title>"`.
+  Without --subject, GitHub uses the first commit's message (that's how main got "Step 8 (1)…").

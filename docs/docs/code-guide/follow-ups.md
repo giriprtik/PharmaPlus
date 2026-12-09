@@ -168,6 +168,13 @@ F65: "Five copies of principal/scope AuthorizationManager helpers (organization,
 | F55 | Write login success, failure and lock events to `audit_log`; then remove `AppUser.recordFailedLogin` duplication | Step 7, File 4b (`LOGIN_SUCCEEDED` / `LOGIN_FAILED`; `ACCOUNT_LOCKED` → F68) |
 | F56 | Admin "unlock user" + view lock status in user management | Step 6, File 5 (unlock + lock status in user admin) |
 | — | `backend/target/` was tracked by git → removed, `.gitignore` updated | Step 7, File 4b |
+F65 (helpers and SearchText: do this next)
+F80 (Excel import of opening stock)
+F81 (location check through the organization API)
+F82 (opening window race)
+F83 (inventory product lookup without catalog.read)
+F84 (zero-balance batches in the adjustment picker)
+the deployment note about application-local.yml
 
 
 In follow-ups.md, add F82:

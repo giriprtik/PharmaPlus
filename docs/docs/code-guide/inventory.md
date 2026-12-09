@@ -80,3 +80,6 @@ Buttons are hints; the server enforces four eyes, status, version and location s
 Editor (7c): /stock/{loc}/documents/new?type=OPENING|ADJUSTMENT and /{id}/edit (drafts only; inventory.adjust).
 Opening lines: product, batch no (blank = auto for non-medicines), mfg/expiry, qty. Adjustment lines: product → batch in stock here,
 direction, reason filtered by direction (S16), note, qty. Save = draft only (PUT with version); stock moves on post/approve.
+
+> Status: built in Step 9 — quantities only (no cost yet), opening + adjustments, FEFO, stock card, near expiry.
+> Receipts come with procurement, sales issues with POS, transfers' documents with the transfer step.

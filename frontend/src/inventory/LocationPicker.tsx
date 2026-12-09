@@ -2,7 +2,7 @@ import { Select, Typography } from 'antd'
 import { useTranslation } from 'react-i18next'
 import type { LocationOption } from './inventoryApi'
 
-export const locationLabel = (l: LocationOption) => `${l.companyName} › ${l.branchName} › ${l.name}`
+const locationLabel = (l: LocationOption) => `${l.companyName} › ${l.branchName} › ${l.name}`
 
 export function LocationPicker({ locations, value, onChange }: {
   locations: LocationOption[]
