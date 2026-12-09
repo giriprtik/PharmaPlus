@@ -85,3 +85,54 @@ export const useOrderAction = (locationId: number) =>
     if (action === 'cancel') return call(() => api.POST('/api/v1/procurement/locations/{locationId}/orders/{orderId}/cancel', { params, body }))
     return call(() => api.POST('/api/v1/procurement/locations/{locationId}/orders/{orderId}/close', { params, body }))
   })
+
+  // ---- goods receipts ----
+
+export type ReceiptView = S['ReceiptView']
+export type ReceiptSummary = S['ReceiptSummary']
+export type ReceiptLineView = NonNullable<ReceiptView['lines']>[number]
+export type ReceiptLineRequest = S['ReceiptLineRequest']
+export type ReceiptStatus = NonNullable<ReceiptView['status']>
+
+export function useReceipts(locationId: number | undefined, status: ReceiptStatus | undefined, page: number) {
+  return useQuery({
+    queryKey: ['procurement', 'receipts', locationId ?? 0, status, page] as const,
+    queryFn: () => call(() => api.GET('/api/v1/procurement/locations/{locationId}/receipts', { params: {
+      path: { locationId: locationId ?? 0 }, query: { status, page, size: PAGE_SIZE } } })),
+    enabled: locationId != null,
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useReceipt(locationId: number, receiptId: number) {
+  return useQuery({
+    queryKey: ['procurement', 'receipt', locationId, receiptId] as const,
+    queryFn: () => call(() => api.GET('/api/v1/procurement/locations/{locationId}/receipts/{receiptId}', {
+      params: { path: { locationId, receiptId } } })),
+    enabled: receiptId > 0,
+  })
+}
+
+export const useCreateReceipt = (locationId: number) => useProcurementMutation((body: S['CreateReceiptRequest']) =>
+  call(() => api.POST('/api/v1/procurement/locations/{locationId}/receipts', { params: { path: { locationId } }, body })))
+
+export const useUpdateReceipt = (locationId: number) =>
+  useProcurementMutation(({ id, body }: { id: number; body: S['UpdateReceiptRequest'] }) =>
+    call(() => api.PUT('/api/v1/procurement/locations/{locationId}/receipts/{receiptId}', {
+      params: { path: { locationId, receiptId: id } }, body })))
+
+export const useReceiptAction = (locationId: number) =>
+  useProcurementMutation(({ id, version, action }: { id: number; version: number; action: 'post' | 'cancel' }) => {
+    const params = { path: { locationId, receiptId: id } }
+    const body = { version }
+    return action === 'post'
+      ? call(() => api.POST('/api/v1/procurement/locations/{locationId}/receipts/{receiptId}/post', { params, body }))
+      : call(() => api.POST('/api/v1/procurement/locations/{locationId}/receipts/{receiptId}/cancel', { params, body }))
+  })
+
+/** Open orders for the "receive against" picker: ORDERED + PARTIAL. */
+export function useOpenOrders(locationId: number) {
+  const ordered = useOrders(locationId, 'ORDERED', 0)
+  const partial = useOrders(locationId, 'PARTIAL', 0)
+  return { items: [...(ordered.data?.items ?? []), ...(partial.data?.items ?? [])], loading: ordered.isFetching || partial.isFetching }
+}

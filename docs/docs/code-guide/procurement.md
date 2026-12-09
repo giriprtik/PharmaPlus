@@ -24,3 +24,7 @@ inventory rule failures come back with the line number. Supplier invoice no. nor
 Expired stock can't be received. procurement.receive at the receiving location.
 
 Screens (File 6): /purchase-orders list per location; editor (supplier search, product → purchasable pack, live net per line; VAT and totals from the server after save); detail with Edit/Order/Cancel (DRAFT), Cancel (ORDERED), Close (PARTIAL).
+
+Screens (File 7): /goods-receipts list; editor standalone or against an open PO (picks supplier, pre-fills outstanding
+lines: paid first, rest free; product/pack locked to the order line) + bill no./date, batch, mfg/expiry, MRP per pack;
+detail with Post (confirm) / Cancel for drafts; posted shows unit cost per base unit. PO detail has "Receive goods".

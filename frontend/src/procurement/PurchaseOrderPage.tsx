@@ -1,7 +1,7 @@
 import { Alert, Button, Card, Descriptions, Popconfirm, Space, Spin, Table, Typography, type TableColumnsType } from 'antd'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useNavigate } from 'react-router'
 import { errorMessageKey } from '../api/errorMessage'
 import { can, Permission } from '../auth/permissions'
 import { useMe } from '../auth/useAuth'
@@ -20,6 +20,7 @@ export function PurchaseOrderPage() {
   const order = useOrder(locationId, orderId)
   const act = useOrderAction(locationId)
   const [problem, setProblem] = useState<unknown>()
+  const navigate = useNavigate()
 
   if (order.isLoading) return <Spin />
   if (order.error || !order.data) return <Alert type="error" showIcon message={t(errorMessageKey(order.error))} />
@@ -78,6 +79,10 @@ export function PurchaseOrderPage() {
           {o.status === 'DRAFT' ? confirm('order', t('purchaseOrders.actions.order')) : null}
           {o.status === 'DRAFT' || o.status === 'ORDERED' ? confirm('cancel', t('purchaseOrders.actions.cancel'), true) : null}
           {o.status === 'PARTIAL' ? confirm('close', t('purchaseOrders.actions.close')) : null}
+          {(o.status === 'ORDERED' || o.status === 'PARTIAL') && me && can(me, Permission.PROCUREMENT_RECEIVE) ? (
+            <Button type="primary" onClick={() => navigate(`/goods-receipts/${locationId}/new?po=${o.id}`)}>
+              {t('purchaseOrders.actions.receive')}</Button>
+          ) : null}
         </Space>
       ) : null}
     </Card>
