@@ -20,6 +20,8 @@ interface SupplierRepository extends Repository<Supplier, Long> {
 
     boolean existsByPanVatNoAndIdNot(String panVatNo, Long id);
 
+    java.util.List<Supplier> findAllById(Iterable<Long> ids);
+
     @Query("""
             select s from Supplier s
             where (:pattern is null or s.name like :pattern escape '!' or s.code like :pattern escape '!'

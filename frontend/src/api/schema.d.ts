@@ -52,7 +52,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/numbering/companies/{companyId}/series/{seriesId}": {
+    "/api/v1/procurement/locations/{locationId}/orders/{orderId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -68,7 +68,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/inventory/locations/{locationId}/documents/{documentId}": {
+    "/api/v1/numbering/companies/{companyId}/series/{seriesId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -77,6 +77,22 @@ export interface paths {
         };
         get: operations["get_3"];
         put: operations["update_3"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/locations/{locationId}/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_4"];
+        put: operations["update_4"];
         post?: never;
         delete?: never;
         options?: never;
@@ -140,22 +156,6 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_4"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/catalog/products/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_4"];
         put: operations["update_5"];
         post?: never;
         delete?: never;
@@ -164,7 +164,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/catalog/manufacturers/{id}": {
+    "/api/v1/catalog/products/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -180,7 +180,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/catalog/generics/{id}": {
+    "/api/v1/catalog/manufacturers/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -196,6 +196,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/generics/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_7"];
+        put: operations["update_8"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/custom-fields/{id}": {
         parameters: {
             query?: never;
@@ -204,7 +220,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_8"];
+        put: operations["update_9"];
         post?: never;
         delete?: never;
         options?: never;
@@ -220,7 +236,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_9"];
+        put: operations["update_10"];
         post?: never;
         delete?: never;
         options?: never;
@@ -404,6 +420,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/procurement/locations/{locationId}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_1"];
+        put?: never;
+        post: operations["create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/locations/{locationId}/orders/{orderId}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["order"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/locations/{locationId}/orders/{orderId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement/locations/{locationId}/orders/{orderId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/overrides": {
         parameters: {
             query?: never;
@@ -427,9 +507,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
-        post: operations["create_2"];
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -443,9 +523,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
-        post: operations["create_3"];
+        post: operations["create_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -509,7 +589,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["cancel"];
+        post: operations["cancel_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -573,7 +653,7 @@ export interface paths {
         };
         get: operations["all"];
         put?: never;
-        post: operations["create_4"];
+        post: operations["create_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -621,7 +701,7 @@ export interface paths {
         };
         get: operations["search_1"];
         put?: never;
-        post: operations["create_5"];
+        post: operations["create_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -669,7 +749,7 @@ export interface paths {
         };
         get: operations["search_2"];
         put?: never;
-        post: operations["create_6"];
+        post: operations["create_7"];
         delete?: never;
         options?: never;
         head?: never;
@@ -717,7 +797,7 @@ export interface paths {
         };
         get: operations["search_3"];
         put?: never;
-        post: operations["create_7"];
+        post: operations["create_8"];
         delete?: never;
         options?: never;
         head?: never;
@@ -765,7 +845,7 @@ export interface paths {
         };
         get: operations["all_1"];
         put?: never;
-        post: operations["create_8"];
+        post: operations["create_9"];
         delete?: never;
         options?: never;
         head?: never;
@@ -813,7 +893,7 @@ export interface paths {
         };
         get: operations["all_2"];
         put?: never;
-        post: operations["create_9"];
+        post: operations["create_10"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1292,6 +1372,84 @@ export interface components {
             /** Format: int64 */
             version?: number;
         };
+        OrderLineRequest: {
+            /** Format: int64 */
+            productId?: number;
+            /** Format: int64 */
+            packUnitId?: number;
+            qty?: number;
+            freeQty?: number;
+            rate?: number;
+            discountPercent?: number;
+        };
+        UpdateOrderRequest: {
+            /** Format: int64 */
+            supplierId?: number;
+            /** Format: date */
+            expectedDate?: string;
+            note?: string;
+            lines?: components["schemas"]["OrderLineRequest"][];
+            /** Format: int64 */
+            version: number;
+        };
+        Amounts: {
+            gross?: number;
+            discount?: number;
+            net?: number;
+            vat?: number;
+            total?: number;
+        };
+        OrderLineView: {
+            /** Format: int32 */
+            lineNo?: number;
+            /** Format: int64 */
+            productId?: number;
+            productCode?: string;
+            productName?: string;
+            /** Format: int64 */
+            packUnitId?: number;
+            packName?: string;
+            packSize?: number;
+            vatable?: boolean;
+            qty?: number;
+            freeQty?: number;
+            rate?: number;
+            discountPercent?: number;
+            receivedQty?: number;
+            amounts?: components["schemas"]["Amounts"];
+        };
+        OrderView: {
+            /** Format: int64 */
+            id?: number;
+            docNo?: string;
+            /** @enum {string} */
+            status?: "DRAFT" | "ORDERED" | "PARTIAL" | "RECEIVED" | "CLOSED" | "CANCELLED";
+            /** Format: int64 */
+            locationId?: number;
+            /** Format: int64 */
+            supplierId?: number;
+            supplierName?: string;
+            supplierPan?: string;
+            /** Format: date */
+            orderDate?: string;
+            /** Format: date */
+            expectedDate?: string;
+            note?: string;
+            createdBy?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            orderedBy?: string;
+            /** Format: date-time */
+            orderedAt?: string;
+            closedBy?: string;
+            /** Format: date-time */
+            closedAt?: string;
+            /** Format: int64 */
+            version?: number;
+            vatRatePercent?: number;
+            lines?: components["schemas"]["OrderLineView"][];
+            totals?: components["schemas"]["Amounts"];
+        };
         UpdateSeriesRequest: {
             pattern: string;
             /** Format: int32 */
@@ -1308,7 +1466,7 @@ export interface components {
             branchId?: number;
             branchName?: string;
             /** @enum {string} */
-            docType?: "SALES_INVOICE" | "SALES_RETURN" | "DELIVERY_CHALLAN" | "PURCHASE_RECEIPT" | "PURCHASE_RETURN" | "STOCK_TRANSFER" | "STOCK_ADJUSTMENT" | "STOCK_OPENING";
+            docType?: "SALES_INVOICE" | "SALES_RETURN" | "DELIVERY_CHALLAN" | "PURCHASE_RECEIPT" | "PURCHASE_RETURN" | "STOCK_TRANSFER" | "STOCK_ADJUSTMENT" | "STOCK_OPENING" | "PURCHASE_ORDER";
             pattern?: string;
             /** Format: int32 */
             seqWidth?: number;
@@ -1702,6 +1860,18 @@ export interface components {
             email?: string;
             contactPerson?: string;
         };
+        CreateOrderRequest: {
+            /** Format: int64 */
+            supplierId?: number;
+            /** Format: date */
+            expectedDate?: string;
+            note?: string;
+            lines?: components["schemas"]["OrderLineRequest"][];
+        };
+        VersionRequest: {
+            /** Format: int64 */
+            version: number;
+        };
         OverrideRequest: {
             /** @enum {string} */
             action: "VOID_BILL" | "DISCOUNT_ABOVE_LIMIT" | "PRICE_CHANGE" | "RETURN" | "BELOW_COST_SALE" | "REPRINT_ORIGINAL";
@@ -1722,7 +1892,7 @@ export interface components {
             /** Format: int64 */
             branchId?: number;
             /** @enum {string} */
-            docType: "SALES_INVOICE" | "SALES_RETURN" | "DELIVERY_CHALLAN" | "PURCHASE_RECEIPT" | "PURCHASE_RETURN" | "STOCK_TRANSFER" | "STOCK_ADJUSTMENT" | "STOCK_OPENING";
+            docType: "SALES_INVOICE" | "SALES_RETURN" | "DELIVERY_CHALLAN" | "PURCHASE_RECEIPT" | "PURCHASE_RETURN" | "STOCK_TRANSFER" | "STOCK_ADJUSTMENT" | "STOCK_OPENING" | "PURCHASE_ORDER";
             pattern: string;
             /** Format: int32 */
             seqWidth: number;
@@ -1732,10 +1902,6 @@ export interface components {
             type?: "OPENING" | "ADJUSTMENT";
             note?: string;
             lines?: components["schemas"]["LineRequest"][];
-        };
-        VersionRequest: {
-            /** Format: int32 */
-            version?: number;
         };
         RejectRequest: {
             /** Format: int32 */
@@ -1838,6 +2004,34 @@ export interface components {
         };
         PageViewSupplierView: {
             items?: components["schemas"]["SupplierView"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            total?: number;
+        };
+        OrderSummary: {
+            /** Format: int64 */
+            id?: number;
+            docNo?: string;
+            /** @enum {string} */
+            status?: "DRAFT" | "ORDERED" | "PARTIAL" | "RECEIVED" | "CLOSED" | "CANCELLED";
+            /** Format: int64 */
+            supplierId?: number;
+            supplierName?: string;
+            /** Format: date */
+            orderDate?: string;
+            /** Format: date */
+            expectedDate?: string;
+            createdBy?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: int64 */
+            version?: number;
+        };
+        PageViewOrderSummary: {
+            items?: components["schemas"]["OrderSummary"][];
             /** Format: int32 */
             page?: number;
             /** Format: int32 */
@@ -2113,9 +2307,9 @@ export interface components {
             daysUntil?: number;
         };
         CsrfToken: {
+            headerName?: string;
             parameterName?: string;
             token?: string;
-            headerName?: string;
         };
         AuditEntryView: {
             /** Format: int64 */
@@ -2282,6 +2476,56 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
+                locationId: number;
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    update_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    get_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
                 companyId: number;
                 seriesId: number;
             };
@@ -2300,7 +2544,7 @@ export interface operations {
             };
         };
     };
-    update_2: {
+    update_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -2327,7 +2571,7 @@ export interface operations {
             };
         };
     };
-    get_3: {
+    get_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2350,7 +2594,7 @@ export interface operations {
             };
         };
     };
-    update_3: {
+    update_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2527,7 +2771,7 @@ export interface operations {
             };
         };
     };
-    update_4: {
+    update_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -2553,7 +2797,7 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    get_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -2575,7 +2819,7 @@ export interface operations {
             };
         };
     };
-    update_5: {
+    update_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -2601,7 +2845,7 @@ export interface operations {
             };
         };
     };
-    get_5: {
+    get_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -2623,7 +2867,7 @@ export interface operations {
             };
         };
     };
-    update_6: {
+    update_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -2649,7 +2893,7 @@ export interface operations {
             };
         };
     };
-    get_6: {
+    get_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -2671,7 +2915,7 @@ export interface operations {
             };
         };
     };
-    update_7: {
+    update_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -2697,7 +2941,7 @@ export interface operations {
             };
         };
     };
-    update_8: {
+    update_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -2723,7 +2967,7 @@ export interface operations {
             };
         };
     };
-    update_9: {
+    update_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -3043,6 +3287,140 @@ export interface operations {
             };
         };
     };
+    list_1: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "ORDERED" | "PARTIAL" | "RECEIVED" | "CLOSED" | "CANCELLED";
+                supplierId?: number;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                locationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageViewOrderSummary"];
+                };
+            };
+        };
+    };
+    create_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    order: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    close: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+                orderId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderView"];
+                };
+            };
+        };
+    };
     approve: {
         parameters: {
             query?: never;
@@ -3067,7 +3445,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -3089,7 +3467,7 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    create_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -3115,7 +3493,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: {
                 type?: "OPENING" | "ADJUSTMENT";
@@ -3142,7 +3520,7 @@ export interface operations {
             };
         };
     };
-    create_3: {
+    create_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -3249,7 +3627,7 @@ export interface operations {
             };
         };
     };
-    cancel: {
+    cancel_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -3440,7 +3818,7 @@ export interface operations {
             };
         };
     };
-    create_4: {
+    create_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -3536,7 +3914,7 @@ export interface operations {
             };
         };
     };
-    create_5: {
+    create_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -3629,7 +4007,7 @@ export interface operations {
             };
         };
     };
-    create_6: {
+    create_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -3722,7 +4100,7 @@ export interface operations {
             };
         };
     };
-    create_7: {
+    create_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -3812,7 +4190,7 @@ export interface operations {
             };
         };
     };
-    create_8: {
+    create_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -3902,7 +4280,7 @@ export interface operations {
             };
         };
     };
-    create_9: {
+    create_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -4442,7 +4820,7 @@ export interface operations {
             query?: {
                 from?: string;
                 to?: string;
-                action?: "LOGIN_SUCCEEDED" | "LOGIN_FAILED" | "ACCOUNT_LOCKED" | "LOGOUT" | "PASSWORD_CHANGED" | "USER_CREATED" | "USER_PROFILE_UPDATED" | "USER_PASSWORD_RESET" | "USER_UNLOCKED" | "USER_DEACTIVATED" | "USER_ACTIVATED" | "ROLE_GRANTED" | "ROLE_REVOKED" | "OVERRIDE_APPROVED" | "OVERRIDE_REJECTED" | "OVERRIDE_USED" | "COMPANY_CREATED" | "COMPANY_UPDATED" | "BRANCH_CREATED" | "BRANCH_UPDATED" | "LOCATION_CREATED" | "LOCATION_UPDATED" | "SETTING_CHANGED" | "SETTING_RESET" | "CALENDAR_YEAR_CONFIRMED" | "DOC_SERIES_CREATED" | "DOC_SERIES_UPDATED" | "CATALOG_ENTRY_CREATED" | "CATALOG_ENTRY_UPDATED" | "CATALOG_ENTRY_ACTIVATED" | "CATALOG_ENTRY_DEACTIVATED" | "STOCK_DOCUMENT_CREATED" | "STOCK_DOCUMENT_UPDATED" | "STOCK_DOCUMENT_SUBMITTED" | "STOCK_DOCUMENT_POSTED" | "STOCK_DOCUMENT_REJECTED" | "STOCK_DOCUMENT_CANCELLED" | "SUPPLIER_CREATED" | "SUPPLIER_UPDATED" | "SUPPLIER_ACTIVATED" | "SUPPLIER_DEACTIVATED";
+                action?: "LOGIN_SUCCEEDED" | "LOGIN_FAILED" | "ACCOUNT_LOCKED" | "LOGOUT" | "PASSWORD_CHANGED" | "USER_CREATED" | "USER_PROFILE_UPDATED" | "USER_PASSWORD_RESET" | "USER_UNLOCKED" | "USER_DEACTIVATED" | "USER_ACTIVATED" | "ROLE_GRANTED" | "ROLE_REVOKED" | "OVERRIDE_APPROVED" | "OVERRIDE_REJECTED" | "OVERRIDE_USED" | "COMPANY_CREATED" | "COMPANY_UPDATED" | "BRANCH_CREATED" | "BRANCH_UPDATED" | "LOCATION_CREATED" | "LOCATION_UPDATED" | "SETTING_CHANGED" | "SETTING_RESET" | "CALENDAR_YEAR_CONFIRMED" | "DOC_SERIES_CREATED" | "DOC_SERIES_UPDATED" | "CATALOG_ENTRY_CREATED" | "CATALOG_ENTRY_UPDATED" | "CATALOG_ENTRY_ACTIVATED" | "CATALOG_ENTRY_DEACTIVATED" | "STOCK_DOCUMENT_CREATED" | "STOCK_DOCUMENT_UPDATED" | "STOCK_DOCUMENT_SUBMITTED" | "STOCK_DOCUMENT_POSTED" | "STOCK_DOCUMENT_REJECTED" | "STOCK_DOCUMENT_CANCELLED" | "SUPPLIER_CREATED" | "SUPPLIER_UPDATED" | "SUPPLIER_ACTIVATED" | "SUPPLIER_DEACTIVATED" | "PURCHASE_ORDER_CREATED" | "PURCHASE_ORDER_UPDATED" | "PURCHASE_ORDER_ORDERED" | "PURCHASE_ORDER_CANCELLED" | "PURCHASE_ORDER_CLOSED";
                 actorId?: number;
                 entityType?: string;
                 entityId?: string;

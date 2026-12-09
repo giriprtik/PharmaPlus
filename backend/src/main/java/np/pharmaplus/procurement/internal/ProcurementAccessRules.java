@@ -1,6 +1,8 @@
 package np.pharmaplus.procurement.internal;
 
 import np.pharmaplus.identity.api.HttpAuthorizationRules;
+import np.pharmaplus.identity.api.OrganizationHierarchy;
+import np.pharmaplus.identity.api.ScopeAccess.Mode;
 import np.pharmaplus.identity.api.ScopedAccess;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -16,6 +18,14 @@ class ProcurementAccessRules implements HttpAuthorizationRules {
 
     private static final String PROCUREMENT = "/api/v1/procurement";
     private static final String SUPPLIERS = PROCUREMENT + "/suppliers";
+    static final String ORDER_MANAGE = "procurement.order.manage";
+    private static final String ORDERS = PROCUREMENT + "/locations/{locationId}/orders";
+
+    private final OrganizationHierarchy hierarchy;
+
+    ProcurementAccessRules(OrganizationHierarchy hierarchy) {
+        this.hierarchy = hierarchy;
+    }
 
     @Override
     public void configure(AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry rules) {
@@ -24,6 +34,12 @@ class ProcurementAccessRules implements HttpAuthorizationRules {
             .requestMatchers(HttpMethod.POST, SUPPLIERS, SUPPLIERS + "/*/activate", SUPPLIERS + "/*/deactivate")
                 .access(ScopedAccess.anyScope(SUPPLIER_MANAGE))
             .requestMatchers(HttpMethod.PUT, SUPPLIERS + "/*").access(ScopedAccess.anyScope(SUPPLIER_MANAGE))
+            .requestMatchers(HttpMethod.GET, ORDERS, ORDERS + "/{orderId}")
+                .access(ScopedAccess.covering(READ, Mode.READ, hierarchy, ScopedAccess.LOCATION_ID))
+            .requestMatchers(HttpMethod.POST, ORDERS, ORDERS + "/{orderId}/*")
+                .access(ScopedAccess.covering(ORDER_MANAGE, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
+            .requestMatchers(HttpMethod.PUT, ORDERS + "/{orderId}")
+                .access(ScopedAccess.covering(ORDER_MANAGE, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
             .requestMatchers(PROCUREMENT, PROCUREMENT + "/**").denyAll();     // closed until a rule exists
     }
 }

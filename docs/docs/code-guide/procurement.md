@@ -8,3 +8,9 @@ Tests: SupplierIntegrationTest.
 Lines are in packs: gross = qty×rate, discount%, net, VAT (vatable only, on net; free qty none), total.
 Stock receives (qty+free)×packSize base units at unitCost = net ÷ base units (4 dp, no VAT).
 Each step rounds half-up to the paisa; document totals add rounded lines. VAT rate: setting tax.vat.rate-percent (13), stored per line.
+
+## Purchase orders (File 3) — /api/v1/procurement/locations/{locationId}/orders
+DRAFT (edit, PUT with version) → order (number PO-…, order date = today, re-checked) → PARTIAL/RECEIVED by GRNs → CLOSED;
+cancel while nothing is received. Lines: product + purchasable pack (ProductCatalog.pack), qty/free in packs, rate per pack,
+discount %. Pack name/size and VAT flag are snapshotted; amounts use the current VAT rate (POs aren't tax documents).
+Access: procurement.read / procurement.order.manage covering the receiving location. Other location's id → 404.

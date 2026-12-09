@@ -289,6 +289,11 @@ const en = {
           SUPPLIER_UPDATED: 'Supplier updated',
           SUPPLIER_ACTIVATED: 'Supplier activated',
           SUPPLIER_DEACTIVATED: 'Supplier deactivated',
+          PURCHASE_ORDER_CREATED: 'Purchase order created',
+          PURCHASE_ORDER_UPDATED: 'Purchase order updated',
+          PURCHASE_ORDER_ORDERED: 'Purchase order sent',
+          PURCHASE_ORDER_CANCELLED: 'Purchase order cancelled',
+          PURCHASE_ORDER_CLOSED: 'Purchase order closed',
         },
         entities: {
           AppUser: 'User', Company: 'Company', Branch: 'Branch', Location: 'Location', Setting: 'Setting',
@@ -573,6 +578,7 @@ const en = {
           STOCK_TRANSFER: 'Stock transfer',
           STOCK_ADJUSTMENT: 'Stock adjustment',
           STOCK_OPENING: 'Opening stock',
+          PURCHASE_ORDER: 'Purchase order',
         },
         problems: {
           BLANK: 'Enter a pattern.',
