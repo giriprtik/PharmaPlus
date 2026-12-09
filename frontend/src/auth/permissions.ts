@@ -17,6 +17,10 @@ export const Permission = {
   CATALOG_MANAGE: 'catalog.manage',
   INVENTORY_READ: 'inventory.read',
   INVENTORY_ADJUST: 'inventory.adjust',
+  PROCUREMENT_READ: 'procurement.read',
+  PROCUREMENT_SUPPLIER_MANAGE: 'procurement.supplier.manage',
+  PROCUREMENT_ORDER_MANAGE: 'procurement.order.manage',
+  PROCUREMENT_RECEIVE: 'procurement.receive',
 } as const
 
 export type PermissionCode = (typeof Permission)[keyof typeof Permission]

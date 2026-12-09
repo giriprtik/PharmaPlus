@@ -33,6 +33,7 @@ const en = {
         products: 'Products',
         stock: 'Stock',
         stockDocuments: 'Stock documents',
+        suppliers: 'Suppliers',
       },
       userMenu: {
         changePassword: 'Change password',
@@ -545,6 +546,24 @@ const en = {
         REJECT_REASON_REQUIRED: 'Give a reason.', VERSION_REQUIRED: 'Reload and try again.', TYPE_REQUIRED: 'Choose a type.',
       },
     },
+    suppliers: {
+      title: 'Suppliers',
+      new: 'New supplier',
+      edit: 'Edit supplier',
+      search: 'Search by name, code or PAN',
+      activeOnly: 'Active',
+      inactiveOnly: 'Inactive',
+      all: 'All',
+      activate: 'Activate',
+      deactivate: 'Deactivate',
+      save: 'Save',
+      empty: 'No suppliers yet.',
+      panHint: '9 digits; spaces and dashes are fine.',
+      fields: {
+        code: 'Code', name: 'Name', panVatNo: 'PAN / VAT no.', ddaLicenseNo: 'DDA licence no.', address: 'Address',
+        phone: 'Phone', email: 'Email', contactPerson: 'Contact person', status: 'Status',
+      },
+    },
     numbering: {
         title: 'Document numbers',
         intro: 'Each document type has its own number series. Numbers restart at 1 every fiscal year and never skip.',
@@ -665,6 +684,15 @@ const en = {
         secondPersonRequired: 'Another person must approve or reject this: you submitted it.',
         stockDocumentState: 'Someone already acted on this document. Reload to see its status.',
         stockDocumentNotFound: 'That stock document is not at this location.',
+        duplicateSupplierCode: 'Another supplier already uses this code.',
+        supplierInvalid: 'Check the highlighted field.',
+        supplierNotFound: 'That supplier no longer exists.',
+        procurementRulesViolated: 'Some lines need fixing.',
+        purchaseOrderNotFound: 'That purchase order is not at this location.',
+        purchaseOrderState: 'Someone already changed this order. Reload to see its status.',
+        goodsReceiptNotFound: 'That goods receipt is not at this location.',
+        goodsReceiptState: 'Someone already changed this receipt. Reload to see its status.',
+        duplicateSupplierInvoice: "This supplier's invoice is already entered.",
     },
   }
   

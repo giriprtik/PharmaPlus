@@ -14,6 +14,7 @@ import { StockPage } from './inventory/StockPage'
 import { StockDocumentsPage } from './inventory/StockDocumentsPage'
 import { StockDocumentPage } from './inventory/StockDocumentPage'
 import { StockDocumentEditPage } from './inventory/StockDocumentEditPage'
+import { SuppliersPage } from './procurement/SuppliersPage'
 
 // Screens load on first visit (F-FE3). Named exports → map to `default` for React.lazy.
 const CompaniesPage = lazy(() => import('./organization/CompaniesPage').then((m) => ({ default: m.CompaniesPage })))
@@ -130,6 +131,7 @@ export default function App() {
             </RequirePermission>
           }
       />
+      <Route path="suppliers" element={<RequirePermission permission={Permission.PROCUREMENT_READ}><SuppliersPage /></RequirePermission>} />
       <Route path="stock/documents" element={<RequirePermission permission={Permission.INVENTORY_READ}><StockDocumentsPage /></RequirePermission>} />
       <Route path="stock/:locationId/documents/new" element={<RequirePermission permission={Permission.INVENTORY_ADJUST}><StockDocumentEditPage /></RequirePermission>} />
       <Route path="stock/:locationId/documents/:documentId/edit" element={<RequirePermission permission={Permission.INVENTORY_ADJUST}><StockDocumentEditPage /></RequirePermission>} />
