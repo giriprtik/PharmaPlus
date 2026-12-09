@@ -147,3 +147,10 @@ Detailed design for every step: [docs/architecture/PharmaPlus_Architecture.md](d
 What each file does: [docs/code-guide/README.md](docs/code-guide/README.md).
 
 Roadmap / Step 8 plan: change File 6, custom fields, from V016 to V017.
+
+docker exec -it pp-sql bash -c '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C \
+  -Q "ALTER LOGIN pp_migrator WITH PASSWORD = '"'"'ChangeMe_Migrator#2026'"'"'"'
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+
+> If `backend/src/main/resources/application-local.yml` is missing (fresh clone, or after the commit that stopped
+> tracking it): `cp application-local.example.yml application-local.yml`. It is git-ignored and holds dev-only passwords.

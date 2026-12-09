@@ -14,6 +14,13 @@ import { StockPage } from './inventory/StockPage'
 import { StockDocumentsPage } from './inventory/StockDocumentsPage'
 import { StockDocumentPage } from './inventory/StockDocumentPage'
 import { StockDocumentEditPage } from './inventory/StockDocumentEditPage'
+import { SuppliersPage } from './procurement/SuppliersPage'
+import { PurchaseOrdersPage } from './procurement/PurchaseOrdersPage'
+import { PurchaseOrderEditPage } from './procurement/PurchaseOrderEditPage'
+import { PurchaseOrderPage } from './procurement/PurchaseOrderPage'
+import { GoodsReceiptsPage } from './procurement/GoodsReceiptsPage'
+import { GoodsReceiptEditPage } from './procurement/GoodsReceiptEditPage'
+import { GoodsReceiptPage } from './procurement/GoodsReceiptPage'
 
 // Screens load on first visit (F-FE3). Named exports → map to `default` for React.lazy.
 const CompaniesPage = lazy(() => import('./organization/CompaniesPage').then((m) => ({ default: m.CompaniesPage })))
@@ -130,6 +137,15 @@ export default function App() {
             </RequirePermission>
           }
       />
+      <Route path="goods-receipts" element={<RequirePermission permission={Permission.PROCUREMENT_READ}><GoodsReceiptsPage /></RequirePermission>} />
+      <Route path="goods-receipts/:locationId/new" element={<RequirePermission permission={Permission.PROCUREMENT_RECEIVE}><GoodsReceiptEditPage /></RequirePermission>} />
+      <Route path="goods-receipts/:locationId/:receiptId/edit" element={<RequirePermission permission={Permission.PROCUREMENT_RECEIVE}><GoodsReceiptEditPage /></RequirePermission>} />
+      <Route path="goods-receipts/:locationId/:receiptId" element={<RequirePermission permission={Permission.PROCUREMENT_READ}><GoodsReceiptPage /></RequirePermission>} />
+      <Route path="purchase-orders" element={<RequirePermission permission={Permission.PROCUREMENT_READ}><PurchaseOrdersPage /></RequirePermission>} />
+      <Route path="purchase-orders/:locationId/new" element={<RequirePermission permission={Permission.PROCUREMENT_ORDER_MANAGE}><PurchaseOrderEditPage /></RequirePermission>} />
+      <Route path="purchase-orders/:locationId/:orderId/edit" element={<RequirePermission permission={Permission.PROCUREMENT_ORDER_MANAGE}><PurchaseOrderEditPage /></RequirePermission>} />
+      <Route path="purchase-orders/:locationId/:orderId" element={<RequirePermission permission={Permission.PROCUREMENT_READ}><PurchaseOrderPage /></RequirePermission>} />
+      <Route path="suppliers" element={<RequirePermission permission={Permission.PROCUREMENT_READ}><SuppliersPage /></RequirePermission>} />
       <Route path="stock/documents" element={<RequirePermission permission={Permission.INVENTORY_READ}><StockDocumentsPage /></RequirePermission>} />
       <Route path="stock/:locationId/documents/new" element={<RequirePermission permission={Permission.INVENTORY_ADJUST}><StockDocumentEditPage /></RequirePermission>} />
       <Route path="stock/:locationId/documents/:documentId/edit" element={<RequirePermission permission={Permission.INVENTORY_ADJUST}><StockDocumentEditPage /></RequirePermission>} />

@@ -9,5 +9,6 @@ public enum DocType {
     PURCHASE_RETURN,
     STOCK_TRANSFER,
     STOCK_ADJUSTMENT,
-    STOCK_OPENING          // opening stock documents (ADR-021 S17)
+    STOCK_OPENING,         // opening stock documents (ADR-021 S17)
+    PURCHASE_ORDER         // ADR-022 P6
 }

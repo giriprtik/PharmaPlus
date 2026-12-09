@@ -80,3 +80,14 @@ together (adbs CSV + a PharmaPlus migration). Who owns keeping them in step?
 3. **Opening stock:** will each client's opening stock come as a printed list, an Excel file, or from their old software?
 4. **Expiry meaning:** "EXP 06/2027" — usable until 30 June 2027 (our default), or until the start of June?
    Some pharmacies stop selling a month before; should that be a rule or just the near-expiry warning?
+
+   The MRP rules: must the selling price stay at or below MRP, and are there cases where it can go above?
+Is VAT on free goods really nil? Some suppliers invoice it.
+The paisa rounding rule on bills.
+Whether one supplier invoice may be split across several GRNs, which would affect the uniqueness rule.
+
+MRP rules for selling prices;
+VAT on free goods;
+paisa rounding on bills;
+one supplier invoice split across several GRNs;
+suppliers without a PAN.

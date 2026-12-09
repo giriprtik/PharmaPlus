@@ -5,6 +5,7 @@ import np.pharmaplus.inventory.api.StockCommands.Receive;
 import np.pharmaplus.inventory.api.StockCommands.Result;
 import np.pharmaplus.inventory.api.StockCommands.Transfer;
 import np.pharmaplus.inventory.api.StockCommands.TransferResult;
+import np.pharmaplus.inventory.api.StockCommands.Valuation;
 
 /**
  * ADR-021: the only way stock changes. Joins the caller's transaction (a purchase or a sale posts its document and
@@ -18,4 +19,7 @@ public interface StockService {
     Result issue(Issue command);
 
     TransferResult transfer(Transfer command);
+
+    /** As receive(command), also valuing the batch (weighted average cost, MRP set once). Used by goods receipts. */
+    Result receive(Receive command, Valuation valuation);
 }

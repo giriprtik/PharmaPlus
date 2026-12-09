@@ -175,7 +175,13 @@ F82 (opening window race)
 F83 (inventory product lookup without catalog.read)
 F84 (zero-balance batches in the adjustment picker)
 the deployment note about application-local.yml
-
+F85: unit cost on opening-stock lines, so opening stock has a value.
+F86: move page / checkVersion / saveChecked from catalogue MasterSupport and SupplierService into shared.persistence.
+Add F87 to follow-ups.md: "Procurement location picker reuses inventory's location list (inventory.read). Add a procurement-scoped list if a role ever has procurement rights without inventory.read."
+F85: cost on opening stock
+F86: MasterSupport helpers into shared.persistence
+F87: procurement location picker
+the identity-test reminder ("add new permissions to the expected list")
 
 In follow-ups.md, add F82:
 The opening window check counts ledger rows, so a sale committing at the same moment can slip past it. That's acceptable, because opening is a one-time setup step. If it ever matters, take a location app lock.

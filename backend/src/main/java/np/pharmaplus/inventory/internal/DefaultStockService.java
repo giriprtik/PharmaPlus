@@ -11,6 +11,7 @@ import np.pharmaplus.inventory.api.StockCommands.Receive;
 import np.pharmaplus.inventory.api.StockCommands.Result;
 import np.pharmaplus.inventory.api.StockCommands.Transfer;
 import np.pharmaplus.inventory.api.StockCommands.TransferResult;
+import np.pharmaplus.inventory.api.StockCommands.Valuation;
 import np.pharmaplus.inventory.api.StockService;
 import np.pharmaplus.shared.domain.Qty;
 import np.pharmaplus.shared.error.BusinessException;
@@ -20,6 +21,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -44,6 +47,9 @@ class DefaultStockService implements StockService {
     static final String PRODUCT_INACTIVE = "PRODUCT_INACTIVE";
     static final String BATCH_NOT_ISSUABLE = "BATCH_NOT_ISSUABLE";
     static final String SAME_LOCATION = "SAME_LOCATION";
+    static final String UNIT_COST_INVALID = "UNIT_COST_INVALID";
+    static final String MRP_INVALID = "MRP_INVALID";
+    static final String MRP_MISMATCH = "MRP_MISMATCH";
 
     private static final Set<MovementType> RECEIVE_TYPES = EnumSet.of(OPENING, RECEIPT, ADJUSTMENT_IN);
     private static final Set<MovementType> ISSUE_TYPES = EnumSet.of(ISSUE, ADJUSTMENT_OUT);
@@ -65,8 +71,13 @@ class DefaultStockService implements StockService {
         this.clock = clock;
     }
 
-    @Override
+        @Override
     public Result receive(Receive c) {
+        return receive(c, null);
+    }
+
+    @Override
+    public Result receive(Receive c, Valuation valuation) {
         List<String> violations = new ArrayList<>();
         if (!RECEIVE_TYPES.contains(c.type())) violations.add(MOVEMENT_TYPE_INVALID);
         if (c.qty() == null || c.qty().isZero()) violations.add(QTY_REQUIRED);
@@ -82,14 +93,45 @@ class DefaultStockService implements StockService {
                 new BatchRules.ProductFacts(product.kind(), product.expiryTracked()),
                 new BatchRules.BatchInput(batchNo, c.mfgDate(), c.expiryDate()),
                 existing != null, existing == null ? null : existing.getExpiryDate()));
+        if (valuation != null) {
+            if (valuation.unitCost() != null && valuation.unitCost().signum() < 0) violations.add(UNIT_COST_INVALID);
+            if (valuation.mrp() != null && valuation.mrp().signum() < 0) violations.add(MRP_INVALID);
+            // P5: one label price per batch, like one expiry (S6)
+            if (existing != null && valuation.mrp() != null && existing.getMrp() != null
+                    && existing.getMrp().compareTo(valuation.mrp()) != 0) violations.add(MRP_MISMATCH);
+        }
         reject(violations);
 
         Batch batch = existing != null ? existing : newBatch(c, batchNo);
+        BigDecimal rowCost = batch.getUnitCost();
+        if (valuation != null) {
+            revalue(batch, c.qty(), valuation);
+            if (valuation.unitCost() != null) rowCost = valuation.unitCost();
+        }
         StockBalance balance = lockBalance(c.locationId(), batch);
         Qty after = balance.add(c.qty());
         balances.save(balance);
-        append(balance, c.type(), c.qty(), after, c.doc(), c.reason());
+        append(balance, c.type(), c.qty(), after, c.doc(), c.reason(), rowCost);
         return new Result(batch.getId(), batch.getBatchNo(), after);
+    }
+
+    /**
+     * P5: weighted average over the batch's stock at every location, read BEFORE this receipt is added. Runs under the
+     * product lock, so no concurrent receipt or transfer changes it. Unknown old cost or no stock: the new cost replaces it.
+     */
+    private void revalue(Batch batch, Qty received, Valuation v) {
+        if (v.unitCost() != null) {
+            BigDecimal onHand = jdbc.queryForObject(
+                    "SELECT COALESCE(SUM(qty_on_hand), 0) FROM dbo.stock_balance WHERE batch_id = ?",
+                    BigDecimal.class, batch.getId());
+            BigDecimal old = batch.getUnitCost();
+            BigDecimal cost = old == null || onHand.signum() == 0 ? v.unitCost()
+                    : old.multiply(onHand).add(v.unitCost().multiply(received.value()))
+                         .divide(onHand.add(received.value()), 4, RoundingMode.HALF_UP);
+            batch.revalue(cost);
+        }
+        if (v.mrp() != null && batch.getMrp() == null) batch.setMrp(v.mrp());
+        batches.save(batch);
     }
 
     @Override
@@ -110,7 +152,7 @@ class DefaultStockService implements StockService {
         requireAvailable(balance, c.qty());
         Qty after = balance.remove(c.qty());
         balances.save(balance);
-        append(balance, c.type(), c.qty(), after, c.doc(), c.reason());
+        append(balance, c.type(), c.qty(), after, c.doc(), c.reason(), batch.getUnitCost());
         return new Result(batch.getId(), batch.getBatchNo(), after);
     }
 
@@ -118,16 +160,16 @@ class DefaultStockService implements StockService {
      * For FEFO: lock the balance, take min(wanted, what is really available after the lock), append an ISSUE.
      * Returns what was taken (zero if another counter emptied it meanwhile).
      */
-        Qty takeUpTo(long locationId, Batch batch, Qty wanted, DocRef doc, String reason) {
-            StockBalance balance = lockBalance(locationId, batch);
-            Qty taken = balance.available().min(wanted);
-            if (taken.isZero()) return taken;
-            Qty after = balance.remove(taken);
-            balances.save(balance);
-            append(balance, ISSUE, taken, after, doc, reason);
-            return taken;
-        }
-
+    Qty takeUpTo(long locationId, Batch batch, Qty wanted, DocRef doc, String reason) {
+        StockBalance balance = lockBalance(locationId, batch);
+        Qty taken = balance.available().min(wanted);
+        if (taken.isZero()) return taken;
+        Qty after = balance.remove(taken);
+        balances.save(balance);
+        append(balance, ISSUE, taken, after, doc, reason, batch.getUnitCost());
+        return taken;
+    }
+    
     /**
      * For multi-line documents: take every product lock first, in id order, so two documents touching the same products
      * can't deadlock (S5). receive() takes the same lock again; sp_getapplock is re-entrant within a transaction.
@@ -162,8 +204,8 @@ class DefaultStockService implements StockService {
         Qty toAfter = to.add(c.qty());
         balances.save(from);
         balances.save(to);
-        append(from, TRANSFER_OUT, c.qty(), fromAfter, c.doc(), c.reason());
-        append(to, TRANSFER_IN, c.qty(), toAfter, c.doc(), c.reason());
+        append(from, TRANSFER_OUT, c.qty(), fromAfter, c.doc(), c.reason(), batch.getUnitCost());
+        append(to, TRANSFER_IN, c.qty(), toAfter, c.doc(), c.reason(), batch.getUnitCost());
         return new TransferResult(batch.getId(), fromAfter, toAfter);
     }
 
@@ -211,9 +253,11 @@ class DefaultStockService implements StockService {
         }
     }
 
-    private void append(StockBalance balance, MovementType type, Qty qty, Qty after, DocRef doc, String reason) {
+    private void append(StockBalance balance, MovementType type, Qty qty, Qty after, DocRef doc, String reason,
+        BigDecimal unitCost) {
         DocRef ref = doc == null ? DocRef.of("MANUAL") : doc;
-        ledger.save(new StockLedgerEntry(balance, type, qty, after, ref.docType(), ref.docId(), ref.docLineId(), reason));
+        ledger.save(new StockLedgerEntry(balance, type, qty, after, ref.docType(), ref.docId(), ref.docLineId(), reason,
+        unitCost));
     }
 
     private Batch loadBatch(long batchId) {
