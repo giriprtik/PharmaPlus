@@ -285,6 +285,10 @@ const en = {
           STOCK_DOCUMENT_POSTED: 'Stock document posted',
           STOCK_DOCUMENT_REJECTED: 'Stock document rejected',
           STOCK_DOCUMENT_CANCELLED: 'Stock document cancelled',
+          SUPPLIER_CREATED: 'Supplier created',
+          SUPPLIER_UPDATED: 'Supplier updated',
+          SUPPLIER_ACTIVATED: 'Supplier activated',
+          SUPPLIER_DEACTIVATED: 'Supplier deactivated',
         },
         entities: {
           AppUser: 'User', Company: 'Company', Branch: 'Branch', Location: 'Location', Setting: 'Setting',
