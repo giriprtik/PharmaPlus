@@ -1,15 +1,19 @@
 package np.pharmaplus.inventory.internal;
 
+import np.pharmaplus.identity.api.AccessScope;
 import np.pharmaplus.inventory.api.BatchStatus;
 import np.pharmaplus.inventory.api.InventoryDtos.BatchRow;
 import np.pharmaplus.inventory.api.InventoryDtos.CardRow;
 import np.pharmaplus.inventory.api.InventoryDtos.ExpiringRow;
+import np.pharmaplus.inventory.api.InventoryDtos.LocationOption;
 import np.pharmaplus.inventory.api.InventoryDtos.PageView;
 import np.pharmaplus.inventory.api.InventoryDtos.StockRow;
 import np.pharmaplus.inventory.api.MovementType;
 import np.pharmaplus.shared.settings.SettingKey;
 import np.pharmaplus.shared.settings.Settings;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +26,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /** Read models for the stock screens (ADR-021 S13: read-only joins to product/unit for names). */
 @Service
@@ -143,6 +148,39 @@ class StockQueryService {
                         (Long) rs.getObject("doc_id", Long.class), rs.getString("reason")),
                 withPage(args, page, pageSize));
         return new PageView<>(rows, Math.max(page, 0), pageSize, total);
+    }
+
+    /** Active locations the given inventory.read scopes cover: GLOBAL all; company/branch/location their own. */
+    List<LocationOption> locations(Set<AccessScope> scopes) {
+        var params = new MapSqlParameterSource();
+        List<String> covers = new ArrayList<>();
+        if (!scopes.contains(AccessScope.global())) {
+            addScope(scopes, AccessScope.Level.COMPANY, "c.id", "companies", covers, params);
+            addScope(scopes, AccessScope.Level.BRANCH, "b.id", "branches", covers, params);
+            addScope(scopes, AccessScope.Level.LOCATION, "l.id", "locations", covers, params);
+            if (covers.isEmpty()) return List.of();
+        }
+        String filter = covers.isEmpty() ? "" : " AND (" + String.join(" OR ", covers) + ")";
+        return new NamedParameterJdbcTemplate(jdbc).query("""
+                SELECT l.id, l.code, l.name, l.location_type, b.id AS branch_id, b.name AS branch_name,
+                       c.id AS company_id, c.name AS company_name
+                FROM dbo.location l
+                JOIN dbo.branch b ON b.id = l.branch_id
+                JOIN dbo.company c ON c.id = b.company_id
+                WHERE l.is_active = 1 AND b.is_active = 1 AND c.is_active = 1""" + filter + """
+
+                ORDER BY c.name, b.name, l.name, l.id""", params,
+                (rs, i) -> new LocationOption(rs.getLong("id"), rs.getString("code"), rs.getString("name"),
+                        rs.getString("location_type"), rs.getLong("branch_id"), rs.getString("branch_name"),
+                        rs.getLong("company_id"), rs.getString("company_name")));
+    }
+
+    private static void addScope(Set<AccessScope> scopes, AccessScope.Level level, String column, String name,
+                                 List<String> covers, MapSqlParameterSource params) {
+        List<Long> ids = scopes.stream().filter(s -> s.level() == level).map(AccessScope::id).toList();
+        if (ids.isEmpty()) return;                    // "IN ()" isn't valid SQL
+        covers.add(column + " IN (:" + name + ")");
+        params.addValue(name, ids);
     }
 
     // ---- helpers ----

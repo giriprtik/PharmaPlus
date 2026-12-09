@@ -46,6 +46,7 @@ class InventoryAccessRules implements HttpAuthorizationRules {
             .requestMatchers(HttpMethod.GET, DOCUMENTS, DOCUMENTS + "/{documentId}").access(atLocation(READ, Mode.READ))
             .requestMatchers(HttpMethod.POST, DOCUMENTS, DOCUMENTS + "/{documentId}/*").access(atLocation(ADJUST, Mode.MANAGE))
             .requestMatchers(HttpMethod.PUT, DOCUMENTS + "/{documentId}").access(atLocation(ADJUST, Mode.MANAGE))
+            .requestMatchers(HttpMethod.GET, INVENTORY + "/locations").access(anyScope(READ))
             .requestMatchers(INVENTORY, INVENTORY + "/**").denyAll();       // closed until a rule exists
     }
 
@@ -63,6 +64,15 @@ class InventoryAccessRules implements HttpAuthorizationRules {
             Optional<ScopeTarget> target = hierarchy.targetOf(AccessScope.location(locationId));   // company → branch → location
             return new AuthorizationDecision(target.isPresent()
                     && ScopeAccess.covers(scopes, target.get(), mode, hierarchy));
+        };
+    }
+
+    /** Holds the permission somewhere; the endpoint itself filters to what it covers. */
+    private AuthorizationManager<RequestAuthorizationContext> anyScope(String permission) {
+        return (authentication, context) -> {
+            var auth = authentication.get();
+            return new AuthorizationDecision(auth != null && auth.getPrincipal() instanceof PharmaUserPrincipal p
+                    && !p.scopesFor(permission).isEmpty());
         };
     }
 

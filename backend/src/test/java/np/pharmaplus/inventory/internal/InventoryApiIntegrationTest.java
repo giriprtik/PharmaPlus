@@ -140,6 +140,30 @@ class InventoryApiIntegrationTest extends AbstractIntegrationTest {
         assertThat(get(asAdmin(request("/products/" + product + "/fefo?qty=abc"))).statusCode()).isBetween(400, 422);
     }
 
+    @Test
+    void locationListShowsOnlyWhatTheScopeCovers() throws Exception {
+        String branchCashier = session(Map.of("inventory.read", Set.of(AccessScope.branch(branchA))));
+        String companyManager = session(Map.of("inventory.read", Set.of(AccessScope.company(company))));
+        String nobody = session(Map.of());
+
+        List<Long> cashierSees = locationIds(branchCashier);
+        assertThat(cashierSees).contains(shopA).doesNotContain(shopB);
+        assertThat(locationIds(companyManager)).contains(shopA, shopB);
+        assertThat(get(withSession(locationsRequest(), nobody)).statusCode()).isEqualTo(403);
+        assertThat(get(locationsRequest()).statusCode()).isEqualTo(401);
+    }
+
+    private HttpRequest.Builder locationsRequest() {
+        return HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/inventory/locations"));
+    }
+
+    private List<Long> locationIds(String session) throws Exception {
+        var response = get(withSession(locationsRequest(), session));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        List<Number> ids = JsonPath.read(response.body(), "$[*].id");
+        return ids.stream().map(Number::longValue).toList();
+    }
+
     // ---- helpers ----
 
     private void receive(long location, String batchNo, LocalDate expiry, String qty) {

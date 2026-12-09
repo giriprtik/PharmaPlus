@@ -65,3 +65,8 @@ Posting locks all products in id order, then applies lines grouped by product, i
 A failed posting rolls everything back, including the document number.
 A document id is only reachable through its own location (404 otherwise).
 A reject needs a second person and a reason; to withdraw your own submission, cancel it.
+
+## Stock screens (Step 9, File 7a) — /stock
+Location picker (GET /api/v1/inventory/locations: only what inventory.read covers; remembered per browser, server re-checks),
+Stock tab (search, on hand/available, nearest expiry tag), Near expiry tab (expired red, near amber),
+product drawer: batches in FEFO order + stock card (Nepal time).

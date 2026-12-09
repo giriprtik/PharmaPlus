@@ -2,3 +2,4 @@ deploy/.env
 # Maven build output
 backend/target/
 .DS_Store
+backend/src/main/resources/application-local.yml

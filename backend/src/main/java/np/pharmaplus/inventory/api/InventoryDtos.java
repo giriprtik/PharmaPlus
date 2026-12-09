@@ -30,4 +30,8 @@ public final class InventoryDtos {
     public record FefoLineView(long batchId, String batchNo, LocalDate expiryDate, ExpiryState expiryState, BigDecimal qty) {}
 
     public record FefoPlanView(BigDecimal requested, BigDecimal covered, boolean complete, List<FefoLineView> lines) {}
+
+    /** A location the caller may view stock at (inventory.read covers it). */
+    public record LocationOption(long id, String code, String name, String type, long branchId, String branchName,
+        long companyId, String companyName) {}
 }

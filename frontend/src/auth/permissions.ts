@@ -15,6 +15,8 @@ export const Permission = {
   NUMBERING_MANAGE: 'platform.numbering.manage',
   CATALOG_READ: 'catalog.read',
   CATALOG_MANAGE: 'catalog.manage',
+  INVENTORY_READ: 'inventory.read',
+  INVENTORY_ADJUST: 'inventory.adjust',
 } as const
 
 export type PermissionCode = (typeof Permission)[keyof typeof Permission]

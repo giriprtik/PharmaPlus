@@ -31,6 +31,7 @@ const en = {
         numbering: 'Document numbers',
         catalog: 'Catalogue setup',
         products: 'Products',
+        stock: 'Stock',
       },
       userMenu: {
         changePassword: 'Change password',
@@ -275,6 +276,12 @@ const en = {
           CATALOG_ENTRY_UPDATED: 'Catalogue entry changed',
           CATALOG_ENTRY_ACTIVATED: 'Catalogue entry activated',
           CATALOG_ENTRY_DEACTIVATED: 'Catalogue entry deactivated',
+          STOCK_DOCUMENT_CREATED: 'Stock document created',
+          STOCK_DOCUMENT_UPDATED: 'Stock document updated',
+          STOCK_DOCUMENT_SUBMITTED: 'Stock document submitted',
+          STOCK_DOCUMENT_POSTED: 'Stock document posted',
+          STOCK_DOCUMENT_REJECTED: 'Stock document rejected',
+          STOCK_DOCUMENT_CANCELLED: 'Stock document cancelled',
         },
         entities: {
           AppUser: 'User', Company: 'Company', Branch: 'Branch', Location: 'Location', Setting: 'Setting',
@@ -439,6 +446,29 @@ const en = {
           NOT_AN_OPTION: 'Choose one of the options.',
         },
     },
+    inventory: {
+      title: 'Stock',
+      location: 'Location',
+      noLocations: 'You have no locations to view stock at.',
+      search: 'Search by code or name',
+      tabs: { stock: 'Stock', nearExpiry: 'Near expiry' },
+      nothing: 'No stock here.',
+      nothingExpiring: 'Nothing expired or expiring soon.',
+      batchesHere: 'Batches here',
+      card: 'Stock card',
+      auto: 'auto',
+      fields: {
+        product: 'Product', unit: 'Unit', onHand: 'On hand', available: 'Available', batches: 'Batches',
+        nearestExpiry: 'Nearest expiry', batchNo: 'Batch', mfgDate: 'Mfg', expiryDate: 'Expiry', status: 'Status',
+        at: 'When', by: 'By', type: 'Movement', in: 'In', out: 'Out', balance: 'Balance', reason: 'Reason',
+        document: 'Document',
+      },
+      expiry: { OK: 'OK', NEAR_EXPIRY: 'Near expiry', EXPIRED: 'Expired', NONE: 'No expiry' },
+      movement: {
+        OPENING: 'Opening', RECEIPT: 'Receipt', TRANSFER_IN: 'Transfer in', ADJUSTMENT_IN: 'Adjustment in',
+        ISSUE: 'Sale / issue', TRANSFER_OUT: 'Transfer out', ADJUSTMENT_OUT: 'Adjustment out',
+      },
+    },
     numbering: {
         title: 'Document numbers',
         intro: 'Each document type has its own number series. Numbers restart at 1 every fiscal year and never skip.',
@@ -475,6 +505,7 @@ const en = {
           PURCHASE_RETURN: 'Purchase return',
           STOCK_TRANSFER: 'Stock transfer',
           STOCK_ADJUSTMENT: 'Stock adjustment',
+          STOCK_OPENING: 'Opening stock',
         },
         problems: {
           BLANK: 'Enter a pattern.',
