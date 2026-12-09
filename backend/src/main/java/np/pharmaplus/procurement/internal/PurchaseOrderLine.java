@@ -65,6 +65,10 @@ class PurchaseOrderLine extends BaseEntity {
         return new PurchaseLineMath.LineInput(qty, freeQty, packSize, rate, discountPercent, vatable, vatRatePercent);
     }
 
+    /** Packs (paid + free) received by a posted goods receipt. */
+    void addReceived(BigDecimal packs) { receivedQty = receivedQty.add(packs); }
+    BigDecimal ordered() { return qty.add(freeQty); }
+
     int getLineNo() { return lineNo; }
     long getProductId() { return productId; }
     long getPackUnitId() { return packUnitId; }

@@ -77,6 +77,9 @@ class PurchaseOrder extends BaseEntity {
         this.closedAt = at;
     }
 
+    /** Set only by a posted goods receipt. */
+    void markReceived(boolean complete) { status = complete ? PurchaseOrderStatus.RECEIVED : PurchaseOrderStatus.PARTIAL; }
+
     String getDocNo() { return docNo; }
     long getCompanyId() { return companyId; }
     long getLocationId() { return locationId; }

@@ -14,3 +14,11 @@ DRAFT (edit, PUT with version) → order (number PO-…, order date = today, re-
 cancel while nothing is received. Lines: product + purchasable pack (ProductCatalog.pack), qty/free in packs, rate per pack,
 discount %. Pack name/size and VAT flag are snapshotted; amounts use the current VAT rate (POs aren't tax documents).
 Access: procurement.read / procurement.order.manage covering the receiving location. Other location's id → 404.
+
+## Goods receipts (File 4b) — /api/v1/procurement/locations/{locationId}/receipts
+DRAFT (edit/cancel) → post: PO locked → re-checked → number (GRN) → per line, in product order,
+StockService.receive(RECEIPT, Valuation(unit cost per base, MRP per base)) → line amounts/cost/batch stored →
+PO received_qty + PARTIAL/RECEIVED → totals + VAT rate stored. Any failure: nothing changes, no number used;
+inventory rule failures come back with the line number. Supplier invoice no. normalised and unique per supplier
+(cancelled excluded). Against a PO: same supplier/location, PO ORDERED/PARTIAL, no over-receipt (paid + free).
+Expired stock can't be received. procurement.receive at the receiving location.

@@ -20,6 +20,8 @@ class ProcurementAccessRules implements HttpAuthorizationRules {
     private static final String SUPPLIERS = PROCUREMENT + "/suppliers";
     static final String ORDER_MANAGE = "procurement.order.manage";
     private static final String ORDERS = PROCUREMENT + "/locations/{locationId}/orders";
+    static final String RECEIVE = "procurement.receive";
+    private static final String RECEIPTS = PROCUREMENT + "/locations/{locationId}/receipts";
 
     private final OrganizationHierarchy hierarchy;
 
@@ -40,6 +42,12 @@ class ProcurementAccessRules implements HttpAuthorizationRules {
                 .access(ScopedAccess.covering(ORDER_MANAGE, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
             .requestMatchers(HttpMethod.PUT, ORDERS + "/{orderId}")
                 .access(ScopedAccess.covering(ORDER_MANAGE, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
+                .requestMatchers(HttpMethod.GET, RECEIPTS, RECEIPTS + "/{receiptId}")
+                .access(ScopedAccess.covering(READ, Mode.READ, hierarchy, ScopedAccess.LOCATION_ID))
+            .requestMatchers(HttpMethod.POST, RECEIPTS, RECEIPTS + "/{receiptId}/*")
+                .access(ScopedAccess.covering(RECEIVE, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
+            .requestMatchers(HttpMethod.PUT, RECEIPTS + "/{receiptId}")
+                .access(ScopedAccess.covering(RECEIVE, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
             .requestMatchers(PROCUREMENT, PROCUREMENT + "/**").denyAll();     // closed until a rule exists
     }
 }

@@ -26,9 +26,9 @@ public final class PurchaseOrderDtos {
 
     public record Amounts(BigDecimal gross, BigDecimal discount, BigDecimal net, BigDecimal vat, BigDecimal total) {}
 
-    public record OrderLineView(int lineNo, long productId, String productCode, String productName, long packUnitId,
-                                String packName, BigDecimal packSize, boolean vatable, BigDecimal qty, BigDecimal freeQty,
-                                BigDecimal rate, BigDecimal discountPercent, BigDecimal receivedQty, Amounts amounts) {}
+    public record OrderLineView(long id, int lineNo, long productId, String productCode, String productName, long packUnitId,
+        String packName, BigDecimal packSize, boolean vatable, BigDecimal qty, BigDecimal freeQty,
+        BigDecimal rate, BigDecimal discountPercent, BigDecimal receivedQty, Amounts amounts) {}
 
     /** Amounts use the VAT rate in force now (a PO is not a tax document; the GRN stores its rate). */
     public record OrderView(long id, String docNo, PurchaseOrderStatus status, long locationId, long supplierId,

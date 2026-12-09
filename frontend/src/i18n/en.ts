@@ -294,6 +294,10 @@ const en = {
           PURCHASE_ORDER_ORDERED: 'Purchase order sent',
           PURCHASE_ORDER_CANCELLED: 'Purchase order cancelled',
           PURCHASE_ORDER_CLOSED: 'Purchase order closed',
+          GOODS_RECEIPT_CREATED: 'Goods receipt created',
+          GOODS_RECEIPT_UPDATED: 'Goods receipt updated',
+          GOODS_RECEIPT_POSTED: 'Goods receipt posted',
+          GOODS_RECEIPT_CANCELLED: 'Goods receipt cancelled',
         },
         entities: {
           AppUser: 'User', Company: 'Company', Branch: 'Branch', Location: 'Location', Setting: 'Setting',

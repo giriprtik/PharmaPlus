@@ -241,9 +241,9 @@ class PurchaseOrderService {
             LineAmounts a = PurchaseLineMath.amounts(l.mathInput(vatRate));
             totals = totals.plus(a);
             String[] p = products.getOrDefault(l.getProductId(), new String[] {null, null});
-            lines.add(new OrderLineView(l.getLineNo(), l.getProductId(), p[0], p[1], l.getPackUnitId(), l.getPackName(),
-                    l.getPackSize(), l.isVatable(), l.getQty(), l.getFreeQty(), l.getRate(), l.getDiscountPercent(),
-                    l.getReceivedQty(), new Amounts(a.gross(), a.discount(), a.net(), a.vat(), a.total())));
+            lines.add(new OrderLineView(l.getId(), l.getLineNo(), l.getProductId(), p[0], p[1], l.getPackUnitId(), l.getPackName(),
+            l.getPackSize(), l.isVatable(), l.getQty(), l.getFreeQty(), l.getRate(), l.getDiscountPercent(),
+            l.getReceivedQty(), new Amounts(a.gross(), a.discount(), a.net(), a.vat(), a.total())));
         }
         Supplier s = suppliers.findById(o.getSupplierId()).orElse(null);
         return new OrderView(o.getId(), o.getDocNo(), o.getStatus(), o.getLocationId(), o.getSupplierId(),
