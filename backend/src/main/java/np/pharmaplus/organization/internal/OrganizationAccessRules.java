@@ -7,6 +7,8 @@ import np.pharmaplus.identity.api.PharmaUserPrincipal;
 import np.pharmaplus.identity.api.ScopeAccess;
 import np.pharmaplus.identity.api.ScopeAccess.Mode;
 import np.pharmaplus.identity.api.ScopeTarget;
+import np.pharmaplus.identity.api.ScopedAccess;
+
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.authorization.AuthorizationManager;
@@ -61,42 +63,12 @@ class OrganizationAccessRules implements HttpAuthorizationRules {
             .requestMatchers(COMPANIES, COMPANIES + "/**").denyAll();       // closed until a rule exists
     }
 
-    /** The permission must be held at GLOBAL scope. */
-    private static AuthorizationManager<RequestAuthorizationContext> global(String permission) {
-        return (authentication, context) -> new AuthorizationDecision(
-                principalOf(authentication.get()) instanceof PharmaUserPrincipal p
-                        && p.scopesFor(permission).contains(AccessScope.global()));
+        private static AuthorizationManager<RequestAuthorizationContext> global(String permission) {
+        return ScopedAccess.global(permission);
     }
 
-    /** The permission must be held at a scope that covers the company/branch/location in the URL. */
+    /** The permission must cover the company/branch/location in the URL; parent-scoped lookups 404 mismatches. */
     private AuthorizationManager<RequestAuthorizationContext> scoped(String permission, Mode mode) {
-        return (authentication, context) -> {
-            if (!(principalOf(authentication.get()) instanceof PharmaUserPrincipal p)) {
-                return new AuthorizationDecision(false);
-            }
-            ScopeTarget target;
-            try {
-                target = targetOf(context.getVariables());
-            } catch (NumberFormatException notANumber) {
-                // A malformed ID is a bad request, not a permission question. Every organization ID is a Long
-                // @PathVariable, so Spring MVC rejects it with 400 before any controller code runs.
-                return new AuthorizationDecision(true);
-            }
-            return new AuthorizationDecision(ScopeAccess.covers(p.scopesFor(permission), target, mode, hierarchy));
-        };
-    }
-
-    private static Object principalOf(Authentication authentication) {
-        return authentication == null ? null : authentication.getPrincipal();
-    }
-
-    /** @throws NumberFormatException if an ID in the URL isn't a number */
-    static ScopeTarget targetOf(Map<String, String> variables) {
-        return new ScopeTarget(id(variables, "companyId"), id(variables, "branchId"), id(variables, "locationId"));
-    }
-
-    private static Long id(Map<String, String> variables, String name) {
-        String value = variables.get(name);
-        return value == null ? null : Long.valueOf(value);
+        return ScopedAccess.covering(permission, mode, hierarchy, ScopedAccess.PATH_IDS);
     }
 }

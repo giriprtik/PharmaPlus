@@ -1,5 +1,7 @@
 package np.pharmaplus.catalog.internal;
 
+import np.pharmaplus.shared.text.SearchText;
+
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import np.pharmaplus.catalog.api.CatalogErrors;

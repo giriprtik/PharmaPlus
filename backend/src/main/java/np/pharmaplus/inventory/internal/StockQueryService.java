@@ -1,5 +1,7 @@
 package np.pharmaplus.inventory.internal;
 
+import np.pharmaplus.shared.text.SearchText;
+
 import np.pharmaplus.identity.api.AccessScope;
 import np.pharmaplus.inventory.api.BatchStatus;
 import np.pharmaplus.inventory.api.InventoryDtos.BatchRow;
@@ -49,7 +51,7 @@ class StockQueryService {
     PageView<StockRow> stock(long locationId, String q, int page, int size) {
         List<Object> args = new ArrayList<>(List.of(locationId));
         String filter = "";
-        String pattern = contains(q);
+        String pattern = SearchText.contains(q);
         if (pattern != null) {
             filter = " WHERE p.name LIKE ? ESCAPE '!' OR p.local_name LIKE ? ESCAPE '!' OR p.code LIKE ? ESCAPE '!'";
             args.addAll(List.of(pattern, pattern, pattern));

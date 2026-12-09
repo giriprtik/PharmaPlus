@@ -2,6 +2,8 @@ package np.pharmaplus.identity.internal;
 
 import np.pharmaplus.identity.api.HttpAuthorizationRules;
 import np.pharmaplus.identity.api.PharmaUserPrincipal;
+import np.pharmaplus.identity.api.ScopedAccess;
+
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.authorization.AuthorizationManager;
@@ -35,10 +37,7 @@ class IdentityAccessRules implements HttpAuthorizationRules {
             .requestMatchers("/api/v1/overrides", "/api/v1/overrides/**").denyAll();
     }
 
-    private static AuthorizationManager<RequestAuthorizationContext> anyScope(String permission) {
-        return (authentication, context) -> new AuthorizationDecision(
-                authentication.get() != null
-                        && authentication.get().getPrincipal() instanceof PharmaUserPrincipal p
-                        && p.hasPermission(permission));
+        private static AuthorizationManager<RequestAuthorizationContext> anyScope(String permission) {
+        return ScopedAccess.anyScope(permission);
     }
 }

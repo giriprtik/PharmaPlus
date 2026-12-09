@@ -1,5 +1,7 @@
 package np.pharmaplus.catalog.internal;
 
+import np.pharmaplus.shared.text.SearchText;
+
 import np.pharmaplus.catalog.api.CatalogErrors;
 import np.pharmaplus.catalog.api.MasterDataDtos.CreateGenericRequest;
 import np.pharmaplus.catalog.api.MasterDataDtos.GenericView;

@@ -2,6 +2,8 @@ package np.pharmaplus.catalog.internal;
 
 import np.pharmaplus.identity.api.HttpAuthorizationRules;
 import np.pharmaplus.identity.api.PharmaUserPrincipal;
+import np.pharmaplus.identity.api.ScopedAccess;
+
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.authorization.AuthorizationManager;
@@ -33,11 +35,7 @@ class CatalogAccessRules implements HttpAuthorizationRules {
         rules.requestMatchers(CATALOG, CATALOG + "/**").denyAll();
     }
 
-    private static AuthorizationManager<RequestAuthorizationContext> anyScope(String permission) {
-        return (authentication, context) -> {
-            var auth = authentication.get();
-            return new AuthorizationDecision(auth != null && auth.getPrincipal() instanceof PharmaUserPrincipal p
-                    && !p.scopesFor(permission).isEmpty());
-        };
+        private static AuthorizationManager<RequestAuthorizationContext> anyScope(String permission) {
+        return ScopedAccess.anyScope(permission);
     }
 }
