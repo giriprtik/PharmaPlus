@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import np.pharmaplus.identity.api.OrganizationHierarchy;
 import np.pharmaplus.identity.api.ScopeAccess;
 import np.pharmaplus.identity.api.ScopeTarget;
+import np.pharmaplus.identity.api.ScopedAccess;
 
 /** Settings are global, so managing them needs the permission at GLOBAL scope. Unknown /settings URLs are denied. */
 @Component
@@ -56,29 +57,12 @@ class PlatformAccessRules implements HttpAuthorizationRules {
             .requestMatchers(SETTINGS, SETTINGS + "/**").denyAll();
     }
 
-    private static AuthorizationManager<RequestAuthorizationContext> global(String permission) {
-        return (authentication, context) -> {
-            var auth = authentication.get();
-            return new AuthorizationDecision(auth != null && auth.getPrincipal() instanceof PharmaUserPrincipal p
-                    && p.scopesFor(permission).contains(AccessScope.global()));
-        };
+        private static AuthorizationManager<RequestAuthorizationContext> global(String permission) {
+        return ScopedAccess.global(permission);
     }
 
-    /** The permission must cover the company in the URL (MANAGE mode), like OrganizationAccessRules. */
+    /** The permission must cover the company in the URL (MANAGE), like OrganizationAccessRules. */
     private AuthorizationManager<RequestAuthorizationContext> company(String permission) {
-        return (authentication, context) -> {
-            var auth = authentication.get();
-            if (auth == null || !(auth.getPrincipal() instanceof PharmaUserPrincipal p)) {
-                return new AuthorizationDecision(false);
-            }
-            long companyId;
-            try {
-                companyId = Long.parseLong(context.getVariables().get("companyId"));
-            } catch (NumberFormatException notANumber) {
-                return new AuthorizationDecision(true);         // MVC answers 400 for a non-numeric id
-            }
-            return new AuthorizationDecision(ScopeAccess.covers(p.scopesFor(permission),
-                    new ScopeTarget(companyId, null, null), ScopeAccess.Mode.MANAGE, hierarchy));
-        };
+        return ScopedAccess.covering(permission, ScopeAccess.Mode.MANAGE, hierarchy, ScopedAccess.PATH_IDS);
     }
 }

@@ -153,6 +153,13 @@ class InventoryApiIntegrationTest extends AbstractIntegrationTest {
         assertThat(get(locationsRequest()).statusCode()).isEqualTo(401);
     }
 
+    @Test
+    void malformedLocationIdIsABadRequest() throws Exception {
+        var response = get(asAdmin(HttpRequest.newBuilder(
+                URI.create("http://localhost:" + port + "/api/v1/inventory/locations/abc/stock"))));
+        assertThat(response.statusCode()).isEqualTo(400);
+    }
+
     private HttpRequest.Builder locationsRequest() {
         return HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/inventory/locations"));
     }
