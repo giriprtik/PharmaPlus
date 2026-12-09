@@ -110,6 +110,20 @@ class DefaultStockService implements StockService {
         return new Result(batch.getId(), batch.getBatchNo(), after);
     }
 
+    /**
+     * For FEFO: lock the balance, take min(wanted, what is really available after the lock), append an ISSUE.
+     * Returns what was taken (zero if another counter emptied it meanwhile).
+     */
+        Qty takeUpTo(long locationId, Batch batch, Qty wanted, DocRef doc, String reason) {
+            StockBalance balance = lockBalance(locationId, batch);
+            Qty taken = balance.available().min(wanted);
+            if (taken.isZero()) return taken;
+            Qty after = balance.remove(taken);
+            balances.save(balance);
+            append(balance, ISSUE, taken, after, doc, reason);
+            return taken;
+        }
+
     @Override
     public TransferResult transfer(Transfer c) {
         List<String> violations = new ArrayList<>();

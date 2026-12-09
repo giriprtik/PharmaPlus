@@ -35,3 +35,14 @@ Tests: `QtyTest`, `BatchRulesTest`, `ExpiryAndAutoNumberTest`, `InventorySchemaI
 - Product facts via `catalog.api.ProductCatalog` (no catalogue tables read directly).
 Tests: `StockServiceIntegrationTest` (rules, transfer, ledger = balance, 20-thread race, concurrent auto numbers,
 concurrent first receipt of a batch).
+
+## FEFO (Step 9, File 4) — `inventory.api.FefoAllocator`
+- Eligible: AVAILABLE, not expired (Nepal date; usable through the expiry day), available > 0, this location.
+  Order: expiry ascending, no-expiry last, then batch id (receipt order).
+- `plan(location, product, qty)` — read only; lines with batch, expiry, `ExpiryState` (near expiry from the setting),
+  qty; `covered`, `complete()`.
+- `issue(...)` — all or nothing: unlocked snapshot for the order → lock each row in that order → re-read → take
+  `min(wanted, available)` (`DefaultStockService.takeUpTo`) → INSUFFICIENT_STOCK (available, requested) rolls everything back.
+- Same lock order for every caller (no deadlocks). Step 10 (POS): plan to show the batch, issue on payment, re-plan on
+  INSUFFICIENT_STOCK.
+Tests: `FefoIntegrationTest` (order and split, skips, all-or-nothing, plan + near expiry, no-expiry FIFO, 10-thread race).
