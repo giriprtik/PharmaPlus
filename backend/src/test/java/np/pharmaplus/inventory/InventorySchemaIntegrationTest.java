@@ -118,7 +118,41 @@ class InventorySchemaIntegrationTest extends AbstractIntegrationTest {
         }
     }
 
+    @Test
+    void stockDocumentsEnforceFourEyesAndAreNeverDeleted() throws Exception {
+        long doc = insertDocument("ADJUSTMENT", "DRAFT", null, null, null);
+
+        // posting with the submitter as approver fails at the database, whatever the code does
+        assertThatThrownBy(() -> jdbc.update("""
+                UPDATE dbo.stock_document SET status = 'POSTED', doc_no = 'ADJ-T1', submitted_by = 'ram', decided_by = 'RAM'
+                WHERE id = ?""", doc)).isInstanceOf(DataIntegrityViolationException.class);
+        jdbc.update("""
+                UPDATE dbo.stock_document SET status = 'POSTED', doc_no = 'ADJ-T1', submitted_by = 'ram', decided_by = 'sita'
+                WHERE id = ?""", doc);
+
+        assertThatThrownBy(() -> jdbc.update("DELETE FROM dbo.stock_document WHERE id = ?", doc))
+                .isInstanceOf(DataAccessException.class);                                  // DENY DELETE
+        assertThatThrownBy(() -> insertDocument("OPENING", "SUBMITTED", "OPN-T1", "ram", null))
+                .isInstanceOf(DataIntegrityViolationException.class);                     // opening never waits
+    }
+
     // ---- helpers: raw SQL on purpose, to test the database rules without the service ----
+
+    private static final String DOC_AUDIT = "0, SYSUTCDATETIME(), 'test', SYSUTCDATETIME(), 'test'";   // version + audit
+
+    /** A bare stock_document row at a fresh location (no service, no rules: tests the table itself). */
+    private long insertDocument(String type, String status, String docNo, String submittedBy, String decidedBy)
+            throws Exception {
+        var org = new OrganizationTestData(port, this::asAdmin);
+        long company = org.createCompany();
+        long location = org.createLocation(company, org.createBranch(company), "RETAIL_STORE", true);
+        jdbc.update("""
+                INSERT INTO dbo.stock_document (doc_type, doc_no, company_id, location_id, status, submitted_by, decided_by,
+                                                version, created_at, created_by, updated_at, updated_by)
+                VALUES (?, ?, ?, ?, ?, ?, ?, %s)""".formatted(DOC_AUDIT),
+                type, docNo, company, location, status, submittedBy, decidedBy);
+        return jdbc.queryForObject("SELECT MAX(id) FROM dbo.stock_document WHERE location_id = ?", Long.class, location);
+    }
 
     private long product() {
         String code = "INV-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT);

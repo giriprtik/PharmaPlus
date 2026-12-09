@@ -17,6 +17,8 @@ final class BatchRules {
     static final String EXPIRY_NOT_TRACKED = "EXPIRY_NOT_TRACKED";
     static final String DATES_OUT_OF_ORDER = "DATES_OUT_OF_ORDER";
     static final String EXPIRY_MISMATCH = "EXPIRY_MISMATCH";
+    static final String BATCH_NO_RESERVED = "BATCH_NO_RESERVED";
+    private static final String AUTO_PREFIX = "AUTO-";
 
     /** Same as ck_batch_batch_no: A-Z 0-9 - / . with at least one letter or digit, 1-30. */
     private static final Pattern BATCH_NO = Pattern.compile("(?=.*[A-Z0-9])[A-Z0-9/.\\-]{1,30}");
@@ -54,6 +56,9 @@ final class BatchRules {
             if (needsSupplierBatchNo(product.kind())) found.add(BATCH_NO_REQUIRED);
         } else if (!BATCH_NO.matcher(batchNo).matches()) {
             found.add(BATCH_NO_INVALID);
+        } else if (!batchExists && batchNo.startsWith(AUTO_PREFIX)) {
+            // S7: AUTO-yyyyMMdd-n belongs to the system; a typed one for a NEW batch would collide with the next auto number
+            found.add(BATCH_NO_RESERVED);
         }
 
         if (product.expiryTracked() && input.expiryDate() == null) found.add(EXPIRY_REQUIRED);

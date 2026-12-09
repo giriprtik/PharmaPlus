@@ -45,4 +45,14 @@ class BatchRulesTest {
         assertThat(violations(MEDICINE, new BatchInput("AB12", null, EXP), true, EXP.minusMonths(1)))
                 .containsExactly(EXPIRY_MISMATCH);
     }
+
+    @Test
+    void typedAutoNumberIsReservedForNewBatchesOnly() {
+        var product = new ProductFacts(ProductKind.MEDICINE, true);
+        var expiry = LocalDate.of(2028, 1, 31);
+        var input = new BatchInput("AUTO-20261209-7", null, expiry);
+
+        assertThat(BatchRules.violations(product, input, false, null)).contains(BatchRules.BATCH_NO_RESERVED);   // new batch
+        assertThat(BatchRules.violations(product, input, true, expiry)).isEmpty();                               // topping up an existing one
+    }
 }
