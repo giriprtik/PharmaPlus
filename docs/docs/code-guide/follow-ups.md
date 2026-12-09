@@ -177,6 +177,7 @@ F84 (zero-balance batches in the adjustment picker)
 the deployment note about application-local.yml
 F85: unit cost on opening-stock lines, so opening stock has a value.
 F86: move page / checkVersion / saveChecked from catalogue MasterSupport and SupplierService into shared.persistence.
+Add F87 to follow-ups.md: "Procurement location picker reuses inventory's location list (inventory.read). Add a procurement-scoped list if a role ever has procurement rights without inventory.read."
 
 
 In follow-ups.md, add F82:

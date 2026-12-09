@@ -22,3 +22,5 @@ PO received_qty + PARTIAL/RECEIVED → totals + VAT rate stored. Any failure: no
 inventory rule failures come back with the line number. Supplier invoice no. normalised and unique per supplier
 (cancelled excluded). Against a PO: same supplier/location, PO ORDERED/PARTIAL, no over-receipt (paid + free).
 Expired stock can't be received. procurement.receive at the receiving location.
+
+Screens (File 6): /purchase-orders list per location; editor (supplier search, product → purchasable pack, live net per line; VAT and totals from the server after save); detail with Edit/Order/Cancel (DRAFT), Cancel (ORDERED), Close (PARTIAL).

@@ -4,7 +4,7 @@ import { Permission, type PermissionCode } from '../auth/permissions'
 export interface NavItem {
   path: string
   labelKey: 'nav.home' | 'nav.organization' | 'nav.users' | 'nav.settings' | 'nav.audit' | 'nav.calendar' | 'nav.numbering' 
-  | 'nav.catalog' | 'nav.products' | 'nav.stock' | 'nav.stockDocuments' | 'nav.suppliers'
+  | 'nav.catalog' | 'nav.products' | 'nav.stock' | 'nav.stockDocuments' | 'nav.suppliers' | 'nav.purchaseOrders'
   permission?: PermissionCode
   global?: boolean  // permission must be held at GLOBAL scope
 }
@@ -22,4 +22,5 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/stock', labelKey: 'nav.stock', permission: Permission.INVENTORY_READ },
   { path: '/stock/documents', labelKey: 'nav.stockDocuments', permission: Permission.INVENTORY_READ },
   { path: '/suppliers', labelKey: 'nav.suppliers', permission: Permission.PROCUREMENT_READ },
+  { path: '/purchase-orders', labelKey: 'nav.purchaseOrders', permission: Permission.PROCUREMENT_READ },
 ]

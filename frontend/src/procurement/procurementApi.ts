@@ -39,3 +39,49 @@ export const useSetSupplierActive = () => useProcurementMutation(({ id, active }
   active
     ? call(() => api.POST('/api/v1/procurement/suppliers/{id}/activate', byId(id)))
     : call(() => api.POST('/api/v1/procurement/suppliers/{id}/deactivate', byId(id))))
+
+    // ---- purchase orders ----
+
+export type OrderView = S['OrderView']
+export type OrderSummary = S['OrderSummary']
+export type OrderLineView = NonNullable<OrderView['lines']>[number]
+export type OrderLineRequest = S['OrderLineRequest']
+export type OrderStatus = NonNullable<OrderView['status']>
+
+export function useOrders(locationId: number | undefined, status: OrderStatus | undefined, page: number) {
+  return useQuery({
+    queryKey: ['procurement', 'orders', locationId ?? 0, status, page] as const,
+    queryFn: () => call(() => api.GET('/api/v1/procurement/locations/{locationId}/orders', { params: {
+      path: { locationId: locationId ?? 0 }, query: { status, page, size: PAGE_SIZE } } })),
+    enabled: locationId != null,
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useOrder(locationId: number, orderId: number) {
+  return useQuery({
+    queryKey: ['procurement', 'order', locationId, orderId] as const,
+    queryFn: () => call(() => api.GET('/api/v1/procurement/locations/{locationId}/orders/{orderId}', {
+      params: { path: { locationId, orderId } } })),
+    enabled: orderId > 0,
+  })
+}
+
+export const useCreateOrder = (locationId: number) => useProcurementMutation((body: S['CreateOrderRequest']) =>
+  call(() => api.POST('/api/v1/procurement/locations/{locationId}/orders', { params: { path: { locationId } }, body })))
+
+export const useUpdateOrder = (locationId: number) =>
+  useProcurementMutation(({ id, body }: { id: number; body: S['UpdateOrderRequest'] }) =>
+    call(() => api.PUT('/api/v1/procurement/locations/{locationId}/orders/{orderId}', {
+      params: { path: { locationId, orderId: id } }, body })))
+
+export type OrderAction = 'order' | 'cancel' | 'close'
+
+export const useOrderAction = (locationId: number) =>
+  useProcurementMutation(({ id, version, action }: { id: number; version: number; action: OrderAction }) => {
+    const params = { path: { locationId, orderId: id } }
+    const body = { version }
+    if (action === 'order') return call(() => api.POST('/api/v1/procurement/locations/{locationId}/orders/{orderId}/order', { params, body }))
+    if (action === 'cancel') return call(() => api.POST('/api/v1/procurement/locations/{locationId}/orders/{orderId}/cancel', { params, body }))
+    return call(() => api.POST('/api/v1/procurement/locations/{locationId}/orders/{orderId}/close', { params, body }))
+  })
