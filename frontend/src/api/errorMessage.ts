@@ -43,6 +43,11 @@ export type ErrorMessageKey =
   | 'errors.duplicateProductCode'
   | 'errors.duplicateBarcode'
   | 'errors.barcodeNotFound'
+  | 'errors.insufficientStock' 
+  | 'errors.inventoryRulesViolated' 
+  | 'errors.secondPersonRequired' 
+  | 'errors.stockDocumentState' 
+  | 'errors.stockDocumentNotFound'
   
 const BY_CODE: Record<string, ErrorMessageKey> = {
   INVALID_CREDENTIALS: 'errors.invalidCredentials',
@@ -85,6 +90,11 @@ const BY_CODE: Record<string, ErrorMessageKey> = {
   DUPLICATE_PRODUCT_CODE: 'errors.duplicateProductCode',
   DUPLICATE_BARCODE: 'errors.duplicateBarcode',
   BARCODE_NOT_FOUND: 'errors.barcodeNotFound',
+  INSUFFICIENT_STOCK: 'errors.insufficientStock',
+  INVENTORY_RULES_VIOLATED: 'errors.inventoryRulesViolated',
+  SECOND_PERSON_REQUIRED: 'errors.secondPersonRequired',
+  STOCK_DOCUMENT_STATE: 'errors.stockDocumentState',
+  STOCK_DOCUMENT_NOT_FOUND: 'errors.stockDocumentNotFound',
 }
 
 /** Which message to show for an error: by our stable code, never by the server's English text. */

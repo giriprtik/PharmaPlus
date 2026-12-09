@@ -52,6 +52,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inventory/locations/{locationId}/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_2"];
+        put: operations["update_2"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/companies/{companyId}": {
         parameters: {
             query?: never;
@@ -108,22 +124,6 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_2"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/catalog/products/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get_2"];
         put: operations["update_3"];
         post?: never;
         delete?: never;
@@ -132,7 +132,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/catalog/manufacturers/{id}": {
+    "/api/v1/catalog/products/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -148,7 +148,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/catalog/generics/{id}": {
+    "/api/v1/catalog/manufacturers/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -164,6 +164,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/generics/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_5"];
+        put: operations["update_6"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/custom-fields/{id}": {
         parameters: {
             query?: never;
@@ -172,7 +188,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_6"];
+        put: operations["update_7"];
         post?: never;
         delete?: never;
         options?: never;
@@ -188,7 +204,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_7"];
+        put: operations["update_8"];
         post?: never;
         delete?: never;
         options?: never;
@@ -356,6 +372,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inventory/locations/{locationId}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_2"];
+        put?: never;
+        post: operations["create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/locations/{locationId}/documents/{documentId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/locations/{locationId}/documents/{documentId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/locations/{locationId}/documents/{documentId}/post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/locations/{locationId}/documents/{documentId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/companies": {
         parameters: {
             query?: never;
@@ -413,7 +509,7 @@ export interface paths {
         };
         get: operations["all"];
         put?: never;
-        post: operations["create_2"];
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -461,7 +557,7 @@ export interface paths {
         };
         get: operations["search"];
         put?: never;
-        post: operations["create_3"];
+        post: operations["create_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -509,7 +605,7 @@ export interface paths {
         };
         get: operations["search_1"];
         put?: never;
-        post: operations["create_4"];
+        post: operations["create_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -557,7 +653,7 @@ export interface paths {
         };
         get: operations["search_2"];
         put?: never;
-        post: operations["create_5"];
+        post: operations["create_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -605,7 +701,7 @@ export interface paths {
         };
         get: operations["all_1"];
         put?: never;
-        post: operations["create_6"];
+        post: operations["create_7"];
         delete?: never;
         options?: never;
         head?: never;
@@ -653,7 +749,7 @@ export interface paths {
         };
         get: operations["all_2"];
         put?: never;
-        post: operations["create_7"];
+        post: operations["create_8"];
         delete?: never;
         options?: never;
         head?: never;
@@ -780,6 +876,102 @@ export interface paths {
             cookie?: never;
         };
         get: operations["client"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["locations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/locations/{locationId}/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["stock"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/locations/{locationId}/products/{productId}/fefo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["fefo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/locations/{locationId}/products/{productId}/card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["card"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/locations/{locationId}/products/{productId}/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["batches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/locations/{locationId}/near-expiry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["nearExpiry"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1026,7 +1218,7 @@ export interface components {
             branchId?: number;
             branchName?: string;
             /** @enum {string} */
-            docType?: "SALES_INVOICE" | "SALES_RETURN" | "DELIVERY_CHALLAN" | "PURCHASE_RECEIPT" | "PURCHASE_RETURN" | "STOCK_TRANSFER" | "STOCK_ADJUSTMENT";
+            docType?: "SALES_INVOICE" | "SALES_RETURN" | "DELIVERY_CHALLAN" | "PURCHASE_RECEIPT" | "PURCHASE_RETURN" | "STOCK_TRANSFER" | "STOCK_ADJUSTMENT" | "STOCK_OPENING";
             pattern?: string;
             /** Format: int32 */
             seqWidth?: number;
@@ -1037,6 +1229,75 @@ export interface components {
             inUse?: boolean;
             /** Format: int32 */
             version?: number;
+        };
+        LineRequest: {
+            /** Format: int64 */
+            productId?: number;
+            /** Format: int64 */
+            batchId?: number;
+            batchNo?: string;
+            /** Format: date */
+            mfgDate?: string;
+            /** Format: date */
+            expiryDate?: string;
+            /** @enum {string} */
+            direction?: "IN" | "OUT";
+            qty?: number;
+            /** @enum {string} */
+            reason?: "DAMAGED" | "EXPIRED" | "LOST" | "THEFT" | "FOUND" | "COUNT_CORRECTION" | "OTHER";
+            note?: string;
+        };
+        UpdateRequest: {
+            /** Format: int32 */
+            version?: number;
+            note?: string;
+            lines?: components["schemas"]["LineRequest"][];
+        };
+        LineView: {
+            /** Format: int32 */
+            lineNo?: number;
+            /** Format: int64 */
+            productId?: number;
+            productCode?: string;
+            productName?: string;
+            /** Format: int64 */
+            batchId?: number;
+            batchNo?: string;
+            /** Format: date */
+            mfgDate?: string;
+            /** Format: date */
+            expiryDate?: string;
+            /** @enum {string} */
+            direction?: "IN" | "OUT";
+            qty?: number;
+            /** @enum {string} */
+            reason?: "DAMAGED" | "EXPIRED" | "LOST" | "THEFT" | "FOUND" | "COUNT_CORRECTION" | "OTHER";
+            note?: string;
+        };
+        StockDocumentView: {
+            /** Format: int64 */
+            id?: number;
+            /** @enum {string} */
+            type?: "OPENING" | "ADJUSTMENT";
+            docNo?: string;
+            /** @enum {string} */
+            status?: "DRAFT" | "SUBMITTED" | "POSTED" | "REJECTED" | "CANCELLED";
+            /** Format: int64 */
+            locationId?: number;
+            note?: string;
+            createdBy?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            submittedBy?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+            decidedBy?: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            rejectReason?: string;
+            /** Format: int64 */
+            version?: number;
+            lines?: components["schemas"]["LineView"][];
         };
         UpdateCompanyRequest: {
             name: string;
@@ -1361,10 +1622,25 @@ export interface components {
             /** Format: int64 */
             branchId?: number;
             /** @enum {string} */
-            docType: "SALES_INVOICE" | "SALES_RETURN" | "DELIVERY_CHALLAN" | "PURCHASE_RECEIPT" | "PURCHASE_RETURN" | "STOCK_TRANSFER" | "STOCK_ADJUSTMENT";
+            docType: "SALES_INVOICE" | "SALES_RETURN" | "DELIVERY_CHALLAN" | "PURCHASE_RECEIPT" | "PURCHASE_RETURN" | "STOCK_TRANSFER" | "STOCK_ADJUSTMENT" | "STOCK_OPENING";
             pattern: string;
             /** Format: int32 */
             seqWidth: number;
+        };
+        CreateRequest: {
+            /** @enum {string} */
+            type?: "OPENING" | "ADJUSTMENT";
+            note?: string;
+            lines?: components["schemas"]["LineRequest"][];
+        };
+        VersionRequest: {
+            /** Format: int32 */
+            version?: number;
+        };
+        RejectRequest: {
+            /** Format: int32 */
+            version?: number;
+            reason?: string;
         };
         CreateCompanyRequest: {
             code: string;
@@ -1459,6 +1735,153 @@ export interface components {
         LoginRequest: {
             username: string;
             password: string;
+        };
+        LocationOption: {
+            /** Format: int64 */
+            id?: number;
+            code?: string;
+            name?: string;
+            type?: string;
+            /** Format: int64 */
+            branchId?: number;
+            branchName?: string;
+            /** Format: int64 */
+            companyId?: number;
+            companyName?: string;
+        };
+        PageViewStockRow: {
+            items?: components["schemas"]["StockRow"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            total?: number;
+        };
+        StockRow: {
+            /** Format: int64 */
+            productId?: number;
+            productCode?: string;
+            productName?: string;
+            localName?: string;
+            baseUnitCode?: string;
+            onHand?: number;
+            available?: number;
+            /** Format: int32 */
+            batchCount?: number;
+            /** Format: date */
+            nearestExpiry?: string;
+            /** @enum {string} */
+            expiryState?: "OK" | "NEAR_EXPIRY" | "EXPIRED" | "NONE";
+        };
+        FefoLineView: {
+            /** Format: int64 */
+            batchId?: number;
+            batchNo?: string;
+            /** Format: date */
+            expiryDate?: string;
+            /** @enum {string} */
+            expiryState?: "OK" | "NEAR_EXPIRY" | "EXPIRED" | "NONE";
+            qty?: number;
+        };
+        FefoPlanView: {
+            requested?: number;
+            covered?: number;
+            complete?: boolean;
+            lines?: components["schemas"]["FefoLineView"][];
+        };
+        CardRow: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: date-time */
+            at?: string;
+            by?: string;
+            /** @enum {string} */
+            type?: "OPENING" | "RECEIPT" | "TRANSFER_IN" | "ADJUSTMENT_IN" | "ISSUE" | "TRANSFER_OUT" | "ADJUSTMENT_OUT";
+            batchNo?: string;
+            qtyIn?: number;
+            qtyOut?: number;
+            batchBalanceAfter?: number;
+            docType?: string;
+            /** Format: int64 */
+            docId?: number;
+            reason?: string;
+        };
+        PageViewCardRow: {
+            items?: components["schemas"]["CardRow"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            total?: number;
+        };
+        BatchRow: {
+            /** Format: int64 */
+            batchId?: number;
+            batchNo?: string;
+            autoNumber?: boolean;
+            /** Format: date */
+            mfgDate?: string;
+            /** Format: date */
+            expiryDate?: string;
+            /** @enum {string} */
+            expiryState?: "OK" | "NEAR_EXPIRY" | "EXPIRED" | "NONE";
+            /** @enum {string} */
+            status?: "AVAILABLE" | "QUARANTINED" | "RECALLED" | "BLOCKED";
+            onHand?: number;
+            available?: number;
+        };
+        ExpiringRow: {
+            /** Format: int64 */
+            batchId?: number;
+            batchNo?: string;
+            /** Format: date */
+            expiryDate?: string;
+            /** @enum {string} */
+            expiryState?: "OK" | "NEAR_EXPIRY" | "EXPIRED" | "NONE";
+            /** @enum {string} */
+            status?: "AVAILABLE" | "QUARANTINED" | "RECALLED" | "BLOCKED";
+            /** Format: int64 */
+            productId?: number;
+            productCode?: string;
+            productName?: string;
+            baseUnitCode?: string;
+            onHand?: number;
+        };
+        PageViewExpiringRow: {
+            items?: components["schemas"]["ExpiringRow"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            total?: number;
+        };
+        PageViewStockDocumentSummary: {
+            items?: components["schemas"]["StockDocumentSummary"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            total?: number;
+        };
+        StockDocumentSummary: {
+            /** Format: int64 */
+            id?: number;
+            /** @enum {string} */
+            type?: "OPENING" | "ADJUSTMENT";
+            docNo?: string;
+            /** @enum {string} */
+            status?: "DRAFT" | "SUBMITTED" | "POSTED" | "REJECTED" | "CANCELLED";
+            createdBy?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            submittedBy?: string;
+            decidedBy?: string;
+            /** Format: int64 */
+            version?: number;
         };
         PageViewProductSummary: {
             items?: components["schemas"]["ProductSummary"][];
@@ -1581,9 +2004,9 @@ export interface components {
             daysUntil?: number;
         };
         CsrfToken: {
-            parameterName?: string;
-            token?: string;
             headerName?: string;
+            token?: string;
+            parameterName?: string;
         };
         AuditEntryView: {
             /** Format: int64 */
@@ -1747,6 +2170,56 @@ export interface operations {
             };
         };
     };
+    get_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+                documentId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockDocumentView"];
+                };
+            };
+        };
+    };
+    update_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+                documentId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockDocumentView"];
+                };
+            };
+        };
+    };
     getCompany: {
         parameters: {
             query?: never;
@@ -1897,7 +2370,7 @@ export interface operations {
             };
         };
     };
-    update_2: {
+    update_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -1923,7 +2396,7 @@ export interface operations {
             };
         };
     };
-    get_2: {
+    get_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -1945,7 +2418,7 @@ export interface operations {
             };
         };
     };
-    update_3: {
+    update_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -1971,7 +2444,7 @@ export interface operations {
             };
         };
     };
-    get_3: {
+    get_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -1993,7 +2466,7 @@ export interface operations {
             };
         };
     };
-    update_4: {
+    update_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -2019,7 +2492,7 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    get_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -2041,7 +2514,7 @@ export interface operations {
             };
         };
     };
-    update_5: {
+    update_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -2067,7 +2540,7 @@ export interface operations {
             };
         };
     };
-    update_6: {
+    update_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -2093,7 +2566,7 @@ export interface operations {
             };
         };
     };
-    update_7: {
+    update_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -2392,6 +2865,167 @@ export interface operations {
             };
         };
     };
+    list_2: {
+        parameters: {
+            query?: {
+                type?: "OPENING" | "ADJUSTMENT";
+                status?: "DRAFT" | "SUBMITTED" | "POSTED" | "REJECTED" | "CANCELLED";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                locationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageViewStockDocumentSummary"];
+                };
+            };
+        };
+    };
+    create_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockDocumentView"];
+                };
+            };
+        };
+    };
+    submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+                documentId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockDocumentView"];
+                };
+            };
+        };
+    };
+    reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+                documentId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockDocumentView"];
+                };
+            };
+        };
+    };
+    post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+                documentId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockDocumentView"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+                documentId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StockDocumentView"];
+                };
+            };
+        };
+    };
     listCompanies: {
         parameters: {
             query?: never;
@@ -2556,7 +3190,7 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    create_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -2652,7 +3286,7 @@ export interface operations {
             };
         };
     };
-    create_3: {
+    create_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2745,7 +3379,7 @@ export interface operations {
             };
         };
     };
-    create_4: {
+    create_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -2838,7 +3472,7 @@ export interface operations {
             };
         };
     };
-    create_5: {
+    create_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -2928,7 +3562,7 @@ export interface operations {
             };
         };
     };
-    create_6: {
+    create_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -3018,7 +3652,7 @@ export interface operations {
             };
         };
     };
-    create_7: {
+    create_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -3220,6 +3854,151 @@ export interface operations {
             };
         };
     };
+    locations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LocationOption"][];
+                };
+            };
+        };
+    };
+    stock: {
+        parameters: {
+            query?: {
+                q?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                locationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageViewStockRow"];
+                };
+            };
+        };
+    };
+    fefo: {
+        parameters: {
+            query: {
+                qty: number;
+            };
+            header?: never;
+            path: {
+                locationId: number;
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FefoPlanView"];
+                };
+            };
+        };
+    };
+    card: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                locationId: number;
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageViewCardRow"];
+                };
+            };
+        };
+    };
+    batches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+                productId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BatchRow"][];
+                };
+            };
+        };
+    };
+    nearExpiry: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                locationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageViewExpiringRow"];
+                };
+            };
+        };
+    };
     lookup: {
         parameters: {
             query?: never;
@@ -3413,7 +4192,7 @@ export interface operations {
             query?: {
                 from?: string;
                 to?: string;
-                action?: "LOGIN_SUCCEEDED" | "LOGIN_FAILED" | "ACCOUNT_LOCKED" | "LOGOUT" | "PASSWORD_CHANGED" | "USER_CREATED" | "USER_PROFILE_UPDATED" | "USER_PASSWORD_RESET" | "USER_UNLOCKED" | "USER_DEACTIVATED" | "USER_ACTIVATED" | "ROLE_GRANTED" | "ROLE_REVOKED" | "OVERRIDE_APPROVED" | "OVERRIDE_REJECTED" | "OVERRIDE_USED" | "COMPANY_CREATED" | "COMPANY_UPDATED" | "BRANCH_CREATED" | "BRANCH_UPDATED" | "LOCATION_CREATED" | "LOCATION_UPDATED" | "SETTING_CHANGED" | "SETTING_RESET" | "CALENDAR_YEAR_CONFIRMED" | "DOC_SERIES_CREATED" | "DOC_SERIES_UPDATED" | "CATALOG_ENTRY_CREATED" | "CATALOG_ENTRY_UPDATED" | "CATALOG_ENTRY_ACTIVATED" | "CATALOG_ENTRY_DEACTIVATED";
+                action?: "LOGIN_SUCCEEDED" | "LOGIN_FAILED" | "ACCOUNT_LOCKED" | "LOGOUT" | "PASSWORD_CHANGED" | "USER_CREATED" | "USER_PROFILE_UPDATED" | "USER_PASSWORD_RESET" | "USER_UNLOCKED" | "USER_DEACTIVATED" | "USER_ACTIVATED" | "ROLE_GRANTED" | "ROLE_REVOKED" | "OVERRIDE_APPROVED" | "OVERRIDE_REJECTED" | "OVERRIDE_USED" | "COMPANY_CREATED" | "COMPANY_UPDATED" | "BRANCH_CREATED" | "BRANCH_UPDATED" | "LOCATION_CREATED" | "LOCATION_UPDATED" | "SETTING_CHANGED" | "SETTING_RESET" | "CALENDAR_YEAR_CONFIRMED" | "DOC_SERIES_CREATED" | "DOC_SERIES_UPDATED" | "CATALOG_ENTRY_CREATED" | "CATALOG_ENTRY_UPDATED" | "CATALOG_ENTRY_ACTIVATED" | "CATALOG_ENTRY_DEACTIVATED" | "STOCK_DOCUMENT_CREATED" | "STOCK_DOCUMENT_UPDATED" | "STOCK_DOCUMENT_SUBMITTED" | "STOCK_DOCUMENT_POSTED" | "STOCK_DOCUMENT_REJECTED" | "STOCK_DOCUMENT_CANCELLED";
                 actorId?: number;
                 entityType?: string;
                 entityId?: string;

@@ -73,3 +73,10 @@ together (adbs CSV + a PharmaPlus migration). Who owns keeping them in step?
 2. **Controlled medicines:** which classes (narcotic, psychotropic, …) and what each requires (register, prescription kept)?
 3. **Loose sales:** may strips be cut and single tablets sold at every client, or is that per client?
 4. **Kinds and tracking:** which item kinds do clients stock, and which items have no expiry date (we track batch for all)?
+## Q-INV: Stock
+1. **Near expiry:** how many months before expiry should stock be flagged (default 3)? Does it differ by product kind?
+2. **Batch numbers:** do non-medicine items (bandages, diapers) carry supplier batch numbers on bills, or is an automatic
+   number fine?
+3. **Opening stock:** will each client's opening stock come as a printed list, an Excel file, or from their old software?
+4. **Expiry meaning:** "EXP 06/2027" — usable until 30 June 2027 (our default), or until the start of June?
+   Some pharmacies stop selling a month before; should that be a rule or just the near-expiry warning?

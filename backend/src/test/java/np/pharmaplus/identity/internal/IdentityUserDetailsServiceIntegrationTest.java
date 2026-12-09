@@ -49,8 +49,8 @@ class IdentityUserDetailsServiceIntegrationTest extends AbstractIntegrationTest 
         PharmaUserPrincipal p = load(user.getUsername());
 
         assertThat(p.getAuthorities()).extracting(GrantedAuthority::getAuthority)
-                .containsExactlyInAnyOrder("organization.read", "organization.location.manage", "identity.user.read",
-                "sales.override", "catalog.read");
+                .containsExactlyInAnyOrder("organization.read", "organization.location.manage", "identity.user.read", "sales.override", "catalog.read",
+                                            "inventory.read", "inventory.adjust");
         assertThat(p.scopesFor("organization.read"))
                 .containsExactlyInAnyOrder(AccessScope.global(), AccessScope.company(companyId));
         assertThat(p.scopesFor("organization.location.manage")).containsExactly(AccessScope.company(companyId));

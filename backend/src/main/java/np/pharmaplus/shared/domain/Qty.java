@@ -51,6 +51,7 @@ public record Qty(BigDecimal value) implements Comparable<Qty> {
     public boolean isZero()                 { return value.signum() == 0; }
     public boolean isGreaterThan(Qty other) { return compareTo(other) > 0; }
     public boolean isLessThan(Qty other)    { return compareTo(other) < 0; }
+    public boolean isPositive() { return value.signum() > 0; }
 
     @Override
     public int compareTo(Qty other) { return value.compareTo(other.value); }

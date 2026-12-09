@@ -84,6 +84,9 @@ F-FE9, a polish pass on the catalogue screens (layout, empty states, Nepali labe
 - **F78:** search/filter products by custom field value (decide indexing once real fields exist).
 - **F79:** guided "rename option" flow for SELECT custom fields that rewrites stored values in one audited step.
 - **F-FE9:** catalogue screens polish (layout, empty states, Nepali labels) once Step 8's function is complete.
+F80, an Excel/CSV import for opening stock (ADR-021 S11).
+F81, location lookup through organization.api (with an active check) instead of the inventory service's SQL count.
+F65: "Five copies of principal/scope AuthorizationManager helpers (organization, platform, catalog, inventory) plus SearchText duplicated in inventory; move both to shared/identity.api right after Step 9."
 
 ## Business questions
 ### Open
@@ -165,3 +168,15 @@ F-FE9, a polish pass on the catalogue screens (layout, empty states, Nepali labe
 | F55 | Write login success, failure and lock events to `audit_log`; then remove `AppUser.recordFailedLogin` duplication | Step 7, File 4b (`LOGIN_SUCCEEDED` / `LOGIN_FAILED`; `ACCOUNT_LOCKED` → F68) |
 | F56 | Admin "unlock user" + view lock status in user management | Step 6, File 5 (unlock + lock status in user admin) |
 | — | `backend/target/` was tracked by git → removed, `.gitignore` updated | Step 7, File 4b |
+F65 (helpers and SearchText: do this next)
+F80 (Excel import of opening stock)
+F81 (location check through the organization API)
+F82 (opening window race)
+F83 (inventory product lookup without catalog.read)
+F84 (zero-balance batches in the adjustment picker)
+the deployment note about application-local.yml
+
+
+In follow-ups.md, add F82:
+The opening window check counts ledger rows, so a sale committing at the same moment can slip past it. That's acceptable, because opening is a one-time setup step. If it ever matters, take a location app lock.
+Product and batch names in document views come in File 7 (read join, S13).
