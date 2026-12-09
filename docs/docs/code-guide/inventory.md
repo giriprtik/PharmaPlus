@@ -70,3 +70,13 @@ A reject needs a second person and a reason; to withdraw your own submission, ca
 Location picker (GET /api/v1/inventory/locations: only what inventory.read covers; remembered per browser, server re-checks),
 Stock tab (search, on hand/available, nearest expiry tag), Near expiry tab (expired red, near amber),
 product drawer: batches in FEFO order + stock card (Nepal time).
+
+## Stock documents screens (Step 9, File 7b) — /stock/documents, /stock/{locationId}/documents/{id}
+List per location (All / Awaiting approval / Drafts, type filter; own submissions tagged "needs another person").
+Detail: header, lines (product names via read join, S13), actions by status — DRAFT: submit (ADJ) / post (OPN) / cancel;
+SUBMITTED: approve+post or reject (with reason) for anyone but the submitter, cancel; final: read only.
+Buttons are hints; the server enforces four eyes, status, version and location scope. Problems show per line (details.lines).
+
+Editor (7c): /stock/{loc}/documents/new?type=OPENING|ADJUSTMENT and /{id}/edit (drafts only; inventory.adjust).
+Opening lines: product, batch no (blank = auto for non-medicines), mfg/expiry, qty. Adjustment lines: product → batch in stock here,
+direction, reason filtered by direction (S16), note, qty. Save = draft only (PUT with version); stock moves on post/approve.

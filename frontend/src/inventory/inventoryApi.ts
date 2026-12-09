@@ -92,11 +92,12 @@ export function useStockDocuments(locationId: number | undefined, f: DocumentFil
 }
 
 export function useStockDocument(locationId: number, documentId: number) {
-  return useQuery({
-    queryKey: documentKey(locationId, documentId),
-    queryFn: () => call(() => api.GET('/api/v1/inventory/locations/{locationId}/documents/{documentId}', {
-      params: { path: { locationId, documentId } } })),
-  })
+    return useQuery({
+      queryKey: documentKey(locationId, documentId),
+      queryFn: () => call(() => api.GET('/api/v1/inventory/locations/{locationId}/documents/{documentId}', {
+        params: { path: { locationId, documentId } } })),
+      enabled: documentId > 0,
+    })
 }
 
 export interface Versioned { id: number; version: number }
@@ -117,3 +118,19 @@ export const useCancelDocument = (loc: number) => useLocationMutation(loc, ({ id
   call(() => api.POST('/api/v1/inventory/locations/{locationId}/documents/{documentId}/cancel', { params: at(loc, id), body: { version } })))
 export const useRejectDocument = (loc: number) => useLocationMutation(loc, ({ id, version, reason }: Versioned & { reason: string }) =>
   call(() => api.POST('/api/v1/inventory/locations/{locationId}/documents/{documentId}/reject', { params: at(loc, id), body: { version, reason } })))
+
+export type DocumentLine = NonNullable<StockDocumentView['lines']>[number]
+export type Direction = NonNullable<DocumentLine['direction']>
+export type AdjustmentReason = NonNullable<DocumentLine['reason']>
+export type LineRequest = S['LineRequest']
+
+export const useCreateDocument = (loc: number) => useLocationMutation(loc, (body: S['CreateRequest']) =>
+  call(() => api.POST('/api/v1/inventory/locations/{locationId}/documents', { params: { path: { locationId: loc } }, body })))
+export const useUpdateDocument = (loc: number) => useLocationMutation(loc, ({ id, body }: { id: number; body: S['UpdateRequest'] }) =>
+  call(() => api.PUT('/api/v1/inventory/locations/{locationId}/documents/{documentId}', { params: at(loc, id), body })))
+
+/** S16: which reasons fit which direction. */
+export const REASONS_BY_DIRECTION: Record<Direction, AdjustmentReason[]> = {
+  OUT: ['DAMAGED', 'EXPIRED', 'LOST', 'THEFT', 'COUNT_CORRECTION', 'OTHER'],
+  IN: ['FOUND', 'COUNT_CORRECTION', 'OTHER'],
+}

@@ -71,6 +71,9 @@ export function StockDocumentPage() {
 
       {canAdjust ? (
         <Space style={{ marginTop: 16 }} wrap>
+          {d.status === 'DRAFT' ? (
+            <Link to={`/stock/${locationId}/documents/${d.id}/edit`}><Button>{t('inventory.documents.editor.edit')}</Button></Link>
+          ) : null}
           {d.status === 'DRAFT' && d.type === 'ADJUSTMENT' ? (
             <Button type="primary" loading={submit.isPending} disabled={busy} onClick={() => run(submit, v)}>
               {t('inventory.documents.actions.submit')}</Button>) : null}

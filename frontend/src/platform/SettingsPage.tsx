@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { errorMessageKey } from '../api/errorMessage'
 import type { components } from '../api/schema'
 import { PageTitle } from '../components/PageTitle'
-import { settingId } from './settingLabels'
+import { type SettingId, settingId } from './settingLabels'
 import { useResetSetting, useSettings, useUpdateSetting } from './settingsApi'
 
 type SettingView = components['schemas']['SettingView']
@@ -116,14 +116,15 @@ function EditSettingModal({ setting, onClose }: { setting: SettingView | null; o
                    rules={[{ required: true, message: t('org.validation.required') }]}>
           <InputNumber autoFocus min={Number(setting.min)} max={Number(setting.max)} precision={decimals}
                        step={decimals ? 0.5 : 1} style={{ width: 200 }}
-                       addonAfter={settingIdUnit(setting, t)} />
+                       addonAfter={unitKey(setting) ? t(unitKey(setting)!) : undefined} />
         </Form.Item>
       </Form>
     </Modal>
   )
 }
 
-function settingIdUnit(s: SettingView, t: ReturnType<typeof useTranslation>['t']) {
+/** The i18n key of a setting's unit (the caller translates: passing `t` around forces a deep key-type check). */
+function unitKey(s: SettingView): `settings.items.${SettingId}.unit` | undefined {
   const id = settingId(s.key)
-  return id ? t(`settings.items.${id}.unit`) : undefined
+  return id ? `settings.items.${id}.unit` : undefined
 }

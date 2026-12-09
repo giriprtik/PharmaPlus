@@ -1,8 +1,9 @@
-import { Alert, Card, Empty, Segmented, Select, Space, Spin, Table, Tag, type TableColumnsType } from 'antd'
+import { Alert, Button, Card, Empty, Segmented, Select, Space, Spin, Table, Tag, type TableColumnsType } from 'antd'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { errorMessageKey } from '../api/errorMessage'
+import { can, Permission } from '../auth/permissions'
 import { useMe } from '../auth/useAuth'
 import { useCurrentLocation } from './currentLocation'
 import { DocumentStatusTag } from './DocumentStatusTag'
@@ -22,6 +23,9 @@ export function StockDocumentsPage() {
   const [page, setPage] = useState(0)
   const status = view === 'awaiting' ? 'SUBMITTED' : view === 'drafts' ? 'DRAFT' : undefined
   const docs = useStockDocuments(locationId, { type, status }, page)
+
+  const navigate = useNavigate()
+  const canAdjust = me ? can(me, Permission.INVENTORY_ADJUST) : false
 
   if (locations.isLoading) return <Spin />
   if (locations.error) return <Alert type="error" showIcon message={t(errorMessageKey(locations.error))} />
@@ -57,6 +61,12 @@ export function StockDocumentsPage() {
             { value: 'OPENING', label: t('inventory.documents.type.OPENING') },
             { value: 'ADJUSTMENT', label: t('inventory.documents.type.ADJUSTMENT') },
           ]} />
+        {canAdjust ? (
+          <>
+            <Button onClick={() => navigate(`/stock/${locationId}/documents/new?type=OPENING`)}>{t('inventory.documents.new.OPENING')}</Button>
+            <Button type="primary" onClick={() => navigate(`/stock/${locationId}/documents/new?type=ADJUSTMENT`)}>{t('inventory.documents.new.ADJUSTMENT')}</Button>
+          </>
+        ) : null}
       </Space>
       {docs.error ? <Alert type="error" showIcon style={{ marginBottom: 16 }} message={t(errorMessageKey(docs.error))} /> : null}
       <Table rowKey="id" columns={columns} dataSource={docs.data?.items ?? []} loading={docs.isFetching}
