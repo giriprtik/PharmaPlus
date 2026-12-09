@@ -8,6 +8,7 @@ import jakarta.persistence.Table;
 import np.pharmaplus.inventory.api.BatchStatus;
 import np.pharmaplus.shared.domain.BaseEntity;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
@@ -31,6 +32,19 @@ class Batch extends BaseEntity {
 
     @Enumerated(EnumType.STRING) @Column(name = "status", nullable = false, length = 20)
     private BatchStatus status = BatchStatus.AVAILABLE;
+
+    @Column(name = "unit_cost", precision = 19, scale = 4)
+    private BigDecimal unitCost;
+
+    @Column(name = "mrp", precision = 19, scale = 4)
+    private BigDecimal mrp;
+
+    /** P5: only DefaultStockService, under the product lock. */
+    void revalue(BigDecimal unitCost) { this.unitCost = unitCost; }
+    void setMrp(BigDecimal mrp) { this.mrp = mrp; }
+
+    BigDecimal getUnitCost() { return unitCost; }
+    BigDecimal getMrp() { return mrp; }
 
     protected Batch() {}
 

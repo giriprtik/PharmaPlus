@@ -2,6 +2,7 @@ package np.pharmaplus.inventory.api;
 
 import np.pharmaplus.shared.domain.Qty;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /** Inputs and results of StockService. All quantities in base units. */
@@ -25,4 +26,7 @@ public final class StockCommands {
     public record Result(long batchId, String batchNo, Qty balanceAfter) {}
 
     public record TransferResult(long batchId, Qty fromBalanceAfter, Qty toBalanceAfter) {}
+
+    /** ADR-022 P5. Per BASE unit, 4 decimals. unitCost: landed cost without recoverable VAT. mrp: label price. Null = unknown. */
+    public record Valuation(BigDecimal unitCost, BigDecimal mrp) {}
 }

@@ -38,10 +38,12 @@ class StockLedgerEntry extends BaseEntity {
     @Column(name = "doc_line_id") private Long docLineId;
     @Nationalized @Column(name = "reason", length = 200) private String reason;
 
+    @Column(name = "unit_cost", precision = 19, scale = 4) private BigDecimal unitCost;
+
     protected StockLedgerEntry() {}
 
     StockLedgerEntry(StockBalance balance, MovementType type, Qty qty, Qty balanceAfter,
-                     String docType, Long docId, Long docLineId, String reason) {
+                     String docType, Long docId, Long docLineId, String reason, BigDecimal unitCost) {
         if (!qty.isPositive()) throw new IllegalArgumentException("A movement needs a positive quantity");
         this.locationId = balance.getLocationId();
         this.batchId = balance.getBatchId();
@@ -54,6 +56,7 @@ class StockLedgerEntry extends BaseEntity {
         this.docId = docId;
         this.docLineId = docLineId;
         this.reason = reason;
+        this.unitCost = unitCost;
     }
 
     Long getLocationId() { return locationId; }
@@ -67,4 +70,5 @@ class StockLedgerEntry extends BaseEntity {
     Long getDocId() { return docId; }
     Long getDocLineId() { return docLineId; }
     String getReason() { return reason; }
+    BigDecimal getUnitCost() { return unitCost; }
 }
