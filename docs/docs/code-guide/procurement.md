@@ -28,3 +28,5 @@ Screens (File 6): /purchase-orders list per location; editor (supplier search, p
 Screens (File 7): /goods-receipts list; editor standalone or against an open PO (picks supplier, pre-fills outstanding
 lines: paid first, rest free; product/pack locked to the order line) + bill no./date, batch, mfg/expiry, MRP per pack;
 detail with Post (confirm) / Cancel for drafts; posted shows unit cost per base unit. PO detail has "Receive goods".
+
+"Built in Step 10: suppliers, purchase orders, goods receipts (stock in with cost/MRP). Not yet: purchase returns, payables."

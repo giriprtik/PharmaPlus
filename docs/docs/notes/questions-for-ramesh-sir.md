@@ -85,3 +85,9 @@ together (adbs CSV + a PharmaPlus migration). Who owns keeping them in step?
 Is VAT on free goods really nil? Some suppliers invoice it.
 The paisa rounding rule on bills.
 Whether one supplier invoice may be split across several GRNs, which would affect the uniqueness rule.
+
+MRP rules for selling prices;
+VAT on free goods;
+paisa rounding on bills;
+one supplier invoice split across several GRNs;
+suppliers without a PAN.
