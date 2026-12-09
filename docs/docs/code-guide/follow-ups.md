@@ -168,3 +168,8 @@ F65: "Five copies of principal/scope AuthorizationManager helpers (organization,
 | F55 | Write login success, failure and lock events to `audit_log`; then remove `AppUser.recordFailedLogin` duplication | Step 7, File 4b (`LOGIN_SUCCEEDED` / `LOGIN_FAILED`; `ACCOUNT_LOCKED` → F68) |
 | F56 | Admin "unlock user" + view lock status in user management | Step 6, File 5 (unlock + lock status in user admin) |
 | — | `backend/target/` was tracked by git → removed, `.gitignore` updated | Step 7, File 4b |
+
+
+In follow-ups.md, add F82:
+The opening window check counts ledger rows, so a sale committing at the same moment can slip past it. That's acceptable, because opening is a one-time setup step. If it ever matters, take a location app lock.
+Product and batch names in document views come in File 7 (read join, S13).

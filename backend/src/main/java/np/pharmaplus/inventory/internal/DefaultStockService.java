@@ -24,6 +24,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -125,6 +126,14 @@ class DefaultStockService implements StockService {
             balances.save(balance);
             append(balance, ISSUE, taken, after, doc, reason);
             return taken;
+        }
+
+    /**
+     * For multi-line documents: take every product lock first, in id order, so two documents touching the same products
+     * can't deadlock (S5). receive() takes the same lock again; sp_getapplock is re-entrant within a transaction.
+     */
+        void lockProducts(Collection<Long> productIds) {
+            productIds.stream().distinct().sorted().forEach(this::lockProductStock);
         }
 
     @Override

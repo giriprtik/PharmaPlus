@@ -59,3 +59,9 @@ Tests: `FefoIntegrationTest` (order and split, skips, all-or-nothing, plan + nea
   GLOBAL, its company, its branch, or the location itself. Unknown location → 403 (no id probing). Other /inventory URLs denied.
 - Read models join product/unit for names (ADR-021 S13); writes never touch other modules' tables.
 Tests: `InventoryApiIntegrationTest` (sums, FEFO order, near expiry incl. expired, card, plan, scope matrix, bad qty).
+
+In inventory.md, under "Stock documents", add the endpoint table above, plus these notes:
+Posting locks all products in id order, then applies lines grouped by product, inbound first.
+A failed posting rolls everything back, including the document number.
+A document id is only reachable through its own location (404 otherwise).
+A reject needs a second person and a reason; to withdraw your own submission, cancel it.

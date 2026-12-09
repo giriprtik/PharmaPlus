@@ -30,6 +30,7 @@ class InventoryAccessRules implements HttpAuthorizationRules {
     private static final String INVENTORY = "/api/v1/inventory";
     private static final String LOCATION = INVENTORY + "/locations/{locationId}";
     private static final String PRODUCT = LOCATION + "/products/{productId}";
+    private static final String DOCUMENTS = LOCATION + "/documents";
 
     private final OrganizationHierarchy hierarchy;
 
@@ -42,6 +43,9 @@ class InventoryAccessRules implements HttpAuthorizationRules {
         rules
             .requestMatchers(HttpMethod.GET, LOCATION + "/stock", LOCATION + "/near-expiry",
                     PRODUCT + "/batches", PRODUCT + "/card", PRODUCT + "/fefo").access(atLocation(READ, Mode.READ))
+            .requestMatchers(HttpMethod.GET, DOCUMENTS, DOCUMENTS + "/{documentId}").access(atLocation(READ, Mode.READ))
+            .requestMatchers(HttpMethod.POST, DOCUMENTS, DOCUMENTS + "/{documentId}/*").access(atLocation(ADJUST, Mode.MANAGE))
+            .requestMatchers(HttpMethod.PUT, DOCUMENTS + "/{documentId}").access(atLocation(ADJUST, Mode.MANAGE))
             .requestMatchers(INVENTORY, INVENTORY + "/**").denyAll();       // closed until a rule exists
     }
 

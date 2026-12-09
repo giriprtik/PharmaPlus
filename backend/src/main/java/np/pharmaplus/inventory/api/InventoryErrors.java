@@ -11,7 +11,13 @@ public enum InventoryErrors implements ErrorCode {
     INSUFFICIENT_STOCK(HttpStatus.CONFLICT),
     /** Details: "field" (productId, locationId, batchId). */
     REFERENCE_NOT_FOUND(HttpStatus.UNPROCESSABLE_CONTENT),
-    BATCH_NOT_FOUND(HttpStatus.NOT_FOUND);
+    BATCH_NOT_FOUND(HttpStatus.NOT_FOUND),
+    /** No such document at this location. */
+    STOCK_DOCUMENT_NOT_FOUND(HttpStatus.NOT_FOUND),
+    /** The document's status doesn't allow that action. Details: status, target. */
+    STOCK_DOCUMENT_STATE(HttpStatus.CONFLICT),
+    /** Four eyes (S15): the submitter can't post or reject their own adjustment. */
+    SECOND_PERSON_REQUIRED(HttpStatus.FORBIDDEN);
 
     private final HttpStatus status;
 
