@@ -46,3 +46,16 @@ concurrent first receipt of a batch).
 - Same lock order for every caller (no deadlocks). Step 10 (POS): plan to show the batch, issue on payment, re-plan on
   INSUFFICIENT_STOCK.
 Tests: `FefoIntegrationTest` (order and split, skips, all-or-nothing, plan + near expiry, no-expiry FIFO, 10-thread race).
+
+## Stock API (Step 9, File 5) — `/api/v1/inventory/locations/{locationId}`
+| GET | Returns |
+| --- | --- |
+| `/stock?q=&page=&size=` | per product in stock: on hand, available, batch count, nearest expiry + state (by name) |
+| `/products/{id}/batches` | batches with stock, FEFO order |
+| `/near-expiry?page=&size=` | expired + near-expiry batches with stock, soonest first |
+| `/products/{id}/card?page=&size=` | ledger rows newest first (at, by, type, batch, in/out, batch balance after, doc, reason) |
+| `/products/{id}/fefo?qty=` | FEFO plan (read only) |
+- Access: `inventory.read` must cover **that location** (`OrganizationHierarchy.targetOf` + `ScopeAccess.covers`, READ):
+  GLOBAL, its company, its branch, or the location itself. Unknown location → 403 (no id probing). Other /inventory URLs denied.
+- Read models join product/unit for names (ADR-021 S13); writes never touch other modules' tables.
+Tests: `InventoryApiIntegrationTest` (sums, FEFO order, near expiry incl. expired, card, plan, scope matrix, bad qty).

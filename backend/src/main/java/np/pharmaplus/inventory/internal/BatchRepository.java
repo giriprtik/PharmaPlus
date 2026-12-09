@@ -20,7 +20,7 @@ interface BatchRepository extends Repository<Batch, Long> {
 
     /** Counts today's automatic numbers for the product and locks that range, so concurrent receipts get distinct numbers. */
     @Query(value = """
-            SELECT COUNT(*) FROM dbo.batch WITH (UPDLOCK, HOLDLOCK)
-            WHERE product_id = :productId AND batch_no LIKE :prefix + '%'""", nativeQuery = true)
+        SELECT COUNT(*) FROM dbo.batch
+        WHERE product_id = :productId AND batch_no LIKE :prefix + '%'""", nativeQuery = true)
     long lockCountWithPrefix(@Param("productId") long productId, @Param("prefix") String prefix);
 }

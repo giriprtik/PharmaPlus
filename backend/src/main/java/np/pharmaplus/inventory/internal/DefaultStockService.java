@@ -14,6 +14,8 @@ import np.pharmaplus.inventory.api.StockCommands.TransferResult;
 import np.pharmaplus.inventory.api.StockService;
 import np.pharmaplus.shared.domain.Qty;
 import np.pharmaplus.shared.error.BusinessException;
+
+import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,6 +71,7 @@ class DefaultStockService implements StockService {
         if (c.qty() == null || c.qty().isZero()) violations.add(QTY_REQUIRED);
         ProductFacts product = catalog.facts(c.productId()).orElseThrow(() -> missing("productId"));
         requireLocation(c.locationId());
+        lockProductStock(c.productId());
         if (!product.active()) violations.add(PRODUCT_INACTIVE);
 
         String batchNo = BatchRules.normalizeBatchNo(c.batchNo());
@@ -129,9 +132,13 @@ class DefaultStockService implements StockService {
         List<String> violations = new ArrayList<>();
         if (c.qty() == null || c.qty().isZero()) violations.add(QTY_REQUIRED);
         if (c.fromLocationId() == c.toLocationId()) violations.add(SAME_LOCATION);
-        Batch batch = loadBatch(c.batchId());
         requireLocation(c.fromLocationId());
         requireLocation(c.toLocationId());
+
+        // Product lock FIRST, before any row lock (S5). Plain read: a batch's product never changes.
+        // Unknown batch → no lock here; loadBatch below throws BATCH_NOT_FOUND as before.
+        batches.findById(c.batchId()).ifPresent(b -> lockProductStock(b.getProductId()));
+        Batch batch = loadBatch(c.batchId());
         reject(violations);
 
         // Lock both rows in a fixed order (location id), so two opposite transfers can't deadlock (S5).
@@ -149,6 +156,23 @@ class DefaultStockService implements StockService {
         append(from, TRANSFER_OUT, c.qty(), fromAfter, c.doc(), c.reason());
         append(to, TRANSFER_IN, c.qty(), toAfter, c.doc(), c.reason());
         return new TransferResult(batch.getId(), fromAfter, toAfter);
+    }
+
+    /**
+     * Serializes every movement that may INSERT a batch or balance row for this product (ADR-021 S5). Taken first,
+     * before any row lock. Key-range locks (HOLDLOCK on a missing key) followed by inserts into that range deadlock
+     * between two first receipts. Issues never insert, so they don't take it. Released at commit/rollback.
+     */
+    private void lockProductStock(long productId) {
+        Integer rc = jdbc.queryForObject("""
+                SET NOCOUNT ON;
+                DECLARE @rc INT;
+                EXEC @rc = sp_getapplock @Resource = ?, @LockMode = 'Exclusive', @LockOwner = 'Transaction',
+                                         @LockTimeout = 10000;
+                SELECT @rc;""", Integer.class, "inventory.product:" + productId);
+        if (rc == null || rc < 0) {
+            throw new CannotAcquireLockException("Could not lock stock for product " + productId);
+        }
     }
 
     // ---- internals ----

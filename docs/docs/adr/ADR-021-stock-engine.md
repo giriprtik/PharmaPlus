@@ -32,8 +32,26 @@ numbers and expiry dates, but also bandages and diapers that often have neither.
 - **S11 Opening stock** is entered on a screen (OPENING movements); Excel import is a follow-up.
 - **S12 Permissions.** `inventory.read` (stock on hand, stock card; incl. cashiers) and `inventory.adjust` (opening
   stock, adjustments), checked against the **location's** company scope.
+  - **S13 Read models may join.** Stock list queries (read only) join `product`/`unit_of_measure` for names and units.
+  Writes never touch another module's tables; they go through its API (e.g. `ProductCatalog`).
+  - **S14 Stock documents.** Opening stock and adjustments are documents (`stock_document` + lines) at one location.
+  Stock moves only when a document is POSTED, in one transaction, all lines or none.
+  Statuses: DRAFT → SUBMITTED → POSTED | REJECTED; DRAFT/SUBMITTED → CANCELLED. Never deleted.
+- **S15 Four eyes.** Every ADJUSTMENT (in or out) is posted by a different user than the one who submitted it,
+  both holding `inventory.adjust` (MANAGE) at the location. Enforced in code and by a DB CHECK.
+  OPENING posts directly (one person). No value threshold yet: costs arrive with procurement (S10).
+- **S16 Reasons.** DAMAGED, EXPIRED, LOST, THEFT (out only); FOUND (in only); COUNT_CORRECTION, OTHER (either).
+  OTHER needs a note. Opening lines have no reason.
+- **S17 Opening window.** OPENING may post only while the location has no non-OPENING ledger rows.
+  Numbers: `shared.numbering` series OPN / ADJ per company; ADJ numbered at submit, OPN at post.
+- Typed batch numbers may not start with `AUTO-` for a batch that doesn't exist yet (would collide with S7).
 
 ## Consequences
 - Reports and audits read the ledger; nothing is lost when a balance is wrong, because it can be rebuilt.
 - Every later module (procurement, POS, hospital) moves stock only through `StockService` — never by writing tables.
 - A deleted or edited ledger row is impossible for the application login.
+
+    Movements that may insert a batch or balance row (receive, transfer) first take
+  `sp_getapplock('inventory.product:{productId}', Exclusive, Transaction)`, then row locks in location order.
+  Issues don't (they never insert). Reason: HOLDLOCK on a missing key + insert into that range deadlocks between two
+  first receipts (found by the concurrent tests). Auto batch numbering is a plain count under this lock.

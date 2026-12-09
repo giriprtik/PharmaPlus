@@ -86,6 +86,7 @@ F-FE9, a polish pass on the catalogue screens (layout, empty states, Nepali labe
 - **F-FE9:** catalogue screens polish (layout, empty states, Nepali labels) once Step 8's function is complete.
 F80, an Excel/CSV import for opening stock (ADR-021 S11).
 F81, location lookup through organization.api (with an active check) instead of the inventory service's SQL count.
+F65: "Five copies of principal/scope AuthorizationManager helpers (organization, platform, catalog, inventory) plus SearchText duplicated in inventory; move both to shared/identity.api right after Step 9."
 
 ## Business questions
 ### Open
