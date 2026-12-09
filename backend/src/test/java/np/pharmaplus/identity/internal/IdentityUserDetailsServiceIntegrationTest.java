@@ -50,7 +50,7 @@ class IdentityUserDetailsServiceIntegrationTest extends AbstractIntegrationTest 
 
         assertThat(p.getAuthorities()).extracting(GrantedAuthority::getAuthority)
                 .containsExactlyInAnyOrder("organization.read", "organization.location.manage", "identity.user.read",
-                        "sales.override");   // added to BRANCH_MANAGER by V006
+                "sales.override", "catalog.read");
         assertThat(p.scopesFor("organization.read"))
                 .containsExactlyInAnyOrder(AccessScope.global(), AccessScope.company(companyId));
         assertThat(p.scopesFor("organization.location.manage")).containsExactly(AccessScope.company(companyId));

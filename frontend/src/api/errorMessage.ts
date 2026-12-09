@@ -33,7 +33,17 @@ export type ErrorMessageKey =
   | 'errors.invalidPattern'
   | 'errors.seriesInUse'
   | 'errors.duplicateSeries'
-
+  | 'errors.duplicateName'
+  | 'errors.invalidCode'
+  | 'errors.catalogEntryNotFound'
+  | 'errors.referenceNotFound'
+  | 'errors.categoryTreeInvalid'
+  | 'errors.customFieldDefinitionInvalid'
+  | 'errors.productRulesViolated'
+  | 'errors.duplicateProductCode'
+  | 'errors.duplicateBarcode'
+  | 'errors.barcodeNotFound'
+  
 const BY_CODE: Record<string, ErrorMessageKey> = {
   INVALID_CREDENTIALS: 'errors.invalidCredentials',
   NETWORK_ERROR: 'errors.network',
@@ -65,6 +75,16 @@ const BY_CODE: Record<string, ErrorMessageKey> = {
   INVALID_PATTERN: 'errors.invalidPattern',
   SERIES_IN_USE: 'errors.seriesInUse',
   DUPLICATE_SERIES: 'errors.duplicateSeries',
+  DUPLICATE_NAME: 'errors.duplicateName',
+  INVALID_CODE: 'errors.invalidCode',
+  CATALOG_ENTRY_NOT_FOUND: 'errors.catalogEntryNotFound',
+  REFERENCE_NOT_FOUND: 'errors.referenceNotFound',
+  CATEGORY_TREE_INVALID: 'errors.categoryTreeInvalid',
+  CUSTOM_FIELD_DEFINITION_INVALID: 'errors.customFieldDefinitionInvalid',
+  PRODUCT_RULES_VIOLATED: 'errors.productRulesViolated',
+  DUPLICATE_PRODUCT_CODE: 'errors.duplicateProductCode',
+  DUPLICATE_BARCODE: 'errors.duplicateBarcode',
+  BARCODE_NOT_FOUND: 'errors.barcodeNotFound',
 }
 
 /** Which message to show for an error: by our stable code, never by the server's English text. */

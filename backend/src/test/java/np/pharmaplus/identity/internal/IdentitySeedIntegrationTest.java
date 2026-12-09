@@ -40,8 +40,8 @@ class IdentitySeedIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void cashierOnlyReadsOrganization_untilPosPermissionsArrive() {
-        assertThat(permissionsOf("CASHIER")).containsExactly("organization.read");
+    void cashierReadsOrganizationAndCatalogue_untilPosPermissionsArrive() {
+        assertThat(permissionsOf("CASHIER")).containsExactly("catalog.read", "organization.read");
     }
 
     @Test

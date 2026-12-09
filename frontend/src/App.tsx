@@ -21,6 +21,9 @@ const SettingsPage = lazy(() => import('./platform/SettingsPage').then((m) => ({
 const AuditPage = lazy(() => import('./platform/AuditPage').then((m) => ({ default: m.AuditPage })))
 const CalendarPage = lazy(() => import('./platform/CalendarPage').then((m) => ({ default: m.CalendarPage })))
 const NumberingPage = lazy(() => import('./platform/NumberingPage').then((m) => ({ default: m.NumberingPage })))
+const CatalogSetupPage = lazy(() => import('./catalog/CatalogSetupPage').then((m) => ({ default: m.CatalogSetupPage })))
+const ProductsPage = lazy(() => import('./catalog/ProductsPage').then((m) => ({ default: m.ProductsPage })))
+const ProductEditPage = lazy(() => import('./catalog/ProductEditPage').then((m) => ({ default: m.ProductEditPage })))
 
 
 /**
@@ -115,6 +118,17 @@ export default function App() {
           }
       />
 
+      <Route
+          path="catalog"
+          element={
+            <RequirePermission permission={Permission.CATALOG_READ}>
+              <CatalogSetupPage />
+            </RequirePermission>
+          }
+      />
+      <Route path="products" element={<RequirePermission permission={Permission.CATALOG_READ}><ProductsPage /></RequirePermission>} />
+      <Route path="products/new" element={<RequirePermission permission={Permission.CATALOG_MANAGE}><ProductEditPage /></RequirePermission>} />
+      <Route path="products/:id" element={<RequirePermission permission={Permission.CATALOG_READ}><ProductEditPage /></RequirePermission>} />
       <Route
           path="numbering"
           element={
