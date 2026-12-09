@@ -54,3 +54,13 @@ export function parentOptions(tree: CategoryNode[], moving?: CategoryNode): Pare
   })
   return tree.map(map)
 }
+
+export type CategoryOption = { value: number; title: string; disabled: boolean; children?: CategoryOption[] }
+
+/** Categories a product can be put in: any active one, at any level, plus the one it already has (C16). */
+export function categoryOptions(tree: CategoryNode[], keep?: number): CategoryOption[] {
+  const map = (n: CategoryNode): CategoryOption => ({
+    value: n.id!, title: n.name ?? '', disabled: !n.active && n.id !== keep, children: n.children?.map(map),
+  })
+  return tree.map(map)
+}
