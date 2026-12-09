@@ -175,6 +175,8 @@ F82 (opening window race)
 F83 (inventory product lookup without catalog.read)
 F84 (zero-balance batches in the adjustment picker)
 the deployment note about application-local.yml
+F85: unit cost on opening-stock lines, so opening stock has a value.
+F86: move page / checkVersion / saveChecked from catalogue MasterSupport and SupplierService into shared.persistence.
 
 
 In follow-ups.md, add F82:
