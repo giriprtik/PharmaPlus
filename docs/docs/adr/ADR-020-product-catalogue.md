@@ -47,3 +47,5 @@ The definition is shared like the catalogue (catalog.manage). Its code and type 
 Values travel with the product aggregate as customFields: {CODE: value}, validated together with the other rules (C19). A blank value means "no value".
 Required applies only while the field is active. Adding a required field later means an old product must be given a value at its next edit, and the UI will show the missing field.
 Inactive fields' values are kept. They aren't in the request, but they aren't deleted either. Reactivating a field brings its values back.
+
+**Status:** Accepted (Step 8, Dec 2026). Decisions C1–C20 are implemented and tested.
