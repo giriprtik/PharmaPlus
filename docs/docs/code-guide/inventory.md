@@ -8,3 +8,17 @@
 - Permissions: `inventory.read` (incl. cashiers), `inventory.adjust` (branch manager and up), by the location's company.
 - Setting `inventory.near-expiry-months` (1–12, default 3, client-visible).
 Tests: `InventorySchemaIntegrationTest`.
+
+## Domain (Step 9, File 2)
+- `Qty` (shared kernel, earlier step): base units, never negative, at most 3 decimals (validation), stored as
+  DECIMAL(19,4); never rounds silently. Direction lives in the movement type. Pack conversion: `qty.times(packBaseQty)`.
+  - Enums (`inventory.api`): `MovementType` (+ `isInbound()`), `BatchStatus` (+ `allowsIssue()`), `ExpiryState`,
+  `InventoryErrors` (INVENTORY_RULES_VIOLATED 422 `violations`, INSUFFICIENT_STOCK 409 `available`/`requested`,
+  REFERENCE_NOT_FOUND 422 `field`, BATCH_NOT_FOUND 404).
+- Entities: `Batch` (number and dates fixed), `StockBalance` (`add`, `remove`, `available`), `StockLedgerEntry`
+  (`@Immutable`; qty_in/qty_out set from the type).
+- `BatchRules`: BATCH_NO_REQUIRED (medicines), BATCH_NO_INVALID, EXPIRY_REQUIRED / EXPIRY_NOT_TRACKED (by the product's
+  setting), DATES_OUT_OF_ORDER, EXPIRY_MISMATCH (same number, other expiry). Numbers normalised: spaces removed, upper-case.
+- `AutoBatchNumber`: AUTO-yyyyMMdd-n per product and day (S7). `Expiry`: expired from the day **after** the expiry date;
+  near expiry = within the setting's months; month-only expiries are stored as the month's last day.
+Tests: `QtyTest`, `BatchRulesTest`, `ExpiryAndAutoNumberTest`, `InventorySchemaIntegrationTest.everyJavaEnumValueIsAcceptedByTheDatabase`.

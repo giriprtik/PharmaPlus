@@ -106,6 +106,18 @@ class InventorySchemaIntegrationTest extends AbstractIntegrationTest {
                 .isInstanceOf(DataAccessException.class).hasMessageContaining("DELETE permission was denied");
     }
 
+    @Test
+    void everyJavaEnumValueIsAcceptedByTheDatabase() {
+        for (var status : np.pharmaplus.inventory.api.BatchStatus.values()) {
+            long b = batch(productId, "ST-" + status.ordinal(), null, null);
+            jdbc.update("UPDATE dbo.batch SET status = ? WHERE id = ?", status.name(), b);
+        }
+        long b = batch(productId, "MT1", null, null);
+        for (var type : np.pharmaplus.inventory.api.MovementType.values()) {
+            ledger(b, productId, type.name(), type.isInbound() ? "1" : "0", type.isInbound() ? "0" : "1", "5");
+        }
+    }
+
     // ---- helpers: raw SQL on purpose, to test the database rules without the service ----
 
     private long product() {

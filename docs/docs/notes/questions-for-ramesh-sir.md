@@ -78,3 +78,5 @@ together (adbs CSV + a PharmaPlus migration). Who owns keeping them in step?
 2. **Batch numbers:** do non-medicine items (bandages, diapers) carry supplier batch numbers on bills, or is an automatic
    number fine?
 3. **Opening stock:** will each client's opening stock come as a printed list, an Excel file, or from their old software?
+4. **Expiry meaning:** "EXP 06/2027" — usable until 30 June 2027 (our default), or until the start of June?
+   Some pharmacies stop selling a month before; should that be a rule or just the near-expiry warning?
