@@ -232,6 +232,7 @@ const en = {
           offlineHours: { label: 'Offline time limit', unit: 'hours', help: 'Hours a register may sell offline before it must sync.' },
           calendarReviewDays: { label: 'Calendar check before New Year', unit: 'days', help: 'Days before 1 Baisakh to start warning that the calendar is not confirmed.' },
           nearExpiryMonths: { label: 'Near-expiry warning', unit: 'months', help: 'Batches expiring within this many months show as near expiry on the stock screens.' },
+          vatRate: { label: 'VAT rate', unit: '%', help: 'Used on taxable purchase and sale lines. Each document keeps the rate it was posted with.' },
         },
     },
     audit: {

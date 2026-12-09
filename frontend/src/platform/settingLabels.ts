@@ -12,6 +12,7 @@ export const SETTING_IDS = {
     'pos.offline.max-hours': 'offlineHours',
     'platform.calendar.review-days-before': 'calendarReviewDays',
     'inventory.near-expiry-months': 'nearExpiryMonths',
+    'tax.vat.rate-percent': 'vatRate',
   } as const
   
   export type SettingId = (typeof SETTING_IDS)[keyof typeof SETTING_IDS]

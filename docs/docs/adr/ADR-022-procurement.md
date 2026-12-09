@@ -20,3 +20,11 @@ Status: Accepted (Step 10) · Builds on ADR-021 (stock engine)
 
 ## Not now
 Supplier dues/payments (finance step), purchase returns (next file set), costs on opening stock (F85).
+
+gross     = round2(qty × rate)
+discount  = round2(gross × discount% ÷ 100)
+net       = gross − discount
+vat       = vatable ? round2(net × vatRate ÷ 100) : 0         (free quantity: no VAT)
+total     = net + vat
+received  = (qty + freeQty) × packSize                        (base units into stock)
+unitCost  = net ÷ received, 4 decimals, half-up                (landed cost per base unit, without VAT)
