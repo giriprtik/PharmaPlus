@@ -22,3 +22,16 @@ Tests: `InventorySchemaIntegrationTest`.
 - `AutoBatchNumber`: AUTO-yyyyMMdd-n per product and day (S7). `Expiry`: expired from the day **after** the expiry date;
   near expiry = within the setting's months; month-only expiries are stored as the month's last day.
 Tests: `QtyTest`, `BatchRulesTest`, `ExpiryAndAutoNumberTest`, `InventorySchemaIntegrationTest.everyJavaEnumValueIsAcceptedByTheDatabase`.
+
+## StockService (Step 9, File 3) — `inventory.api.StockService`
+- `receive` (OPENING, RECEIPT, ADJUSTMENT_IN): find-or-create batch (supplier number, or AUTO-yyyyMMdd-n for non-medicines),
+  add to the balance. `issue` (ISSUE only from AVAILABLE, unexpired batches; ADJUSTMENT_OUT from any). `transfer`
+  (TRANSFER_OUT + TRANSFER_IN, one transaction).
+- One transaction each: lock (native `UPDLOCK, HOLDLOCK, ROWLOCK`, also locks the gap for new rows) → check → change
+  balance → append ledger with `balance_after`. Transfers lock by location id ascending (no deadlocks).
+- Joins the caller's transaction (sales/purchases post document + stock together).
+- Errors: INVENTORY_RULES_VIOLATED (BatchRules codes + MOVEMENT_TYPE_INVALID, QTY_REQUIRED, PRODUCT_INACTIVE,
+  BATCH_NOT_ISSUABLE, SAME_LOCATION), INSUFFICIENT_STOCK (available, requested), REFERENCE_NOT_FOUND, BATCH_NOT_FOUND.
+- Product facts via `catalog.api.ProductCatalog` (no catalogue tables read directly).
+Tests: `StockServiceIntegrationTest` (rules, transfer, ledger = balance, 20-thread race, concurrent auto numbers,
+concurrent first receipt of a batch).

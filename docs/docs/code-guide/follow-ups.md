@@ -85,6 +85,7 @@ F-FE9, a polish pass on the catalogue screens (layout, empty states, Nepali labe
 - **F79:** guided "rename option" flow for SELECT custom fields that rewrites stored values in one audited step.
 - **F-FE9:** catalogue screens polish (layout, empty states, Nepali labels) once Step 8's function is complete.
 F80, an Excel/CSV import for opening stock (ADR-021 S11).
+F81, location lookup through organization.api (with an active check) instead of the inventory service's SQL count.
 
 ## Business questions
 ### Open
