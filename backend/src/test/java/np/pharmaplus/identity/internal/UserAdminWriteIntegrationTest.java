@@ -184,7 +184,8 @@ class UserAdminWriteIntegrationTest extends AbstractIntegrationTest {
                 true, false, false, Map.of(
                         "identity.user.manage", Set.of(AccessScope.company(companyId)),
                         "identity.user.read", Set.of(AccessScope.company(companyId)),
-                        "organization.read", Set.of(AccessScope.company(companyId)))), Map.of());
+                        "organization.read", Set.of(AccessScope.company(companyId)),
+                        "catalog.read", Set.of(AccessScope.company(companyId)))),Map.of());
     }
 
     private Map<String, Set<AccessScope>> allGlobal() {

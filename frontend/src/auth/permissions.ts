@@ -13,6 +13,8 @@ export const Permission = {
   SETTINGS_MANAGE: 'platform.settings.manage',
   AUDIT_READ: 'platform.audit.read',
   NUMBERING_MANAGE: 'platform.numbering.manage',
+  CATALOG_READ: 'catalog.read',
+  CATALOG_MANAGE: 'catalog.manage',
 } as const
 
 export type PermissionCode = (typeof Permission)[keyof typeof Permission]

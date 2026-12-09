@@ -179,3 +179,30 @@ Login, change-password, home and not-found load eagerly (needed at once). A new 
 `AuditPage` reads `actorId`, `entityType`, `entityId` from the address: link to `/audit?actorId=5` from any screen.
 
 "Startup bundle ~970 kB (~315 kB gzipped): React, router, antd core, i18n, query. chunkSizeWarningLimit: 1000 in vite.config.ts; if it's exceeded, do F-FE8 before raising it."
+
+## Catalogue setup (Step 8, 7a): `src/catalog/`
+`/catalog` (menu: `catalog.read`, **any scope**). Tabs (lazy, `destroyOnHidden`): Units (full list), Manufacturers and
+Generics (server search `q` + paging, `keepPreviousData`). Manage actions only with `catalog.manage`: Add/Edit
+(`EntryModal`; code create-only), Activate/Deactivate (`RowActions`; deactivate asks first).
+`catalogApi.ts`: one query key root `['catalog']`; every catalogue mutation invalidates it. Toggles are typed per
+resource (openapi-fetch needs literal paths). Code rules live on the server; the UI shows help text + the 422.
+Tests: `CatalogSetupPage.test.tsx` (reader sees no actions, manager adds a unit, server-side search).
+
+- Categories tab: flat API list → tree (`categoryTree.ts`: `buildTree`, `parentOptions`); add top-level / sub-category
+  (not below level 3), edit = rename + move (parent picker greys out self, descendants and parents with no room).
+  Server rules stay authoritative (`CATEGORY_TREE_INVALID` reasons).
+- Custom fields tab: code and type fixed after create; options only for SELECT (tags, add/reorder only); a warning when
+  turning on Required (affects every product's next edit).
+Tests: `categoryTree.test.ts`, 2 more in `CatalogSetupPage.test.tsx`.
+
+## Products (Step 8, 7c): `src/catalog/ProductsPage.tsx`, `ProductEditPage.tsx`, `SearchSelects.tsx`, `productOptions.ts`
+- List `/products`: server search + kind / category (incl. sub-categories) / status filters; barcode box =
+  `GET /catalog/barcodes/{code}` (product + exact pack + saleable) — the POS will use the same call.
+- Editor `/products/new` (catalog.manage), `/products/:id` (catalog.read; disabled inputs without manage). One Save sends
+  the whole aggregate (C19). Fields not valid for the kind are cleared before sending. Base unit, existing pack sizes and
+  base flag are disabled after creation (C18); existing packs can't be removed, only deactivated.
+- Manufacturer/generic pickers search the server (debounced) and only offer active entries; the current value stays
+  visible even if inactive (C16).
+- 422 `PRODUCT_RULES_VIOLATED` → list of rule texts (`products.violations.*`); custom-field reasons go under each field.
+- Enum lists in `productOptions.ts` are type-checked against the generated schema: a new backend value breaks the build.
+Tests: `ProductsPage.test.tsx`, `ProductEditPage.test.tsx`, routing in `App.test.tsx`.

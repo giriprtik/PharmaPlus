@@ -66,3 +66,10 @@ together (adbs CSV + a PharmaPlus migration). Who owns keeping them in step?
 2. Credit notes (sales returns): their own series (our default), or the same series as invoices?
 3. Preferred format: `SI-82/83-000001`, `2082/83/SI/0001`, or something the current software uses?
 4. Is a 6-digit sequence enough per fiscal year per series (999,999 documents)?
+
+## Q-CAT: Products
+1. **VAT:** which item groups are VAT-exempt (medicines?) and which 13% (cosmetics, supplements, devices, baby food, diapers)?
+   Per-product category enough, or tied to DDA registration?
+2. **Controlled medicines:** which classes (narcotic, psychotropic, …) and what each requires (register, prescription kept)?
+3. **Loose sales:** may strips be cut and single tablets sold at every client, or is that per client?
+4. **Kinds and tracking:** which item kinds do clients stock, and which items have no expiry date (we track batch for all)?

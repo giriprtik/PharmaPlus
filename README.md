@@ -137,6 +137,13 @@ cloud-first), [ADR-013](docs/adr/ADR-013-configurable-product.md) (rules in code
 | 11 | **POS (online):** registers/terminals, keyboard-first sale screen, payments, printing, suspend/recall, overrides, shifts/till, IRD-compliant billing | Keyboard UX, step-up approval, idempotency | |
 | 12 | **POS (offline):** local catalogue + outbox, capacity limits, number blocks, sync and conflict review | IndexedDB, sync protocols | |
 | 13+ | Wholesale (credit policy, challan-first), hospital (integration API + API-client auth F21, ward modes, narcotics), full accounting, IRD/CBMS, import tools, project explorer page | Reusing the engine | |
+- **Step 8 — Product catalogue ✅ Done.** Shared catalogue for all companies: units, 3-level categories,
+  manufacturers, generics, products (8 kinds) with composition, packs and barcodes, custom fields;
+  barcode lookup for the POS; catalogue setup and product screens. ADR-020.
+- **Step 9 — Stock engine 🚧 Next.** Batches, append-only stock ledger, balances, FEFO, receive/issue/transfer/adjust,
+  opening stock, stock screens.
 
 Detailed design for every step: [docs/architecture/PharmaPlus_Architecture.md](docs/architecture/PharmaPlus_Architecture.md) (§10.3 build order).
 What each file does: [docs/code-guide/README.md](docs/code-guide/README.md).
+
+Roadmap / Step 8 plan: change File 6, custom fields, from V016 to V017.
