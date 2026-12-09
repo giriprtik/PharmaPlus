@@ -75,6 +75,7 @@ class StockDocumentIntegrationTest extends AbstractIntegrationTest {
         assertThat((String) JsonPath.read(doc.body(), "$.status")).isEqualTo("POSTED");
         assertThat((String) JsonPath.read(doc.body(), "$.docNo")).startsWith("OPN-");
         assertThat(onHand("OP1")).isEqualTo(10);
+        assertThat((String) JsonPath.read(doc.body(), "$.lines[0].productName")).startsWith("Docol ");
 
         stock.issue(new Issue(shop, batchId("OP1"), Qty.of(1), MovementType.ISSUE, DocRef.of("TEST"), "sold"));
         var late = send("POST", shop, "", opening("OP2", 5), ram);

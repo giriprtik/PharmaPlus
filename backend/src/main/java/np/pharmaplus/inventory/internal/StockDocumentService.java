@@ -29,6 +29,7 @@ import np.pharmaplus.shared.numbering.DocumentNumbers;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -339,15 +340,28 @@ class StockDocumentService {
 
     // ---- views ----
 
-    private StockDocumentView view(StockDocument doc) {
+        private StockDocumentView view(StockDocument doc) {
         Set<Long> batchIds = new HashSet<>();
-        doc.getLines().forEach(l -> { if (l.getBatchId() != null) batchIds.add(l.getBatchId()); });
+        Set<Long> productIds = new HashSet<>();
+        doc.getLines().forEach(l -> {
+            productIds.add(l.getProductId());
+            if (l.getBatchId() != null) batchIds.add(l.getBatchId());
+        });
         Map<Long, String> batchNos = new HashMap<>();
         for (Long batchId : batchIds) batches.findById(batchId).ifPresent(b -> batchNos.put(b.getId(), b.getBatchNo()));
+        Map<Long, String[]> products = new HashMap<>();          // id → {code, name}; read join (ADR-021 S13)
+        if (!productIds.isEmpty()) {
+            new NamedParameterJdbcTemplate(jdbc).query("SELECT id, code, name FROM dbo.product WHERE id IN (:ids)",
+                    Map.of("ids", productIds),
+                    rs -> { products.put(rs.getLong("id"), new String[] {rs.getString("code"), rs.getString("name")}); });
+        }
 
-        List<LineView> lines = doc.getLines().stream().map(l -> new LineView(l.getLineNo(), l.getProductId(),
-                l.getBatchId(), l.getBatchId() != null ? batchNos.get(l.getBatchId()) : l.getBatchNo(), l.getMfgDate(),
-                l.getExpiryDate(), l.getDirection(), l.getQty(), l.getReason(), l.getNote())).toList();
+        List<LineView> lines = doc.getLines().stream().map(l -> {
+            String[] p = products.getOrDefault(l.getProductId(), new String[] {null, null});
+            return new LineView(l.getLineNo(), l.getProductId(), p[0], p[1], l.getBatchId(),
+                    l.getBatchId() != null ? batchNos.get(l.getBatchId()) : l.getBatchNo(), l.getMfgDate(),
+                    l.getExpiryDate(), l.getDirection(), l.getQty(), l.getReason(), l.getNote());
+        }).toList();
         return new StockDocumentView(doc.getId(), doc.getType(), doc.getDocNo(), doc.getStatus(), doc.getLocationId(),
                 doc.getNote(), doc.getCreatedBy(), doc.getCreatedAt(), doc.getSubmittedBy(), doc.getSubmittedAt(),
                 doc.getDecidedBy(), doc.getDecidedAt(), doc.getRejectReason(),

@@ -21,8 +21,9 @@ public final class StockDocumentDtos {
 
     public record RejectRequest(Integer version, String reason) {}
 
-    public record LineView(int lineNo, long productId, Long batchId, String batchNo, LocalDate mfgDate,
-                           LocalDate expiryDate, Direction direction, BigDecimal qty, AdjustmentReason reason, String note) {}
+    public record LineView(int lineNo, long productId, String productCode, String productName, Long batchId,
+        String batchNo, LocalDate mfgDate, LocalDate expiryDate, Direction direction, BigDecimal qty,
+        AdjustmentReason reason, String note) {}
 
     public record StockDocumentView(long id, StockDocumentType type, String docNo, StockDocumentStatus status,
                                     long locationId, String note, String createdBy, Instant createdAt,

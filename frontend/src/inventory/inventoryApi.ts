@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, call } from '../api/client'
 import type { components } from '../api/schema'
 
@@ -69,3 +69,51 @@ export function useStockCard(locationId: number, productId: number | undefined, 
     placeholderData: keepPreviousData,
   })
 }
+
+// ---- stock documents (opening / adjustments) ----
+
+export type StockDocumentView = S['StockDocumentView']
+export type StockDocumentSummary = S['StockDocumentSummary']
+export type DocumentStatus = NonNullable<StockDocumentView['status']>
+export type DocumentType = NonNullable<StockDocumentView['type']>
+export interface DocumentFilters { type?: DocumentType; status?: DocumentStatus }
+
+const documentsKey = (loc: number, f: DocumentFilters, page: number) => ['inventory', loc, 'documents', f, page] as const
+const documentKey = (loc: number, id: number) => ['inventory', loc, 'document', id] as const
+
+export function useStockDocuments(locationId: number | undefined, f: DocumentFilters, page: number) {
+  return useQuery({
+    queryKey: documentsKey(locationId ?? 0, f, page),
+    queryFn: () => call(() => api.GET('/api/v1/inventory/locations/{locationId}/documents', { params: {
+      path: { locationId: locationId ?? 0 }, query: { type: f.type, status: f.status, page, size: PAGE_SIZE } } })),
+    enabled: locationId != null,
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useStockDocument(locationId: number, documentId: number) {
+  return useQuery({
+    queryKey: documentKey(locationId, documentId),
+    queryFn: () => call(() => api.GET('/api/v1/inventory/locations/{locationId}/documents/{documentId}', {
+      params: { path: { locationId, documentId } } })),
+  })
+}
+
+export interface Versioned { id: number; version: number }
+
+/** Posting changes stock too: refresh everything for that location. */
+function useLocationMutation<V, R>(locationId: number, mutationFn: (v: V) => Promise<R>) {
+  const queryClient = useQueryClient()
+  return useMutation({ mutationFn, onSuccess: () => queryClient.invalidateQueries({ queryKey: ['inventory', locationId] }) })
+}
+
+const at = (locationId: number, documentId: number) => ({ path: { locationId, documentId } })
+
+export const useSubmitDocument = (loc: number) => useLocationMutation(loc, ({ id, version }: Versioned) =>
+  call(() => api.POST('/api/v1/inventory/locations/{locationId}/documents/{documentId}/submit', { params: at(loc, id), body: { version } })))
+export const usePostDocument = (loc: number) => useLocationMutation(loc, ({ id, version }: Versioned) =>
+  call(() => api.POST('/api/v1/inventory/locations/{locationId}/documents/{documentId}/post', { params: at(loc, id), body: { version } })))
+export const useCancelDocument = (loc: number) => useLocationMutation(loc, ({ id, version }: Versioned) =>
+  call(() => api.POST('/api/v1/inventory/locations/{locationId}/documents/{documentId}/cancel', { params: at(loc, id), body: { version } })))
+export const useRejectDocument = (loc: number) => useLocationMutation(loc, ({ id, version, reason }: Versioned & { reason: string }) =>
+  call(() => api.POST('/api/v1/inventory/locations/{locationId}/documents/{documentId}/reject', { params: at(loc, id), body: { version, reason } })))

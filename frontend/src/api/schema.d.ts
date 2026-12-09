@@ -1258,6 +1258,8 @@ export interface components {
             lineNo?: number;
             /** Format: int64 */
             productId?: number;
+            productCode?: string;
+            productName?: string;
             /** Format: int64 */
             batchId?: number;
             batchNo?: string;
