@@ -91,3 +91,9 @@ VAT on free goods;
 paisa rounding on bills;
 one supplier invoice split across several GRNs;
 suppliers without a PAN.
+
+Is MRP always VAT-inclusive for taxable items?
+When must an invoice show the buyer's name and PAN (an amount threshold?), and are abbreviated invoices allowed for walk-ins?
+Is real-time CBMS/IRD reporting required for this business?
+Rounding the bill total to the nearest rupee?
+Who may approve discount overrides, and is there a per-day cap?
