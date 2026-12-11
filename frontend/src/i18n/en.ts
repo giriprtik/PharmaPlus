@@ -38,6 +38,7 @@ const en = {
         goodsReceipts: 'Goods receipts',
         pos: 'Point of sale',
         salesInvoices: 'Sales invoices',
+        supplierReturns: 'Supplier returns',
       },
       userMenu: {
         changePassword: 'Change password',
@@ -307,6 +308,8 @@ const en = {
           SALES_INVOICE_PRINTED: 'Sales invoice printed',
           SALES_RETURN_ISSUED: 'Credit note issued',
           SALES_RETURN_PRINTED: 'Credit note printed',
+          SUPPLIER_RETURN_POSTED: 'Supplier return posted',
+          SUPPLIER_RETURN_CANCELLED: 'Supplier return cancelled',
         },
         entities: {
           AppUser: 'User', Company: 'Company', Branch: 'Branch', Location: 'Location', Setting: 'Setting',
@@ -653,6 +656,14 @@ const en = {
         BATCH_NO_RESERVED: 'AUTO- numbers are reserved for the system.', EXPIRY_REQUIRED: 'Expiry date is required.',
         EXPIRY_NOT_TRACKED: 'This product has no expiry.', DATES_OUT_OF_ORDER: 'Mfg date must be before expiry.',
         EXPIRY_MISMATCH: 'This batch already exists with another expiry.', UNIT_COST_INVALID: 'The cost is invalid.',
+        RECEIPT_REQUIRED: 'Choose the goods receipt.',
+        RECEIPT_NOT_POSTED: 'Only posted goods receipts can be returned.',
+        REASON_REQUIRED: 'Enter the reason for the return.',
+        LINE_NOT_ON_RECEIPT: 'That item is not on this receipt.',
+        QTY_EXCEEDS_RETURNABLE: 'More than can still go back to the supplier.',
+        LOCATION_INVALID: 'Return from the receiving location or its quarantine only.',
+        NOT_DRAFT: 'Only drafts can be changed.',
+        POSTER_IS_DRAFTER: 'Someone other than the person who prepared this return must post it.',
       },
     },
     numbering: {
@@ -824,6 +835,20 @@ const en = {
         REFUND_EXCEEDS_TENDER: 'Card/QR cannot take back more than it paid. Refund the rest in cash.',
       },
     },
+    supplierReturns: {
+      title: 'Supplier returns', howToStart: 'To return stock, open a posted goods receipt and press "Return to supplier".',
+      location: 'Location', statusFilter: 'Status', allStatuses: 'All statuses',
+      status: { DRAFT: 'Draft', POSTED: 'Posted', CANCELLED: 'Cancelled' },
+      columns: { docNo: 'Return no.', status: 'Status', supplier: 'Supplier', receipt: 'Goods receipt', createdBy: 'Prepared by',
+        total: 'Total (cost)', product: 'Product', received: 'Received', canReturn: 'Can return', onHand: 'On hand (shop / quarantine)',
+        qty: 'Return qty', from: 'From', amount: 'Amount' },
+      start: 'Return to supplier', editTitle: 'Return to {{supplier}} — {{receipt}}', reason: 'Reason',
+      fromShop: 'Shop / store', fromQuarantine: 'Quarantine', saveDraft: 'Save draft', back: 'Back',
+      onHandHint: 'Posting checks that the stock is still there; quantities are in the receipt pack.',
+      docTitle: 'Supplier return {{docNo}}', edit: 'Edit', cancel: 'Cancel return', cancelConfirm: 'Cancel this draft?',
+      post: 'Post', postedBy: 'Posted by',
+      fourEyes: 'Prepared by {{user}}. Another person with return rights must post it.',
+    },
     errors: {
         invalidCredentials: 'Incorrect username or password.',
         network: 'Cannot reach the server. Check your connection and try again.',
@@ -881,7 +906,9 @@ const en = {
         goodsReceiptNotFound: 'That goods receipt is not at this location.',
         goodsReceiptState: 'Someone already changed this receipt. Reload to see its status.',
         duplicateSupplierInvoice: "This supplier's invoice is already entered.",
-        salesReturnNotFound:"This credit note was not found."
+        salesReturnNotFound:"This credit note was not found.",
+        supplierReturnRulesViolated:"The supplier return can't be saved.",
+        supplierReturnNotFound:"This supplier return was not found.",
     },
   }
   
