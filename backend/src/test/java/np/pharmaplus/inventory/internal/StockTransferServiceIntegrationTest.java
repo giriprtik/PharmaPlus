@@ -40,6 +40,7 @@ class StockTransferServiceIntegrationTest extends AbstractIntegrationTest {
     @Autowired StockTransferService transfers;
     @Autowired StockService stock;
     @Autowired JdbcTemplate jdbc;
+    @Autowired TransferDiscrepancyService discrepancies;
 
     private long store;       // branch A
     private long shopA;       // branch A
@@ -134,8 +135,61 @@ class StockTransferServiceIntegrationTest extends AbstractIntegrationTest {
         assertThat(onHand(store)).isEqualByComparingTo("100");
     }
 
+    @Test
+    void aShortageFoundLater_needsASecondPerson_thenLandsAtTheDestination() {
+        long id = shortBy("40", "35");                                       // 5 short, still in transit
+        signIn("sita");
+        var proposed = discrepancies.propose(shopB, id, new ProposeRequest("FOUND", "box under the seat", discrepancies.get(shopB, id).version()));
+        assertThat(proposed.status()).isEqualTo("PROPOSED");
+        assertThat(codes(() -> discrepancies.confirm(shopB, id, new ConfirmRequest(proposed.version()))))
+                .contains("CONFIRMER_IS_PROPOSER");
+
+        signIn("hari");
+        var done = discrepancies.confirm(shopB, id, new ConfirmRequest(proposed.version()));
+        assertThat(done.status()).isEqualTo("RESOLVED");
+        assertThat(onHand(shopB)).isEqualByComparingTo("40");
+        assertThat(onHand(transitA)).isEqualByComparingTo("0");
+    }
+
+    @Test
+    void aShortageWrittenOffLeavesTransitEmpty() {
+        long id = shortBy("40", "35");
+        signIn("sita");
+        var proposed = discrepancies.propose(shopB, id, new ProposeRequest("WRITTEN_OFF", "broken", discrepancies.get(shopB, id).version()));
+        signIn("hari");
+        discrepancies.confirm(shopB, id, new ConfirmRequest(proposed.version()));
+
+        assertThat(onHand(transitA)).isEqualByComparingTo("0");
+        assertThat(onHand(shopB)).isEqualByComparingTo("35");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM dbo.stock_ledger WHERE movement_type = 'ADJUSTMENT_OUT' AND doc_type = 'TRANSFER_DISCREPANCY' AND doc_id = ?",
+                Integer.class, id)).isEqualTo(1);
+    }
+
+    @Test
+    void anAcceptedExcessAddsToTheSameBatch_andTheResolutionMustFitTheKind() {
+        long id = shortBy("40", "45");                                       // 5 extra arrived
+        signIn("sita");
+        long v = discrepancies.get(shopB, id).version();
+        assertThat(codes(() -> discrepancies.propose(shopB, id, new ProposeRequest("FOUND", null, v)))).contains("RESOLUTION_INVALID");
+        var proposed = discrepancies.propose(shopB, id, new ProposeRequest("ACCEPTED", "supplier packed extra", v));
+        signIn("hari");
+        discrepancies.confirm(shopB, id, new ConfirmRequest(proposed.version()));
+
+        assertThat(onHand(shopB)).isEqualByComparingTo("45");
+        assertThat(onHand(transitA)).isEqualByComparingTo("0");
+    }
+
     // ---- helpers ----
 
+    /** Dispatch `sent` (as ram), receive `arrived` (as sita); returns the discrepancy id. */
+    private long shortBy(String sent, String arrived) {
+        var out = dispatched(sent);
+        signIn("sita");
+        var got = transfers.receive(shopB, out.id(), new ReceiveRequest(List.of(new ReceiveLineRequest(out.lines().get(0).id(), new BigDecimal(arrived))), out.version()));
+        signIn("ram");
+        return got.lines().get(0).discrepancyId();
+    }
+    
     private TransferView dispatched(String qty) {
         var draft = transfers.create(store, new CreateTransferRequest(shopB, null, List.of(new TransferLineRequest(batch, new BigDecimal(qty)))));
         return transfers.dispatch(store, draft.id(), draft.version());

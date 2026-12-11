@@ -39,4 +39,14 @@ public final class TransferDtos {
                                   String toLocationName, int lineCount, String createdBy, Instant createdAt) {}
 
     public record TransferPage(List<TransferSummary> items, int page, int size, long total) {}
+
+    /** resolution: FOUND / WRITTEN_OFF for SHORT; ACCEPTED / REJECTED for EXCESS. */
+    public record ProposeRequest(String resolution, @Size(max = 200) String note, @NotNull Long version) {}
+
+    public record ConfirmRequest(@NotNull Long version) {}
+
+    public record DiscrepancyView(long id, long transferId, String transferDocNo, String fromLocationName, long toLocationId,
+                                    long lineId, long productId, String productName, long batchId, String batchNo,
+                                    String kind, BigDecimal qty, String status, String proposedResolution, String proposedBy,
+                                    Instant proposedAt, String confirmedBy, Instant confirmedAt, String note, long version) {}
 }
