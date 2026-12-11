@@ -182,6 +182,7 @@ F85: cost on opening stock
 F86: MasterSupport helpers into shared.persistence
 F87: procurement location picker
 the identity-test reminder ("add new permissions to the expected list")
+F88: an end-to-end test of a valid override token through /api/v1/overrides, which needs a seeded supervisor with a password. That comes with File 3's HTTP tests.
 
 In follow-ups.md, add F82:
 The opening window check counts ledger rows, so a sale committing at the same moment can slip past it. That's acceptable, because opening is a one-time setup step. If it ever matters, take a location app lock.

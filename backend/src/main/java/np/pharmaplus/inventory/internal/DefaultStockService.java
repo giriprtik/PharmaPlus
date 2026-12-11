@@ -174,9 +174,10 @@ class DefaultStockService implements StockService {
      * For multi-line documents: take every product lock first, in id order, so two documents touching the same products
      * can't deadlock (S5). receive() takes the same lock again; sp_getapplock is re-entrant within a transaction.
      */
-        void lockProducts(Collection<Long> productIds) {
-            productIds.stream().distinct().sorted().forEach(this::lockProductStock);
-        }
+    @Override
+    public void lockProducts(Collection<Long> productIds) {
+        productIds.stream().distinct().sorted().forEach(this::lockProductStock);
+    }
 
     @Override
     public TransferResult transfer(Transfer c) {
@@ -217,12 +218,13 @@ class DefaultStockService implements StockService {
     private void lockProductStock(long productId) {
         Integer rc = jdbc.queryForObject("""
                 SET NOCOUNT ON;
-                DECLARE @rc INT;
+                DECLARE @rc INT, @touch BIGINT;
+                SELECT TOP (1) @touch = id FROM dbo.product WHERE id = ?;   -- opens the implicit transaction (else rc -999)
                 EXEC @rc = sp_getapplock @Resource = ?, @LockMode = 'Exclusive', @LockOwner = 'Transaction',
                                          @LockTimeout = 10000;
-                SELECT @rc;""", Integer.class, "inventory.product:" + productId);
+                SELECT @rc;""", Integer.class, productId, "inventory.product:" + productId);
         if (rc == null || rc < 0) {
-            throw new CannotAcquireLockException("Could not lock stock for product " + productId);
+            throw new CannotAcquireLockException("Could not lock stock for product " + productId + " (sp_getapplock rc=" + rc + ")");
         }
     }
 

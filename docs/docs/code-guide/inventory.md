@@ -83,3 +83,5 @@ direction, reason filtered by direction (S16), note, qty. Save = draft only (PUT
 
 > Status: built in Step 9 — quantities only (no cost yet), opening + adjustments, FEFO, stock card, near expiry.
 > Receipts come with procurement, sales issues with POS, transfers' documents with the transfer step.
+
+add "StockService.lockProducts (public), BatchValues (cost/MRP per batch for pricing)."

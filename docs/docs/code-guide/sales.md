@@ -1,0 +1,1 @@
+add "File 2: SaleService. quote (price + FEFO plan, problems listed, no stock change); complete (cart app lock → idempotent; product locks → re-plan → checks → overrides consumed last → number → insert → issue per batch with DocRef(SALES_INVOICE, invoice, line)). Uneven batch splits are priced in base units."

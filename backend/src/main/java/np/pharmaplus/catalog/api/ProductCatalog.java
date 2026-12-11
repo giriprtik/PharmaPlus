@@ -11,7 +11,11 @@ public interface ProductCatalog {
 
     /** A product's pack as procurement needs it. Empty if the pack doesn't exist or belongs to another product. */
     record PackFacts(long packId, long productId, String packName, java.math.BigDecimal packSize, boolean purchasable,
-        boolean packActive, boolean productActive, VatCategory vatCategory) {}
+        boolean packActive, boolean productActive, VatCategory vatCategory, boolean sellable,
+        boolean prescriptionRequired) {}
 
     Optional<PackFacts> pack(long productId, long packId);
+
+    /** The product's base pack (size 1): sales price uneven batch splits in base units. */
+    Optional<PackFacts> basePack(long productId);
 }
