@@ -11,6 +11,7 @@ export type ErrorMessageKey =
   | 'errors.validation'
   | 'errors.duplicateCode'
   | 'errors.duplicatePan'
+  | 'errors.transferRulesViolated' | 'errors.transferNotFound' | 'errors.discrepancyNotFound' | 'errors.requisitionNotFound'
   | 'errors.parentInactive'
   | 'errors.hasActiveChildren'
   | 'errors.saleNotAllowed'
@@ -62,6 +63,10 @@ const BY_CODE: Record<string, ErrorMessageKey> = {
   VALIDATION_FAILED: 'errors.validation',
   DUPLICATE_CODE: 'errors.duplicateCode',
   DUPLICATE_PAN: 'errors.duplicatePan',
+  TRANSFER_RULES_VIOLATED: 'errors.transferRulesViolated',
+  TRANSFER_NOT_FOUND: 'errors.transferNotFound',
+  DISCREPANCY_NOT_FOUND: 'errors.discrepancyNotFound',
+  REQUISITION_NOT_FOUND: 'errors.requisitionNotFound',
   PARENT_INACTIVE: 'errors.parentInactive',
   HAS_ACTIVE_CHILDREN: 'errors.hasActiveChildren',
   SALE_NOT_ALLOWED: 'errors.saleNotAllowed',
@@ -110,8 +115,7 @@ const BY_CODE: Record<string, ErrorMessageKey> = {
   DUPLICATE_SUPPLIER_INVOICE: 'errors.duplicateSupplierInvoice',
   SALES_RETURN_NOT_FOUND: 'errors.salesReturnNotFound',
   SUPPLIER_RETURN_RULES_VIOLATED: 'errors.supplierReturnRulesViolated',
-  SUPPLIER_RETURN_NOT_FOUND: 'errors.supplierReturnNotFound'
-
+  SUPPLIER_RETURN_NOT_FOUND: 'errors.supplierReturnNotFound',
 }
 
 /** Which message to show for an error: by our stable code, never by the server's English text. */

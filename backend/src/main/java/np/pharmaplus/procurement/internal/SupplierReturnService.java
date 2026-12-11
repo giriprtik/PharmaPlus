@@ -115,8 +115,7 @@ class SupplierReturnService {
                 FROM dbo.supplier_return sr
                 JOIN dbo.supplier s ON s.id = sr.supplier_id
                 JOIN dbo.goods_receipt gr ON gr.id = sr.goods_receipt_id
-                WHERE sr.location_id = ?""" + filter + """
-                 ORDER BY sr.id DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY""",
+                WHERE sr.location_id = ?""" + filter + " ORDER BY sr.id DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY",
                 (rs, i) -> new SupplierReturnSummary(rs.getLong("id"), rs.getString("doc_no"),
                         SupplierReturnStatus.valueOf(rs.getString("status")), rs.getString("supplier_name"),
                         rs.getString("receipt_no"), rs.getBigDecimal("total_amount"), rs.getString("created_by"),

@@ -33,6 +33,12 @@ class InventoryAccessRules implements HttpAuthorizationRules {
     private static final String LOCATION = INVENTORY + "/locations/{locationId}";
     private static final String PRODUCT = LOCATION + "/products/{productId}";
     private static final String DOCUMENTS = LOCATION + "/documents";
+    static final String TRANSFER = "inventory.transfer";
+    static final String REQUISITION = "inventory.requisition";
+    private static final String AT = "/api/v1/inventory/locations/{locationId}";
+    private static final String TRANSFERS = AT + "/transfers";
+    private static final String DISCREPANCIES = AT + "/discrepancies";
+    private static final String REQUISITIONS = AT + "/requisitions";
 
     private final OrganizationHierarchy hierarchy;
 
@@ -49,6 +55,18 @@ class InventoryAccessRules implements HttpAuthorizationRules {
             .requestMatchers(HttpMethod.POST, DOCUMENTS, DOCUMENTS + "/{documentId}/*").access(atLocation(ADJUST, Mode.MANAGE))
             .requestMatchers(HttpMethod.PUT, DOCUMENTS + "/{documentId}").access(atLocation(ADJUST, Mode.MANAGE))
             .requestMatchers(HttpMethod.GET, INVENTORY + "/locations").access(anyScope(READ))
+            // ADR-025: {locationId} is where the user acts (source, destination, requester or supplier)
+            .requestMatchers(HttpMethod.GET, TRANSFERS, TRANSFERS + "/{id}", DISCREPANCIES, DISCREPANCIES + "/{id}",
+                REQUISITIONS, REQUISITIONS + "/{id}", AT + "/peer-locations")
+                .access(ScopedAccess.covering(READ, Mode.READ, hierarchy, ScopedAccess.LOCATION_ID))
+            .requestMatchers(HttpMethod.POST, TRANSFERS, TRANSFERS + "/{id}/*", REQUISITIONS + "/{id}/fill")
+                .access(ScopedAccess.covering(TRANSFER, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
+            .requestMatchers(HttpMethod.PUT, TRANSFERS + "/{id}")
+                .access(ScopedAccess.covering(TRANSFER, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
+            .requestMatchers(HttpMethod.POST, DISCREPANCIES + "/{id}/*")
+                .access(ScopedAccess.covering(ADJUST, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
+            .requestMatchers(HttpMethod.POST, REQUISITIONS, REQUISITIONS + "/{id}/cancel")
+                .access(ScopedAccess.covering(REQUISITION, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
             .requestMatchers(INVENTORY, INVENTORY + "/**").denyAll();       // closed until a rule exists
     }
 

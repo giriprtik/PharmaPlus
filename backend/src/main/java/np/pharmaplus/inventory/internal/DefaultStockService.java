@@ -54,7 +54,7 @@ class DefaultStockService implements StockService {
 
     private static final Set<MovementType> RECEIVE_TYPES = EnumSet.of(OPENING, RECEIPT, ADJUSTMENT_IN);
     private static final Set<MovementType> ISSUE_TYPES = EnumSet.of(ISSUE, ADJUSTMENT_OUT, SUPPLIER_RETURN);
-    private static final Set<MovementType> RETURN_IN_TYPES = EnumSet.of(MovementType.CUSTOMER_RETURN);
+    private static final Set<MovementType> RETURN_IN_TYPES = EnumSet.of(MovementType.CUSTOMER_RETURN, MovementType.ADJUSTMENT_IN);
     
     private final BatchRepository batches;
     private final StockBalanceRepository balances;

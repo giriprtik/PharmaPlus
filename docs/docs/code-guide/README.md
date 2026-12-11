@@ -85,3 +85,7 @@ Copy this for each new file:
 | A test passes alone but fails in the full run | a setting or calendar change leaked from another test class | restore global state in `@AfterEach` (testing.md) |
 | `git status` shows `backend/target/...` | build output tracked | `git rm -r --cached backend/target`; it's in `.gitignore` |
 | More platform issues | | see [platform.md → Troubleshoot](platform.md#troubleshoot) |
+
+
+- **Text blocks strip trailing spaces.** Never end a text block with `WHERE ` / `AND ` and concatenate after it —
+  the space vanishes (`WHEREt.x`). Put the joining space in a normal string: `""" + " " + side`.
