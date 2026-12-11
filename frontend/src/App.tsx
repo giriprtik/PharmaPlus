@@ -24,6 +24,8 @@ import { GoodsReceiptPage } from './procurement/GoodsReceiptPage'
 import { PosPage } from './sales/PosPage'
 import { InvoicePage } from './sales/InvoicePage'
 import { SalesInvoicesPage } from './sales/SalesInvoicesPage'
+import { CreditNotePage } from './sales/CreditNotePage'
+import { ReturnPage } from './sales/ReturnPage'
 
 // Screens load on first visit (F-FE3). Named exports → map to `default` for React.lazy.
 const CompaniesPage = lazy(() => import('./organization/CompaniesPage').then((m) => ({ default: m.CompaniesPage })))
@@ -140,6 +142,8 @@ export default function App() {
             </RequirePermission>
           }
       />
+      <Route path="sales/invoices/:locationId/:invoiceId/return" element={<RequirePermission permission={Permission.SALES_RETURN}><ReturnPage /></RequirePermission>} />
+      <Route path="sales/returns/:locationId/:returnId" element={<RequirePermission permission={Permission.SALES_READ}><CreditNotePage /></RequirePermission>} />
       <Route path="sales/invoices" element={<RequirePermission permission={Permission.SALES_READ}><SalesInvoicesPage /></RequirePermission>} />
       <Route path="sales/invoices/:locationId/:invoiceId" element={<RequirePermission permission={Permission.SALES_READ}><InvoicePage /></RequirePermission>} />
       <Route path="sales/pos" element={<RequirePermission permission={Permission.SALES_SELL}><PosPage /></RequirePermission>} />

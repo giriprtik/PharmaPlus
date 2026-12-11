@@ -492,6 +492,8 @@ const en = {
       movement: {
         OPENING: 'Opening', RECEIPT: 'Receipt', TRANSFER_IN: 'Transfer in', ADJUSTMENT_IN: 'Adjustment in',
         ISSUE: 'Sale / issue', TRANSFER_OUT: 'Transfer out', ADJUSTMENT_OUT: 'Adjustment out',
+        CUSTOMER_RETURN: 'Customer return',
+        SUPPLIER_RETURN: 'Return to supplier',
       },
       documents: {
         title: 'Stock documents',
@@ -757,11 +759,24 @@ const en = {
         paid: 'Paid', change: 'Change', due: 'Still due', complete: 'Complete sale',
         methods: { CASH: 'Cash', CARD: 'Card', QR: 'QR' },
       },
+      returns: {
+        open: 'Return items', title: 'Return from {{docNo}}', back: 'Back to invoice',
+        outsideWindow: 'Bought more than {{days}} days ago — a supervisor must approve.',
+        earlier: 'Earlier returns on this invoice', controlled: 'Controlled', expired: 'Expired',
+        sold: 'Sold', left: 'Can return', qty: 'Return qty', destination: 'Goes to',
+        restock: 'Back to shelf', quarantine: 'Quarantine', reason: 'Reason for return',
+        refundTotal: 'Refund', asPaid: 'As paid', allCash: 'All in cash', complete: 'Issue credit note',
+      },
+      creditNote: {
+        title: 'Credit note {{docNo}}', toInvoice: 'Invoice {{docNo}}', printTitle: 'CREDIT NOTE',
+        no: 'Credit note no.', against: 'Against invoice',
+      },
       override: {
         title: 'Supervisor approval',
         DISCOUNT_ABOVE_LIMIT: 'The discount is above the allowed limit.',
         BELOW_COST_SALE: 'An item would be sold below its cost.',
         username: 'Supervisor username', password: 'Supervisor password', reason: 'Reason', approve: 'Approve',
+        RETURN: 'This return needs a supervisor (late, prescription or controlled item).'
       },
       list: {
         title: 'Sales invoices', date: 'Date', search: 'Invoice no., customer or PAN',
@@ -794,6 +809,19 @@ const en = {
         PAYMENT_INVALID: 'A payment is invalid.',
         UNDERPAID: 'The payment does not cover the total.',
         CHANGE_WITHOUT_CASH: 'Change can only be given from cash.',
+        INVOICE_REQUIRED: 'Choose the invoice.',
+        REASON_REQUIRED: 'Enter the reason for the return.',
+        LINE_NOT_ON_INVOICE: 'That item is not on this invoice.',
+        DUPLICATE_LINE: 'The same item is listed twice.',
+        QTY_INVALID: 'Enter a valid quantity.',
+        QTY_EXCEEDS_RETURNABLE: 'More than can still be returned.',
+        DESTINATION_INVALID: 'Choose where the item goes.',
+        QUARANTINE_LOCATION_MISSING: 'This branch has no quarantine location. Ask an administrator to add one.',
+        NOTHING_TO_REFUND: 'These items have no value to refund.',
+        NO_REFUND: 'Choose how to refund.',
+        REFUND_INVALID: 'A refund amount is invalid.',
+        REFUND_MISMATCH: 'Refunds must add up to the return total.',
+        REFUND_EXCEEDS_TENDER: 'Card/QR cannot take back more than it paid. Refund the rest in cash.',
       },
     },
     errors: {
@@ -853,6 +881,7 @@ const en = {
         goodsReceiptNotFound: 'That goods receipt is not at this location.',
         goodsReceiptState: 'Someone already changed this receipt. Reload to see its status.',
         duplicateSupplierInvoice: "This supplier's invoice is already entered.",
+        salesReturnNotFound:"This credit note was not found."
     },
   }
   

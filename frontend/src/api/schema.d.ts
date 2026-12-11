@@ -388,7 +388,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/sales/locations/{locationId}/quote": {
+    "/api/v1/sales/locations/{locationId}/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales/locations/{locationId}/returns/{returnId}/print": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["print"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales/locations/{locationId}/returns/quote": {
         parameters: {
             query?: never;
             header?: never;
@@ -404,6 +436,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sales/locations/{locationId}/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["quote_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sales/locations/{locationId}/invoices": {
         parameters: {
             query?: never;
@@ -413,7 +461,7 @@ export interface paths {
         };
         get: operations["day"];
         put?: never;
-        post: operations["complete"];
+        post: operations["complete_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -429,7 +477,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["print"];
+        post: operations["print_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1140,7 +1188,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/sales/locations/{locationId}/invoices/{invoiceId}": {
+    "/api/v1/sales/locations/{locationId}/returns/{returnId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1148,6 +1196,38 @@ export interface paths {
             cookie?: never;
         };
         get: operations["get_9"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales/locations/{locationId}/invoices/{invoiceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_10"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales/locations/{locationId}/invoices/{invoiceId}/returnable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["returnable"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2076,6 +2156,120 @@ export interface components {
             /** Format: int32 */
             version?: number;
         };
+        RefundRequest: {
+            method?: string;
+            amount?: number;
+            reference?: string;
+        };
+        ReturnLineRequest: {
+            /** Format: int64 */
+            invoiceLineId?: number;
+            qty?: number;
+            destination?: string;
+        };
+        ReturnRequest: {
+            clientRef?: string;
+            /** Format: int64 */
+            invoiceId?: number;
+            reason?: string;
+            lines?: components["schemas"]["ReturnLineRequest"][];
+            refunds?: components["schemas"]["RefundRequest"][];
+            overrideToken?: string;
+        };
+        RefundView: {
+            method?: string;
+            amount?: number;
+            reference?: string;
+        };
+        ReturnLineView: {
+            /** Format: int32 */
+            lineNo?: number;
+            /** Format: int64 */
+            invoiceLineId?: number;
+            /** Format: int64 */
+            productId?: number;
+            productName?: string;
+            packName?: string;
+            batchNo?: string;
+            /** Format: date */
+            expiryDate?: string;
+            qty?: number;
+            baseQty?: number;
+            grossAmount?: number;
+            discountAmount?: number;
+            vatAmount?: number;
+            netAmount?: number;
+            destination?: string;
+            /** Format: int64 */
+            toLocationId?: number;
+        };
+        ReturnView: {
+            /** Format: int64 */
+            id?: number;
+            docNo?: string;
+            /** Format: date */
+            returnDate?: string;
+            /** Format: date-time */
+            issuedAt?: string;
+            cashier?: string;
+            /** Format: int64 */
+            locationId?: number;
+            /** Format: int64 */
+            invoiceId?: number;
+            invoiceDocNo?: string;
+            reason?: string;
+            lines?: components["schemas"]["ReturnLineView"][];
+            totals?: components["schemas"]["Totals"];
+            refunds?: components["schemas"]["RefundView"][];
+            overridesUsed?: string;
+        };
+        Totals: {
+            gross?: number;
+            discount?: number;
+            taxable?: number;
+            exempt?: number;
+            vat?: number;
+            total?: number;
+        };
+        CreditNotePrintView: {
+            /** Format: int32 */
+            copyNo?: number;
+            original?: boolean;
+            printedBy?: string;
+            creditNote?: components["schemas"]["ReturnView"];
+            returnDateBs?: string;
+            amountInWords?: string;
+            seller?: components["schemas"]["Seller"];
+        };
+        Seller: {
+            companyName?: string;
+            legalName?: string;
+            panVatNo?: string;
+            companyAddress?: string;
+            companyPhone?: string;
+            branchName?: string;
+            branchAddress?: string;
+            branchPhone?: string;
+            locationName?: string;
+        };
+        Problem: {
+            /** Format: int32 */
+            line?: number;
+            code?: string;
+        };
+        ReturnQuoteView: {
+            lines?: components["schemas"]["ReturnLineView"][];
+            totals?: components["schemas"]["Totals"];
+            approvalRequired?: boolean;
+            proposedRefunds?: components["schemas"]["RefundView"][];
+            problems?: components["schemas"]["Problem"][];
+            shortages?: components["schemas"]["Shortage"][];
+        };
+        Shortage: {
+            /** Format: int32 */
+            line?: number;
+            available?: number;
+        };
         SaleLineRequest: {
             /** Format: int64 */
             productId?: number;
@@ -2101,11 +2295,6 @@ export interface components {
             method?: string;
             amount?: number;
             reference?: string;
-        };
-        Problem: {
-            /** Format: int32 */
-            line?: number;
-            code?: string;
         };
         QuoteView: {
             lines?: components["schemas"]["SaleLineView"][];
@@ -2146,19 +2335,6 @@ export interface components {
             netAmount?: number;
             prescriptionRequired?: boolean;
         };
-        Shortage: {
-            /** Format: int32 */
-            line?: number;
-            available?: number;
-        };
-        Totals: {
-            gross?: number;
-            discount?: number;
-            taxable?: number;
-            exempt?: number;
-            vat?: number;
-            total?: number;
-        };
         InvoiceView: {
             /** Format: int64 */
             id?: number;
@@ -2190,17 +2366,6 @@ export interface components {
             method?: string;
             amount?: number;
             reference?: string;
-        };
-        Seller: {
-            companyName?: string;
-            legalName?: string;
-            panVatNo?: string;
-            companyAddress?: string;
-            companyPhone?: string;
-            branchName?: string;
-            branchAddress?: string;
-            branchPhone?: string;
-            locationName?: string;
         };
         PrintView: {
             /** Format: int32 */
@@ -2395,6 +2560,47 @@ export interface components {
             total?: number;
             paymentMethods?: string[];
         };
+        ReturnSummary: {
+            /** Format: int64 */
+            id?: number;
+            docNo?: string;
+            /** Format: date */
+            returnDate?: string;
+            total?: number;
+        };
+        ReturnableLine: {
+            /** Format: int64 */
+            invoiceLineId?: number;
+            /** Format: int32 */
+            lineNo?: number;
+            /** Format: int64 */
+            productId?: number;
+            productName?: string;
+            packName?: string;
+            batchNo?: string;
+            /** Format: date */
+            expiryDate?: string;
+            expired?: boolean;
+            qtySold?: number;
+            qtyReturned?: number;
+            qtyReturnable?: number;
+            prescriptionRequired?: boolean;
+            controlled?: boolean;
+        };
+        ReturnableView: {
+            /** Format: int64 */
+            invoiceId?: number;
+            invoiceDocNo?: string;
+            /** Format: date */
+            invoiceDate?: string;
+            /** Format: int32 */
+            windowDays?: number;
+            withinWindow?: boolean;
+            quarantineAvailable?: boolean;
+            lines?: components["schemas"]["ReturnableLine"][];
+            refundable?: components["schemas"]["RefundView"][];
+            returns?: components["schemas"]["ReturnSummary"][];
+        };
         PageViewSupplierView: {
             items?: components["schemas"]["SupplierView"][];
             /** Format: int32 */
@@ -2524,7 +2730,7 @@ export interface components {
             at?: string;
             by?: string;
             /** @enum {string} */
-            type?: "OPENING" | "RECEIPT" | "TRANSFER_IN" | "ADJUSTMENT_IN" | "ISSUE" | "TRANSFER_OUT" | "ADJUSTMENT_OUT";
+            type?: "OPENING" | "RECEIPT" | "TRANSFER_IN" | "ADJUSTMENT_IN" | "CUSTOMER_RETURN" | "ISSUE" | "TRANSFER_OUT" | "ADJUSTMENT_OUT" | "SUPPLIER_RETURN";
             batchNo?: string;
             qtyIn?: number;
             qtyOut?: number;
@@ -3668,7 +3874,82 @@ export interface operations {
             };
         };
     };
+    complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReturnView"];
+                };
+            };
+        };
+    };
+    print: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+                returnId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CreditNotePrintView"];
+                };
+            };
+        };
+    };
     quote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReturnQuoteView"];
+                };
+            };
+        };
+    };
+    quote_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -3721,7 +4002,7 @@ export interface operations {
             };
         };
     };
-    complete: {
+    complete_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -3747,7 +4028,7 @@ export interface operations {
             };
         };
     };
-    print: {
+    print_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -5171,6 +5452,29 @@ export interface operations {
             header?: never;
             path: {
                 locationId: number;
+                returnId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReturnView"];
+                };
+            };
+        };
+    };
+    get_10: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
                 invoiceId: number;
             };
             cookie?: never;
@@ -5184,6 +5488,29 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["InvoiceView"];
+                };
+            };
+        };
+    };
+    returnable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+                invoiceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReturnableView"];
                 };
             };
         };
@@ -5526,7 +5853,7 @@ export interface operations {
             query?: {
                 from?: string;
                 to?: string;
-                action?: "LOGIN_SUCCEEDED" | "LOGIN_FAILED" | "ACCOUNT_LOCKED" | "LOGOUT" | "PASSWORD_CHANGED" | "USER_CREATED" | "USER_PROFILE_UPDATED" | "USER_PASSWORD_RESET" | "USER_UNLOCKED" | "USER_DEACTIVATED" | "USER_ACTIVATED" | "ROLE_GRANTED" | "ROLE_REVOKED" | "OVERRIDE_APPROVED" | "OVERRIDE_REJECTED" | "OVERRIDE_USED" | "COMPANY_CREATED" | "COMPANY_UPDATED" | "BRANCH_CREATED" | "BRANCH_UPDATED" | "LOCATION_CREATED" | "LOCATION_UPDATED" | "SETTING_CHANGED" | "SETTING_RESET" | "CALENDAR_YEAR_CONFIRMED" | "DOC_SERIES_CREATED" | "DOC_SERIES_UPDATED" | "CATALOG_ENTRY_CREATED" | "CATALOG_ENTRY_UPDATED" | "CATALOG_ENTRY_ACTIVATED" | "CATALOG_ENTRY_DEACTIVATED" | "STOCK_DOCUMENT_CREATED" | "STOCK_DOCUMENT_UPDATED" | "STOCK_DOCUMENT_SUBMITTED" | "STOCK_DOCUMENT_POSTED" | "STOCK_DOCUMENT_REJECTED" | "STOCK_DOCUMENT_CANCELLED" | "SUPPLIER_CREATED" | "SUPPLIER_UPDATED" | "SUPPLIER_ACTIVATED" | "SUPPLIER_DEACTIVATED" | "PURCHASE_ORDER_CREATED" | "PURCHASE_ORDER_UPDATED" | "PURCHASE_ORDER_ORDERED" | "PURCHASE_ORDER_CANCELLED" | "PURCHASE_ORDER_CLOSED" | "GOODS_RECEIPT_CREATED" | "GOODS_RECEIPT_UPDATED" | "GOODS_RECEIPT_POSTED" | "GOODS_RECEIPT_CANCELLED" | "SALES_INVOICE_ISSUED" | "SALES_INVOICE_PRINTED";
+                action?: "LOGIN_SUCCEEDED" | "LOGIN_FAILED" | "ACCOUNT_LOCKED" | "LOGOUT" | "PASSWORD_CHANGED" | "USER_CREATED" | "USER_PROFILE_UPDATED" | "USER_PASSWORD_RESET" | "USER_UNLOCKED" | "USER_DEACTIVATED" | "USER_ACTIVATED" | "ROLE_GRANTED" | "ROLE_REVOKED" | "OVERRIDE_APPROVED" | "OVERRIDE_REJECTED" | "OVERRIDE_USED" | "COMPANY_CREATED" | "COMPANY_UPDATED" | "BRANCH_CREATED" | "BRANCH_UPDATED" | "LOCATION_CREATED" | "LOCATION_UPDATED" | "SETTING_CHANGED" | "SETTING_RESET" | "CALENDAR_YEAR_CONFIRMED" | "DOC_SERIES_CREATED" | "DOC_SERIES_UPDATED" | "CATALOG_ENTRY_CREATED" | "CATALOG_ENTRY_UPDATED" | "CATALOG_ENTRY_ACTIVATED" | "CATALOG_ENTRY_DEACTIVATED" | "STOCK_DOCUMENT_CREATED" | "STOCK_DOCUMENT_UPDATED" | "STOCK_DOCUMENT_SUBMITTED" | "STOCK_DOCUMENT_POSTED" | "STOCK_DOCUMENT_REJECTED" | "STOCK_DOCUMENT_CANCELLED" | "SUPPLIER_CREATED" | "SUPPLIER_UPDATED" | "SUPPLIER_ACTIVATED" | "SUPPLIER_DEACTIVATED" | "PURCHASE_ORDER_CREATED" | "PURCHASE_ORDER_UPDATED" | "PURCHASE_ORDER_ORDERED" | "PURCHASE_ORDER_CANCELLED" | "PURCHASE_ORDER_CLOSED" | "GOODS_RECEIPT_CREATED" | "GOODS_RECEIPT_UPDATED" | "GOODS_RECEIPT_POSTED" | "GOODS_RECEIPT_CANCELLED" | "SALES_INVOICE_ISSUED" | "SALES_INVOICE_PRINTED" | "SALES_RETURN_ISSUED" | "SALES_RETURN_PRINTED";
                 actorId?: number;
                 entityType?: string;
                 entityId?: string;

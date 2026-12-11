@@ -23,6 +23,7 @@ export const Permission = {
   PROCUREMENT_RECEIVE: 'procurement.receive',
   SALES_SELL: 'sales.sell',
   SALES_READ: 'sales.read',
+  SALES_RETURN: 'sales.return',
 } as const
 
 export type PermissionCode = (typeof Permission)[keyof typeof Permission]

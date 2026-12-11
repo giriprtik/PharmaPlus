@@ -11,7 +11,7 @@ export type TenderRequest = S['TenderRequest']
 export type Problem = NonNullable<QuoteView['problems']>[number]
 export type Shortage = NonNullable<QuoteView['shortages']>[number]
 export type TenderMethod = 'CASH' | 'CARD' | 'QR'
-export type OverrideAction = 'DISCOUNT_ABOVE_LIMIT' | 'BELOW_COST_SALE'
+export type OverrideAction = 'DISCOUNT_ABOVE_LIMIT' | 'BELOW_COST_SALE' | 'RETURN'
 
 /** Display only: the server computes every amount (ADR-023). */
 export const money = (n?: number) =>
@@ -77,14 +77,66 @@ export const nepalTime = (iso?: string, withDate = false) => (iso ? new Date(iso
 }) : '')
 
 export interface OverrideInput {
-  action: OverrideAction; clientRef: string; locationId: number; reason: string
+  action: OverrideAction; targetRef: string; locationId: number; reason: string
   supervisorUsername: string; supervisorPassword: string
 }
 
 /** ADR-016: the supervisor signs in on the cashier's screen; the token is for this cart only. */
 export async function requestOverride(o: OverrideInput): Promise<string> {
   const res = await call(() => api.POST('/api/v1/overrides', { body: {
-    action: o.action, targetRef: `SALE:${o.clientRef}`, locationId: o.locationId, reason: o.reason,
+    action: o.action, targetRef: o.targetRef, locationId: o.locationId, reason: o.reason,
     supervisorUsername: o.supervisorUsername, supervisorPassword: o.supervisorPassword } }))
   return res.approvalToken ?? ''
 }
+
+export type ReturnableView = S['ReturnableView']
+export type ReturnableLine = NonNullable<ReturnableView['lines']>[number]
+export type ReturnRequest = S['ReturnRequest']
+export type ReturnQuoteView = S['ReturnQuoteView']
+export type ReturnView = S['ReturnView']
+export type RefundView = NonNullable<ReturnView['refunds']>[number]
+export type CreditNotePrintView = S['CreditNotePrintView']
+
+export function useReturnable(locationId: number, invoiceId: number) {
+  return useQuery({
+    queryKey: ['sales', 'returnable', locationId, invoiceId] as const,
+    queryFn: () => call(() => api.GET('/api/v1/sales/locations/{locationId}/invoices/{invoiceId}/returnable', {
+      params: { path: { locationId, invoiceId } } })),
+    enabled: invoiceId > 0,
+  })
+}
+
+export function useReturnQuote(locationId: number, request: ReturnRequest, enabled: boolean) {
+  return useQuery({
+    queryKey: ['sales', 'return-quote', locationId, request] as const,
+    queryFn: () => call(() => api.POST('/api/v1/sales/locations/{locationId}/returns/quote', {
+      params: { path: { locationId } }, body: request })),
+    enabled,
+    placeholderData: keepPreviousData,
+    retry: false,
+  })
+}
+
+/** ADR-024 R2: idempotent per clientRef. Refreshes what is still returnable. */
+export function useCompleteReturn(locationId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: ReturnRequest) => call(() => api.POST('/api/v1/sales/locations/{locationId}/returns', {
+      params: { path: { locationId } }, body })),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['sales', 'returnable'] }),
+  })
+}
+
+export function useCreditNote(locationId: number, returnId: number) {
+  return useQuery({
+    queryKey: ['sales', 'credit-note', locationId, returnId] as const,
+    queryFn: () => call(() => api.GET('/api/v1/sales/locations/{locationId}/returns/{returnId}', {
+      params: { path: { locationId, returnId } } })),
+    enabled: returnId > 0,
+  })
+}
+
+export const usePrintCreditNote = (locationId: number) => useMutation({
+  mutationFn: (returnId: number) => call(() => api.POST('/api/v1/sales/locations/{locationId}/returns/{returnId}/print', {
+    params: { path: { locationId, returnId } } })),
+})

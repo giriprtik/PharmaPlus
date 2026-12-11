@@ -10,16 +10,8 @@ import { PaymentModal } from './PaymentModal'
 import { SalePackSelect } from './SalePackSelect'
 import { money, useCompleteSale, useQuote, type InvoiceView, type OverrideAction, type TenderRequest } from './salesApi'
 import { useViolationLabel } from './violations'
+import { useDebounced } from './useDebounced'
 import { PrintButton } from './PrintButton'
-
-function useDebounced<T>(value: T, ms: number): T {
-  const [v, setV] = useState(value)
-  useEffect(() => {
-    const id = setTimeout(() => setV(value), ms)
-    return () => clearTimeout(id)
-  }, [value, ms])
-  return v
-}
 
 type Detail = { code?: string; action?: string }
 const detailOf = (e: unknown): Detail | undefined => (e instanceof ApiError ? (e.problem as unknown as Detail) : undefined)
@@ -241,7 +233,7 @@ function newSale() {
         <PaymentModal total={view.totals.total} busy={completeSale.isPending} error={error}
           onCancel={() => { setPaying(false); setError(undefined) }} onConfirm={(tenders) => void complete(tenders)} />)}
       {overrideAction && locationId != null && (
-        <OverrideModal action={overrideAction} clientRef={cart.clientRef} locationId={locationId}
+        <OverrideModal action={overrideAction} targetRef={`SALE:${cart.clientRef}`} locationId={locationId}
           onCancel={() => setOverrideAction(undefined)} onApproved={approved} />)}
     </div>
   )

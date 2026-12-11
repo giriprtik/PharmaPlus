@@ -53,3 +53,9 @@ copy numbers taken under `UPDLOCK, HOLDLOCK`.
 - `sp_getapplock` needs an open transaction: read a table first (standards — SQL Server traps).
 - After any DTO change: restart the backend **before** `npm run api:types`.
 - React Compiler is on: no hand-written `useCallback`/`useMemo` with dependencies it can't match.
+## Dev setup (one time per company)
+On the **Numbering** page, add a series for each document type before first use, or the first document fails
+with `SERIES_NOT_CONFIGURED`:
+- `SALES_INVOICE`, e.g. `SI-{FY_SHORT}-{SEQ}`
+- `SALES_RETURN` (credit notes), e.g. `CN-{FY_SHORT}-{SEQ}`
+Tests insert their own `doc_series` rows; only a real (dev or production) database needs this.
