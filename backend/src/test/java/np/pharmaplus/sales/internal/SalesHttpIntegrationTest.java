@@ -17,6 +17,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
+import np.pharmaplus.identity.internal.IdentityTestUsers;
+import org.springframework.context.ApplicationContext;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -43,6 +45,8 @@ class SalesHttpIntegrationTest extends AbstractIntegrationTest {
     @LocalServerPort int port;
     @Autowired StockService stock;
     @Autowired JdbcTemplate jdbc;
+    @Autowired ApplicationContext context;
+    private long branch;
 
     private long shop;
     private long otherShop;
@@ -56,7 +60,7 @@ class SalesHttpIntegrationTest extends AbstractIntegrationTest {
     void data() throws Exception {
         var org = new OrganizationTestData(port, this::asAdmin);
         long company = org.createCompany();
-        long branch = org.createBranch(company);
+        branch = org.createBranch(company);
         shop = org.createLocation(company, branch, "RETAIL_STORE", true);
         otherShop = org.createLocation(company, branch, "RETAIL_STORE", true);
         jdbc.update("""
@@ -147,6 +151,45 @@ class SalesHttpIntegrationTest extends AbstractIntegrationTest {
         var yesterday = get(reader, sales(shop) + "/invoices?date=" + TODAY.minusDays(1));
         assertThat((Integer) JsonPath.read(yesterday.body(), "$.total")).isZero();
     }
+    
+    /** F88: a 10% discount (limit 5%) needs a real supervisor's approval; the token is single-use and bound to the cart. */
+    @Test
+    void aSupervisorApprovedDiscountGoesThrough_onceAndOnlyForItsCart() throws Exception {
+        var users = new IdentityTestUsers(context);
+        var cashierUser = users.create("cash", "CASHIER", AccessScope.location(shop));
+        var supervisor = users.create("sup", "BRANCH_MANAGER", AccessScope.branch(branch));
+        String till = createSession(new PharmaUserPrincipal(cashierUser.id(), cashierUser.username(), "Cashier", null,
+                true, false, false, Map.of("sales.sell", Set.of(AccessScope.location(shop)),
+                        "sales.read", Set.of(AccessScope.location(shop)),
+                        "organization.read", Set.of(AccessScope.location(shop)))), Map.of());
+
+        String ref = UUID.randomUUID().toString();
+        var refused = post(till, sales(shop) + "/invoices", discounted(ref, null));
+        assertThat(refused.statusCode()).isEqualTo(403);
+        assertThat((String) JsonPath.read(refused.body(), "$.code")).isEqualTo("OVERRIDE_REQUIRED");
+        assertThat((String) JsonPath.read(refused.body(), "$.action")).isEqualTo("DISCOUNT_ABOVE_LIMIT");
+
+        var approval = post(till, "/api/v1/overrides", """
+                {"action":"DISCOUNT_ABOVE_LIMIT","targetRef":"SALE:%s","locationId":%d,"reason":"regular customer",
+                    "supervisorUsername":"%s","supervisorPassword":"%s"}"""
+                .formatted(ref, shop, supervisor.username(), IdentityTestUsers.PASSWORD));
+        assertThat(approval.statusCode()).isEqualTo(201);
+        String token = JsonPath.read(approval.body(), "$.approvalToken");
+
+        var sold = post(till, sales(shop) + "/invoices", discounted(ref, token));
+        assertThat(sold.statusCode()).isEqualTo(201);
+        assertThat((String) JsonPath.read(sold.body(), "$.overridesUsed")).isEqualTo("DISCOUNT_ABOVE_LIMIT");
+        assertThat(number(sold, "$.totals.total")).isEqualTo(5.40);                     // 2 × 3.00 − 10%
+        assertThat(number(sold, "$.change")).isEqualTo(0.60);
+
+        var replay = post(till, sales(shop) + "/invoices", discounted(ref, token));      // same cart: no second consume
+        assertThat(replay.statusCode()).isEqualTo(200);
+        assertThat(id(replay)).isEqualTo(id(sold));
+
+        var otherCart = post(till, sales(shop) + "/invoices", discounted(UUID.randomUUID().toString(), token));
+        assertThat(otherCart.statusCode()).isEqualTo(403);                               // used, and bound to SALE:<ref>
+        assertThat(onHand()).isEqualByComparingTo("48");
+    }
 
     // ---- helpers ----
 
@@ -155,6 +198,13 @@ class SalesHttpIntegrationTest extends AbstractIntegrationTest {
                 {"clientRef":"%s","lines":[{"productId":%d,"packUnitId":%d,"qty":%s}],"customerName":%s,
                  "payments":[{"method":"CASH","amount":%s}]}"""
                 .formatted(ref, product, tablet, qty, customer == null ? "null" : "\"" + customer + "\"", cash);
+    }
+
+    private String discounted(String ref, String token) {
+        return """
+                {"clientRef":"%s","lines":[{"productId":%d,"packUnitId":%d,"qty":2,"discountPercent":10}],
+                 "payments":[{"method":"CASH","amount":6}],"discountOverrideToken":%s}"""
+                .formatted(ref, product, tablet, token == null ? "null" : "\"" + token + "\"");
     }
 
     private static String sales(long locationId) {

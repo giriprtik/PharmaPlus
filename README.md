@@ -160,3 +160,8 @@ run cmds:
 open -a Docker
 until docker info >/dev/null 2>&1; do sleep 2; done; echo "Docker up"
 ./mvnw clean test
+
+docker start pp-sql
+cd ~/Documents/PharmaPlus/backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+
+cd ~/Documents/PharmaPlus/frontend && npm run api:types && npm run dev

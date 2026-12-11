@@ -1,1 +1,3 @@
 add "File 2: SaleService. quote (price + FEFO plan, problems listed, no stock change); complete (cart app lock → idempotent; product locks → re-plan → checks → overrides consumed last → number → insert → issue per batch with DocRef(SALES_INVOICE, invoice, line)). Uneven batch splits are priced in base units."
+
+sales.md, API section: the four endpoints and their permissions; 201 vs 200 on /invoices; the 422 body shape (violations, lines, shortages); 403 OVERRIDE_REQUIRED with action; and the override target SALE:<clientRef>, requested before completing the sale.
