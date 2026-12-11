@@ -9,7 +9,7 @@ S8 Margin. Each invoice line stores the cost of what it took, from the batch cos
 
 
 # ADR-023 Sales / POS (retail counter)
-Status: Proposed (Step 11) · Builds on ADR-016 (overrides), ADR-021 (stock), ADR-022 (batch cost & MRP)
+Status: Accepted (Step 11) · Builds on ADR-016 (overrides), ADR-021 (stock), ADR-022 (batch cost & MRP)
 
 ## Decisions
 - **S1 One-call sale.** POS keeps the cart; `quote` prices it and shows the FEFO batches (no stock change);
@@ -31,6 +31,8 @@ Status: Proposed (Step 11) · Builds on ADR-016 (overrides), ADR-021 (stock), AD
   Invoice, lines and payments are never updated or deleted (DENY); corrections are sales returns (later step).
 - **S10 Where & who.** Only at locations with allows_sale. `sales.sell` (counter), `sales.read`; overrides need
   `sales.override` (ADR-016). Each line stores the cost it took (margin, COGS).
+- **S11 (added during build)** — Prints are recorded in an append-only `sales_invoice_print`; copy 1 is the original,
+  later prints are marked "COPY n". Printing needs only `sales.read`.
 
 ## Not now
 Offline sales (own step), sales returns / void, credit customers, CBMS/IRD real-time sync (Q-SAL 3), bill rounding (Q-SAL 4).
