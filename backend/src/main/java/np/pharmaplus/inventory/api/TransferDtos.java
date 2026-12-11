@@ -13,6 +13,8 @@ public final class TransferDtos {
 
     private TransferDtos() {}
 
+    public record VersionRequest(@NotNull Long version) {}
+
     public record TransferLineRequest(Long batchId, BigDecimal qty) {}
 
     public record CreateTransferRequest(Long toLocationId, @Size(max = 200) String note, List<TransferLineRequest> lines) {}

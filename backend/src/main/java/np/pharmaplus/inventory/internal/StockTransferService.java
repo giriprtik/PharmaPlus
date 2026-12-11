@@ -212,7 +212,7 @@ class StockTransferService {
                 FROM dbo.stock_transfer t
                 JOIN dbo.location f ON f.id = t.from_location_id
                 JOIN dbo.location d ON d.id = t.to_location_id
-                WHERE """ + side + " = ?" + filter + " ORDER BY t.id DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY",
+                WHERE """ + " " + side + " = ?" + filter + " ORDER BY t.id DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY",
                 (rs, i) -> new TransferSummary(rs.getLong("id"), rs.getString("doc_no"), TransferKind.valueOf(rs.getString("kind")),
                         TransferStatus.valueOf(rs.getString("status")), rs.getString("from_name"), rs.getString("to_name"),
                         rs.getInt("line_count"), rs.getString("created_by"), utc(rs.getTimestamp("created_at"))),

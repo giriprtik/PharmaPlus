@@ -188,7 +188,7 @@ class RequisitionService {
                 FROM dbo.stock_requisition r
                 JOIN dbo.location q ON q.id = r.requesting_location_id
                 JOIN dbo.location s ON s.id = r.supplying_location_id
-                WHERE """ + side + " = ?" + filter + " ORDER BY r.id DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY",
+                WHERE """ + " " + side + " = ?" + filter + " ORDER BY r.id DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY",
                 (rs, i) -> new RequisitionSummary(rs.getLong("id"), rs.getString("doc_no"), RequisitionStatus.valueOf(rs.getString("status")),
                         rs.getString("requesting_name"), rs.getString("supplying_name"), rs.getInt("line_count"),
                         rs.getString("created_by"), utc(rs.getTimestamp("created_at"))),
