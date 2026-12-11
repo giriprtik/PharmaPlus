@@ -31,4 +31,20 @@ public final class ReturnDtos {
     public record ReturnView(long id, String docNo, LocalDate returnDate, Instant issuedAt, String cashier, long locationId,
                              long invoiceId, String invoiceDocNo, String reason, List<ReturnLineView> lines,
                              SaleDtos.Totals totals, List<RefundView> refunds, String overridesUsed) {}
+                             public record ReturnableLine(long invoiceLineId, int lineNo, long productId, String productName, String packName,
+                                String batchNo, LocalDate expiryDate, boolean expired, BigDecimal qtySold,
+                                BigDecimal qtyReturned, BigDecimal qtyReturnable, boolean prescriptionRequired,
+                                boolean controlled) {}
+
+   public record ReturnSummary(long id, String docNo, LocalDate returnDate, BigDecimal total) {}
+
+   /** What the return screen opens with. refundable: per tender, what it can still take back (cash always allowed). */
+   public record ReturnableView(long invoiceId, String invoiceDocNo, LocalDate invoiceDate, int windowDays,
+                                boolean withinWindow, boolean quarantineAvailable, List<ReturnableLine> lines,
+                                List<RefundView> refundable, List<ReturnSummary> returns) {}
+
+   /** lines[].lineNo = the request position (problems use the same numbers). */
+   public record ReturnQuoteView(List<ReturnLineView> lines, SaleDtos.Totals totals, boolean approvalRequired,
+                                 List<RefundView> proposedRefunds, List<SaleDtos.Problem> problems,
+                                 List<SaleDtos.Shortage> shortages) {}
 }

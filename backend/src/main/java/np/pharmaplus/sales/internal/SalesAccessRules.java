@@ -15,6 +15,7 @@ class SalesAccessRules implements HttpAuthorizationRules {
 
     static final String SELL = "sales.sell";
     static final String READ = "sales.read";
+    static final String RETURN = "sales.return";
 
     private static final String SALES = "/api/v1/sales";
     private static final String LOCATION = SALES + "/locations/{locationId}";
@@ -29,8 +30,17 @@ class SalesAccessRules implements HttpAuthorizationRules {
     @Override
     public void configure(AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry rules) {
         rules
+            // selling
             .requestMatchers(HttpMethod.POST, LOCATION + "/quote", INVOICES)
                 .access(ScopedAccess.covering(SELL, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
+            // returns (ADR-024): the more specific invoice URL first, before the plain invoice reads below
+            .requestMatchers(HttpMethod.GET, INVOICES + "/{invoiceId}/returnable")
+                .access(ScopedAccess.covering(RETURN, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
+            .requestMatchers(HttpMethod.POST, LOCATION + "/returns/quote", LOCATION + "/returns")
+                .access(ScopedAccess.covering(RETURN, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
+            .requestMatchers(HttpMethod.GET, LOCATION + "/returns/{returnId}")
+                .access(ScopedAccess.covering(READ, Mode.READ, hierarchy, ScopedAccess.LOCATION_ID))
+            // reading and printing invoices
             .requestMatchers(HttpMethod.GET, INVOICES, INVOICES + "/{invoiceId}")
                 .access(ScopedAccess.covering(READ, Mode.READ, hierarchy, ScopedAccess.LOCATION_ID))
             .requestMatchers(HttpMethod.POST, INVOICES + "/{invoiceId}/print")

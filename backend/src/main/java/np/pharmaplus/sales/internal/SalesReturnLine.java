@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 @Table(name = "sales_return_line")
 class SalesReturnLine extends BaseEntity {
 
-    record Data(long salesInvoiceLineId, long productId, long batchId, BigDecimal qty, String destination, long toLocationId,
+    record Data(int requestLine, long salesInvoiceLineId, long productId, long batchId, BigDecimal qty, String destination, long toLocationId,
                 BigDecimal unitCost, ReturnMath.Share share) {}
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
