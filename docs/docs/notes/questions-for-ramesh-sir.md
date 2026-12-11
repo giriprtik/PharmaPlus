@@ -125,3 +125,8 @@ Does the shop use 80 mm thermal or A5 printers?
 - **Q-RET 2** — Are any items never returnable even with approval (cold-chain, opened controlled drugs)?
 - **Q-RET 3** — Supplier returns: do suppliers usually give credit, replace the goods, or refuse expired stock (then it is a write-off)?
 - **Q-RET 4** — Items sold at a 100 % discount: should a zero-value return be allowed just to bring the stock back? Today it is refused (`NOTHING_TO_REFUND`).
+
+## Transfers (Step 13, ADR-025)
+- **Q-TRF 1** — Between branches, should the receiving branch's manager approve before stock is dispatched?
+- **Q-TRF 2** — How many days may stock sit in transit before it is flagged?
+- **Q-TRF 3** — May any branch ask any other for stock, or only the warehouse / head office?

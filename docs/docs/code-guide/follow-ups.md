@@ -195,3 +195,10 @@ F65: "Five copies of principal/scope AuthorizationManager helpers (organization,
 - **F95** — (not needed: `BaseEntity.getUpdatedBy()` exists, so the last editor can't post either.)
 - **F96** — Procurement HTTP tests copy receipt helpers (`supplier`, `product`, `pack`, `series`, receipt posting). Extract `ProcurementTestData` when a third test needs them.
 - **F97** — ✅ Closed in Step 12 (7): goods receipts lock with FORCE_INCREMENT; two-editors test.
+
+- **F98** — `SupplierReturnService.list` has no HTTP test; add one (it hid the text-block spacing bug).
+- **F99** — Shared pickers (`ProductSearch`, pack pickers) live in `procurement/pickers`; inventory and sales reuse
+  them. Move to `src/shared/pickers` with neutral labels (with F90's `format.ts`).
+- **F100** — Transfer editor shows a generic hint; show the actual kind (within / between branches) once the
+  source location's branch is loaded.
+- **F101** — Stock in transit has no age warning yet (see Q-TRF 2).
