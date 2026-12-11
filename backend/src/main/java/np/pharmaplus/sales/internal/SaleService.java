@@ -30,6 +30,8 @@ import np.pharmaplus.shared.numbering.DocType;
 import np.pharmaplus.shared.numbering.DocumentNumbers;
 import np.pharmaplus.shared.settings.SettingKey;
 import np.pharmaplus.shared.settings.Settings;
+import np.pharmaplus.shared.text.AmountInWords;
+import np.pharmaplus.shared.calendar.BsDate;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -364,11 +366,30 @@ class SaleService {
                 new Totals(inv.getGrossAmount(), inv.getDiscountAmount(), inv.getTaxableAmount(), inv.getExemptAmount(),
                         inv.getVatAmount(), inv.getTotalAmount()),
                 inv.getPayments().stream().map(pm -> new PaymentView(pm.getMethod(), pm.getAmount(), pm.getReference())).toList(),
-                inv.getPaidAmount(), inv.getChangeAmount(), inv.getOverridesUsed());
+                inv.getPaidAmount(), inv.getChangeAmount(), inv.getOverridesUsed(), bs(inv.getInvoiceDate()),
+                AmountInWords.rupees(inv.getTotalAmount()), seller(inv.getLocationId()));
     }
 
     private static Totals totals(SaleMath.Totals t) {
         return new Totals(t.gross(), t.discount(), t.taxable(), t.exempt(), t.vat(), t.total());
+    }
+
+    private String bs(LocalDate ad) {
+        BsDate d = calendar.toBs(ad);
+        return "%04d-%02d-%02d".formatted(d.year(), d.month(), d.day());
+    }
+
+    private Seller seller(long locationId) {
+        return jdbc.queryForObject("""
+                SELECT c.name AS company_name, c.legal_name, c.pan_vat_no, c.address AS company_address, c.phone AS company_phone,
+                       b.name AS branch_name, b.address AS branch_address, b.phone AS branch_phone, l.name AS location_name
+                FROM dbo.location l
+                JOIN dbo.branch b ON b.id = l.branch_id
+                JOIN dbo.company c ON c.id = b.company_id
+                WHERE l.id = ?""", (rs, i) -> new Seller(rs.getString("company_name"), rs.getString("legal_name"),
+                rs.getString("pan_vat_no"), rs.getString("company_address"), rs.getString("company_phone"),
+                rs.getString("branch_name"), rs.getString("branch_address"), rs.getString("branch_phone"),
+                rs.getString("location_name")), locationId);
     }
 
     /** Read join for names (ADR-021 S13 / ADR-022 P9). */

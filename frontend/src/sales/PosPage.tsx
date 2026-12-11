@@ -10,6 +10,7 @@ import { PaymentModal } from './PaymentModal'
 import { SalePackSelect } from './SalePackSelect'
 import { money, useCompleteSale, useQuote, type InvoiceView, type OverrideAction, type TenderRequest } from './salesApi'
 import { useViolationLabel } from './violations'
+import { PrintButton } from './PrintButton'
 
 function useDebounced<T>(value: T, ms: number): T {
   const [v, setV] = useState(value)
@@ -174,7 +175,10 @@ function newSale() {
       {receipt && (
         <Result status="success" title={t('sales.pos.sold', { docNo: receipt.docNo })}
           subTitle={t('sales.pos.soldDetail', { total: money(receipt.totals?.total), change: money(receipt.change) })}
-          extra={<Button type="primary" onClick={newSale}>{t('sales.pos.newSale')}</Button>} />)}
+          extra={[
+            <PrintButton key="print" primary locationId={receipt.locationId ?? 0} invoiceId={receipt.id ?? 0} />,
+            <Button key="new" onClick={newSale}>{t('sales.pos.newSale')}</Button>,
+          ]} />)}
 
       <Row gutter={16}>
         <Col xs={24} lg={16}>

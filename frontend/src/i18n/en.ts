@@ -37,6 +37,7 @@ const en = {
         purchaseOrders: 'Purchase orders',
         goodsReceipts: 'Goods receipts',
         pos: 'Point of sale',
+        salesInvoices: 'Sales invoices',
       },
       userMenu: {
         changePassword: 'Change password',
@@ -303,6 +304,7 @@ const en = {
           GOODS_RECEIPT_POSTED: 'Goods receipt posted',
           GOODS_RECEIPT_CANCELLED: 'Goods receipt cancelled',
           SALES_INVOICE_ISSUED: 'Sales invoice issued',
+          SALES_INVOICE_PRINTED: 'Sales invoice printed',
         },
         entities: {
           AppUser: 'User', Company: 'Company', Branch: 'Branch', Location: 'Location', Setting: 'Setting',
@@ -758,6 +760,17 @@ const en = {
         DISCOUNT_ABOVE_LIMIT: 'The discount is above the allowed limit.',
         BELOW_COST_SALE: 'An item would be sold below its cost.',
         username: 'Supervisor username', password: 'Supervisor password', reason: 'Reason', approve: 'Approve',
+      },
+      list: {
+        title: 'Sales invoices', date: 'Date', search: 'Invoice no., customer or PAN',
+        count_one: '{{count}} invoice', count_other: '{{count}} invoices', dayTotal: 'Day total',
+        columns: { docNo: 'Invoice no.', time: 'Time', cashier: 'Cashier', customer: 'Customer', payment: 'Payment', total: 'Total' },
+      },
+      invoice: { title: 'Invoice {{docNo}}', back: 'Back to list', batch: 'Batch · expiry', unitPrice: 'Unit price', overrides: 'Approvals' },
+      print: {
+        button: 'Print', title: 'INVOICE', copy: 'COPY {{n}} — not the original', invoiceNo: 'Invoice no.', date: 'Date',
+        phone: 'Phone', pan: 'PAN/VAT', customer: 'Customer', customerPan: 'Customer PAN', prescriber: 'Prescriber',
+        patient: 'Patient', vat: 'VAT {{rate}}%', cashier: 'Cashier', printedBy: 'printed by {{user}}', thanks: 'Thank you!',
       },
       lineProblem: 'Line {{line}}: {{problem}}',
       available: 'Line {{line}}: only {{available}} in stock',

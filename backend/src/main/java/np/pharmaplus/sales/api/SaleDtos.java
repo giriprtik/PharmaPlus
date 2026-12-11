@@ -1,6 +1,9 @@
 package np.pharmaplus.sales.api;
 
 import jakarta.validation.constraints.Size;
+import np.pharmaplus.sales.api.SaleDtos.PaymentView;
+import np.pharmaplus.sales.api.SaleDtos.SaleLineView;
+import np.pharmaplus.sales.api.SaleDtos.Totals;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -44,11 +47,6 @@ public final class SaleDtos {
 
     public record PaymentView(String method, BigDecimal amount, String reference) {}
 
-    public record InvoiceView(long id, String docNo, LocalDate invoiceDate, Instant issuedAt, String cashier, long locationId,
-                              String customerName, String customerPan, String prescriberName, String prescriberNmcNo,
-                              String patientName, BigDecimal vatRatePercent, List<SaleLineView> lines, Totals totals,
-                              List<PaymentView> payments, BigDecimal paid, BigDecimal change, String overridesUsed) {}
-
     /** One row of the day list. paymentMethods in tender order, e.g. [CASH, QR]. */
     public record InvoiceSummary(long id, String docNo, Instant issuedAt, String cashier, String customerName,
         BigDecimal total, List<String> paymentMethods) {}
@@ -56,4 +54,17 @@ public final class SaleDtos {
     /** total = matching invoices; dayTotal = their sum (the whole filtered day, not just this page). */
     public record DayListView(LocalDate date, List<InvoiceSummary> items, int page, int size, long total,
         BigDecimal dayTotal) {}
+
+    /** Who issued the invoice. Read live from the organization (see F91). */
+    public record Seller(String companyName, String legalName, String panVatNo, String companyAddress, String companyPhone,
+                         String branchName, String branchAddress, String branchPhone, String locationName) {}
+
+    public record InvoiceView(long id, String docNo, LocalDate invoiceDate, Instant issuedAt, String cashier, long locationId,
+                              String customerName, String customerPan, String prescriberName, String prescriberNmcNo,
+                              String patientName, BigDecimal vatRatePercent, List<SaleLineView> lines, Totals totals,
+                              List<PaymentView> payments, BigDecimal paid, BigDecimal change, String overridesUsed,
+                              String invoiceDateBs, String amountInWords, Seller seller) {}
+
+    /** copyNo 1 = the original; later prints must be marked as copies. */
+    public record PrintView(int copyNo, boolean original, String printedBy, InvoiceView invoice) {}
 }

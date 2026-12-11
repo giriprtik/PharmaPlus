@@ -191,6 +191,28 @@ class SalesHttpIntegrationTest extends AbstractIntegrationTest {
         assertThat(onHand()).isEqualByComparingTo("48");
     }
 
+    @Test
+    void printsAreCounted_theFirstIsTheOriginal_andTheInvoiceCarriesSellerBsDateAndWords() throws Exception {
+        var sold = post(cashier, sales(shop) + "/invoices", sale(UUID.randomUUID().toString(), "4", "12", null));
+        String print = sales(shop) + "/invoices/" + id(sold) + "/print";
+
+        var first = post(cashier, print, "");
+        assertThat(first.statusCode()).isEqualTo(200);
+        assertThat((Integer) JsonPath.read(first.body(), "$.copyNo")).isEqualTo(1);
+        assertThat((Boolean) JsonPath.read(first.body(), "$.original")).isTrue();
+        assertThat((String) JsonPath.read(first.body(), "$.invoice.seller.panVatNo")).matches("\\d{9}");
+        assertThat((String) JsonPath.read(first.body(), "$.invoice.invoiceDateBs")).matches("\\d{4}-\\d{2}-\\d{2}");
+        assertThat((String) JsonPath.read(first.body(), "$.invoice.amountInWords")).isEqualTo("Rupees Twelve Only");
+
+        var again = post(reader, print, "");                                              // read is enough to reprint
+        assertThat((Integer) JsonPath.read(again.body(), "$.copyNo")).isEqualTo(2);
+        assertThat((Boolean) JsonPath.read(again.body(), "$.original")).isFalse();
+
+        assertThat(post(otherCashier, print, "").statusCode()).isEqualTo(403);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM dbo.sales_invoice_print WHERE sales_invoice_id = ?",
+                Integer.class, id(sold))).isEqualTo(2);
+    }
+
     // ---- helpers ----
 
     private String sale(String ref, String qty, String cash, String customer) {

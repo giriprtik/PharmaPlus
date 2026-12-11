@@ -1,6 +1,10 @@
 import '../i18n'
 import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
+import { configure } from '@testing-library/react'
+
+// The suite runs ~33 files in parallel; under that load a mocked fetch + antd render can take >1 s.
+configure({ asyncUtilTimeout: 3000 })
 
 // Unmount whatever a test rendered, so the next test starts with an empty page.
 afterEach(() => cleanup())

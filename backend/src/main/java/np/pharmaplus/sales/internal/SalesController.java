@@ -16,10 +16,12 @@ class SalesController {
 
     private final SaleService sales;
     private final SalesInvoiceQuery query;
+    private final InvoicePrintService prints;
 
-    SalesController(SaleService sales, SalesInvoiceQuery query) {
+    SalesController(SaleService sales, SalesInvoiceQuery query, InvoicePrintService prints) {
         this.sales = sales;
         this.query = query;
+        this.prints = prints;
     }
 
     /** Price + plan, problems listed, stock untouched. */
@@ -49,5 +51,11 @@ class SalesController {
                     @RequestParam(required = false) String q,
                     @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
         return query.day(locationId, date != null ? date : LocalDate.now(SaleService.NEPAL), q, page, size);
+    }
+
+    /** Records the print; copyNo > 1 must be printed as a copy. */
+    @PostMapping("/invoices/{invoiceId}/print")
+    PrintView print(@PathVariable long locationId, @PathVariable long invoiceId) {
+        return prints.print(locationId, invoiceId);
     }
 }

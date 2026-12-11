@@ -33,6 +33,8 @@ class SalesAccessRules implements HttpAuthorizationRules {
                 .access(ScopedAccess.covering(SELL, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
             .requestMatchers(HttpMethod.GET, INVOICES, INVOICES + "/{invoiceId}")
                 .access(ScopedAccess.covering(READ, Mode.READ, hierarchy, ScopedAccess.LOCATION_ID))
+            .requestMatchers(HttpMethod.POST, INVOICES + "/{invoiceId}/print")
+                .access(ScopedAccess.covering(READ, Mode.READ, hierarchy, ScopedAccess.LOCATION_ID))
             .requestMatchers(SALES, SALES + "/**").denyAll();       // closed until a rule exists
     }
 }

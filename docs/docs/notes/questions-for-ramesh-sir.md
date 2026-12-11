@@ -97,3 +97,6 @@ When must an invoice show the buyer's name and PAN (an amount threshold?), and a
 Is real-time CBMS/IRD reporting required for this business?
 Rounding the bill total to the nearest rupee?
 Who may approve discount overrides, and is there a per-day cap?
+
+Nepal's billing rules decide the exact wording ("Tax Invoice" or "Invoice" / "Abbreviated Tax Invoice"), the amount above which the buyer's PAN is mandatory, and the required fields. I'll build the layout with every field we hold and a heading driven by settings, and log these as questions to confirm against current IRD rules. They won't be hard-coded from memory.
+Does the shop use 80 mm thermal or A5 printers?

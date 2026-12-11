@@ -35,7 +35,7 @@ class SchemaGuardIntegrationTest extends AbstractIntegrationTest {
             "('flyway_schema_history', 'SPRING_SESSION', 'SPRING_SESSION_ATTRIBUTES')";
 
     /** Append-only tables: no version/updated_* columns by design. Add stock_ledger etc. here when created. */
-    private static final Set<String> APPEND_ONLY = Set.of("audit_log");
+    private static final Set<String> APPEND_ONLY = Set.of("audit_log", "sales_invoice_print");
 
     /** Pure many-to-many link tables: only two FK columns + a composite PK (written by Hibernate as-is). */
     private static final Set<String> LINK_TABLES = Set.of("role_permission");
