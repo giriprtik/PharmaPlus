@@ -164,7 +164,7 @@ class StockQueryService {
         }
         String filter = covers.isEmpty() ? "" : " AND (" + String.join(" OR ", covers) + ")";
         return new NamedParameterJdbcTemplate(jdbc).query("""
-                SELECT l.id, l.code, l.name, l.location_type, b.id AS branch_id, b.name AS branch_name,
+                SELECT l.id, l.code, l.name, l.location_type, l.allows_sale, b.id AS branch_id, b.name AS branch_name,
                        c.id AS company_id, c.name AS company_name
                 FROM dbo.location l
                 JOIN dbo.branch b ON b.id = l.branch_id
@@ -174,7 +174,7 @@ class StockQueryService {
                 ORDER BY c.name, b.name, l.name, l.id""", params,
                 (rs, i) -> new LocationOption(rs.getLong("id"), rs.getString("code"), rs.getString("name"),
                         rs.getString("location_type"), rs.getLong("branch_id"), rs.getString("branch_name"),
-                        rs.getLong("company_id"), rs.getString("company_name")));
+                        rs.getLong("company_id"), rs.getString("company_name"), rs.getBoolean("allows_sale")));
     }
 
     private static void addScope(Set<AccessScope> scopes, AccessScope.Level level, String column, String name,

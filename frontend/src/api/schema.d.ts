@@ -388,6 +388,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sales/locations/{locationId}/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["quote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales/locations/{locationId}/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["day"];
+        put?: never;
+        post: operations["complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/procurement/suppliers": {
         parameters: {
             query?: never;
@@ -1084,6 +1116,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["client"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sales/locations/{locationId}/invoices/{invoiceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2012,6 +2060,118 @@ export interface components {
             /** Format: int32 */
             version?: number;
         };
+        SaleLineRequest: {
+            /** Format: int64 */
+            productId?: number;
+            /** Format: int64 */
+            packUnitId?: number;
+            qty?: number;
+            discountPercent?: number;
+        };
+        SaleRequest: {
+            clientRef?: string;
+            lines?: components["schemas"]["SaleLineRequest"][];
+            invoiceDiscountPercent?: number;
+            customerName?: string;
+            customerPan?: string;
+            prescriberName?: string;
+            prescriberNmcNo?: string;
+            patientName?: string;
+            payments?: components["schemas"]["TenderRequest"][];
+            discountOverrideToken?: string;
+            belowCostOverrideToken?: string;
+        };
+        TenderRequest: {
+            method?: string;
+            amount?: number;
+            reference?: string;
+        };
+        Problem: {
+            /** Format: int32 */
+            line?: number;
+            code?: string;
+        };
+        QuoteView: {
+            lines?: components["schemas"]["SaleLineView"][];
+            totals?: components["schemas"]["Totals"];
+            vatRatePercent?: number;
+            prescriberRequired?: boolean;
+            discountOverrideRequired?: boolean;
+            belowCostOverrideRequired?: boolean;
+            problems?: components["schemas"]["Problem"][];
+            shortages?: components["schemas"]["Shortage"][];
+        };
+        SaleLineView: {
+            /** Format: int32 */
+            lineNo?: number;
+            /** Format: int32 */
+            cartLine?: number;
+            /** Format: int64 */
+            productId?: number;
+            productCode?: string;
+            productName?: string;
+            /** Format: int64 */
+            packUnitId?: number;
+            packName?: string;
+            packSize?: number;
+            /** Format: int64 */
+            batchId?: number;
+            batchNo?: string;
+            /** Format: date */
+            expiryDate?: string;
+            qty?: number;
+            baseQty?: number;
+            unitPrice?: number;
+            grossAmount?: number;
+            discountPercent?: number;
+            discountAmount?: number;
+            vatable?: boolean;
+            vatAmount?: number;
+            netAmount?: number;
+            prescriptionRequired?: boolean;
+        };
+        Shortage: {
+            /** Format: int32 */
+            line?: number;
+            available?: number;
+        };
+        Totals: {
+            gross?: number;
+            discount?: number;
+            taxable?: number;
+            exempt?: number;
+            vat?: number;
+            total?: number;
+        };
+        InvoiceView: {
+            /** Format: int64 */
+            id?: number;
+            docNo?: string;
+            /** Format: date */
+            invoiceDate?: string;
+            /** Format: date-time */
+            issuedAt?: string;
+            cashier?: string;
+            /** Format: int64 */
+            locationId?: number;
+            customerName?: string;
+            customerPan?: string;
+            prescriberName?: string;
+            prescriberNmcNo?: string;
+            patientName?: string;
+            vatRatePercent?: number;
+            lines?: components["schemas"]["SaleLineView"][];
+            totals?: components["schemas"]["Totals"];
+            payments?: components["schemas"]["PaymentView"][];
+            paid?: number;
+            change?: number;
+            overridesUsed?: string;
+        };
+        PaymentView: {
+            method?: string;
+            amount?: number;
+            reference?: string;
+        };
         CreateSupplierRequest: {
             code: string;
             name: string;
@@ -2175,6 +2335,29 @@ export interface components {
             username: string;
             password: string;
         };
+        DayListView: {
+            /** Format: date */
+            date?: string;
+            items?: components["schemas"]["InvoiceSummary"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            total?: number;
+            dayTotal?: number;
+        };
+        InvoiceSummary: {
+            /** Format: int64 */
+            id?: number;
+            docNo?: string;
+            /** Format: date-time */
+            issuedAt?: string;
+            cashier?: string;
+            customerName?: string;
+            total?: number;
+            paymentMethods?: string[];
+        };
         PageViewSupplierView: {
             items?: components["schemas"]["SupplierView"][];
             /** Format: int32 */
@@ -2254,6 +2437,7 @@ export interface components {
             /** Format: int64 */
             companyId?: number;
             companyName?: string;
+            allowsSale?: boolean;
         };
         PageViewStockRow: {
             items?: components["schemas"]["StockRow"][];
@@ -2511,8 +2695,8 @@ export interface components {
         };
         CsrfToken: {
             headerName?: string;
-            parameterName?: string;
             token?: string;
+            parameterName?: string;
         };
         AuditEntryView: {
             /** Format: int64 */
@@ -3443,6 +3627,85 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SettingView"];
+                };
+            };
+        };
+    };
+    quote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuoteView"];
+                };
+            };
+        };
+    };
+    day: {
+        parameters: {
+            query?: {
+                date?: string;
+                q?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                locationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DayListView"];
+                };
+            };
+        };
+    };
+    complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InvoiceView"];
                 };
             };
         };
@@ -4842,6 +5105,29 @@ export interface operations {
             };
         };
     };
+    get_9: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                locationId: number;
+                invoiceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["InvoiceView"];
+                };
+            };
+        };
+    };
     locations: {
         parameters: {
             query?: never;
@@ -5180,7 +5466,7 @@ export interface operations {
             query?: {
                 from?: string;
                 to?: string;
-                action?: "LOGIN_SUCCEEDED" | "LOGIN_FAILED" | "ACCOUNT_LOCKED" | "LOGOUT" | "PASSWORD_CHANGED" | "USER_CREATED" | "USER_PROFILE_UPDATED" | "USER_PASSWORD_RESET" | "USER_UNLOCKED" | "USER_DEACTIVATED" | "USER_ACTIVATED" | "ROLE_GRANTED" | "ROLE_REVOKED" | "OVERRIDE_APPROVED" | "OVERRIDE_REJECTED" | "OVERRIDE_USED" | "COMPANY_CREATED" | "COMPANY_UPDATED" | "BRANCH_CREATED" | "BRANCH_UPDATED" | "LOCATION_CREATED" | "LOCATION_UPDATED" | "SETTING_CHANGED" | "SETTING_RESET" | "CALENDAR_YEAR_CONFIRMED" | "DOC_SERIES_CREATED" | "DOC_SERIES_UPDATED" | "CATALOG_ENTRY_CREATED" | "CATALOG_ENTRY_UPDATED" | "CATALOG_ENTRY_ACTIVATED" | "CATALOG_ENTRY_DEACTIVATED" | "STOCK_DOCUMENT_CREATED" | "STOCK_DOCUMENT_UPDATED" | "STOCK_DOCUMENT_SUBMITTED" | "STOCK_DOCUMENT_POSTED" | "STOCK_DOCUMENT_REJECTED" | "STOCK_DOCUMENT_CANCELLED" | "SUPPLIER_CREATED" | "SUPPLIER_UPDATED" | "SUPPLIER_ACTIVATED" | "SUPPLIER_DEACTIVATED" | "PURCHASE_ORDER_CREATED" | "PURCHASE_ORDER_UPDATED" | "PURCHASE_ORDER_ORDERED" | "PURCHASE_ORDER_CANCELLED" | "PURCHASE_ORDER_CLOSED" | "GOODS_RECEIPT_CREATED" | "GOODS_RECEIPT_UPDATED" | "GOODS_RECEIPT_POSTED" | "GOODS_RECEIPT_CANCELLED";
+                action?: "LOGIN_SUCCEEDED" | "LOGIN_FAILED" | "ACCOUNT_LOCKED" | "LOGOUT" | "PASSWORD_CHANGED" | "USER_CREATED" | "USER_PROFILE_UPDATED" | "USER_PASSWORD_RESET" | "USER_UNLOCKED" | "USER_DEACTIVATED" | "USER_ACTIVATED" | "ROLE_GRANTED" | "ROLE_REVOKED" | "OVERRIDE_APPROVED" | "OVERRIDE_REJECTED" | "OVERRIDE_USED" | "COMPANY_CREATED" | "COMPANY_UPDATED" | "BRANCH_CREATED" | "BRANCH_UPDATED" | "LOCATION_CREATED" | "LOCATION_UPDATED" | "SETTING_CHANGED" | "SETTING_RESET" | "CALENDAR_YEAR_CONFIRMED" | "DOC_SERIES_CREATED" | "DOC_SERIES_UPDATED" | "CATALOG_ENTRY_CREATED" | "CATALOG_ENTRY_UPDATED" | "CATALOG_ENTRY_ACTIVATED" | "CATALOG_ENTRY_DEACTIVATED" | "STOCK_DOCUMENT_CREATED" | "STOCK_DOCUMENT_UPDATED" | "STOCK_DOCUMENT_SUBMITTED" | "STOCK_DOCUMENT_POSTED" | "STOCK_DOCUMENT_REJECTED" | "STOCK_DOCUMENT_CANCELLED" | "SUPPLIER_CREATED" | "SUPPLIER_UPDATED" | "SUPPLIER_ACTIVATED" | "SUPPLIER_DEACTIVATED" | "PURCHASE_ORDER_CREATED" | "PURCHASE_ORDER_UPDATED" | "PURCHASE_ORDER_ORDERED" | "PURCHASE_ORDER_CANCELLED" | "PURCHASE_ORDER_CLOSED" | "GOODS_RECEIPT_CREATED" | "GOODS_RECEIPT_UPDATED" | "GOODS_RECEIPT_POSTED" | "GOODS_RECEIPT_CANCELLED" | "SALES_INVOICE_ISSUED";
                 actorId?: number;
                 entityType?: string;
                 entityId?: string;
