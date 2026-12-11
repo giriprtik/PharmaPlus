@@ -189,7 +189,8 @@ class UserAdminWriteIntegrationTest extends AbstractIntegrationTest {
                         "inventory.read", Set.of(AccessScope.company(companyId)),
                         "inventory.adjust", Set.of(AccessScope.company(companyId)),
                         "sales.read", Set.of(AccessScope.company(companyId)),
-                        "sales.sell", Set.of(AccessScope.company(companyId)))),
+                        "sales.sell", Set.of(AccessScope.company(companyId)),
+                        "sales.return", Set.of(AccessScope.company(companyId)))),
                 Map.of());
     }
 

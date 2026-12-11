@@ -20,7 +20,8 @@ public enum SettingKey {
     POS_OFFLINE_MAX_HOURS("pos.offline.max-hours", ValueType.INTEGER, "24", "0", "72", true),
     INVENTORY_NEAR_EXPIRY_MONTHS("inventory.near-expiry-months", ValueType.INTEGER, "3", "1", "12", true),
     CALENDAR_REVIEW_DAYS_BEFORE("platform.calendar.review-days-before", ValueType.INTEGER, "30", "7", "90", false),
-    TAX_VAT_RATE_PERCENT("tax.vat.rate-percent", ValueType.INTEGER, "13", "0", "30", true);
+    TAX_VAT_RATE_PERCENT("tax.vat.rate-percent", ValueType.INTEGER, "13", "0", "30", true),
+    SALES_RETURN_WINDOW_DAYS("sales.return.window-days", ValueType.INTEGER, "7", "0", "365", true);
 
     public enum ValueType { INTEGER, DECIMAL }
 

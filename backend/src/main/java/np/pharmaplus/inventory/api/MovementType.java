@@ -2,8 +2,8 @@ package np.pharmaplus.inventory.api;
 
 /** ck_stock_ledger_type: never rename. Sales, purchases and returns add their own types in later steps (S9). */
 public enum MovementType {
-    OPENING(true), RECEIPT(true), TRANSFER_IN(true), ADJUSTMENT_IN(true),
-    ISSUE(false), TRANSFER_OUT(false), ADJUSTMENT_OUT(false);
+    OPENING(true), RECEIPT(true), TRANSFER_IN(true), ADJUSTMENT_IN(true), CUSTOMER_RETURN(true),
+    ISSUE(false), TRANSFER_OUT(false), ADJUSTMENT_OUT(false), SUPPLIER_RETURN(false);
 
     private final boolean inbound;
 

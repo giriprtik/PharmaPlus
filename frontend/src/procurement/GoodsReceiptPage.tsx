@@ -69,7 +69,7 @@ export function GoodsReceiptPage() {
         {t('purchaseOrders.fields.total')} {formatMoney(r.totals?.total)}
       </Typography.Paragraph>
 
-      {canReceive && r.status === 'DRAFT' ? (
+      {canReceive && r.status === 'DRAFT' && (
         <Space wrap>
           <Link to={`/goods-receipts/${locationId}/${r.id}/edit`}><Button>{t('goodsReceipts.actions.edit')}</Button></Link>
           <Popconfirm title={t('goodsReceipts.confirm.post')} onConfirm={() => run('post')}>
@@ -79,7 +79,12 @@ export function GoodsReceiptPage() {
             <Button danger loading={act.isPending}>{t('goodsReceipts.actions.cancel')}</Button>
           </Popconfirm>
         </Space>
-      ) : null}
+      )}
+      {r.status === 'POSTED' && can(me, Permission.PROCUREMENT_RETURN) && (
+        <Link to={`/supplier-returns/${locationId}/new?receiptId=${r.id}`}>
+          <Button>{t('supplierReturns.start')}</Button>
+          </Link>
+      )}
     </Card>
   )
 }

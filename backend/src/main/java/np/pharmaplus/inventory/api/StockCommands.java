@@ -29,4 +29,7 @@ public final class StockCommands {
 
     /** ADR-022 P5. Per BASE unit, 4 decimals. unitCost: landed cost without recoverable VAT. mrp: label price. Null = unknown. */
     public record Valuation(BigDecimal unitCost, BigDecimal mrp) {}
+
+    /** ADR-024 R7: put units back into a known batch at a location (the shop, or the branch's quarantine). */
+    public record ReturnIn(long locationId, long batchId, Qty qty, MovementType type, DocRef doc, String reason) {}
 }

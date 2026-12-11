@@ -50,7 +50,8 @@ export type ErrorMessageKey =
   | 'errors.stockDocumentNotFound'
   | 'errors.duplicateSupplierCode' | 'errors.duplicatePan' | 'errors.supplierInvalid' | 'errors.supplierNotFound'
   | 'errors.procurementRulesViolated' | 'errors.purchaseOrderNotFound' | 'errors.purchaseOrderState'
-  | 'errors.goodsReceiptNotFound' | 'errors.goodsReceiptState' | 'errors.duplicateSupplierInvoice'
+  | 'errors.goodsReceiptNotFound' | 'errors.goodsReceiptState' | 'errors.duplicateSupplierInvoice' | 'errors.salesReturnNotFound'
+  | 'errors.supplierReturnRulesViolated' | 'errors.supplierReturnNotFound'
   
 const BY_CODE: Record<string, ErrorMessageKey> = {
   INVALID_CREDENTIALS: 'errors.invalidCredentials',
@@ -107,6 +108,10 @@ const BY_CODE: Record<string, ErrorMessageKey> = {
   GOODS_RECEIPT_NOT_FOUND: 'errors.goodsReceiptNotFound',
   GOODS_RECEIPT_STATE: 'errors.goodsReceiptState',
   DUPLICATE_SUPPLIER_INVOICE: 'errors.duplicateSupplierInvoice',
+  SALES_RETURN_NOT_FOUND: 'errors.salesReturnNotFound',
+  SUPPLIER_RETURN_RULES_VIOLATED: 'errors.supplierReturnRulesViolated',
+  SUPPLIER_RETURN_NOT_FOUND: 'errors.supplierReturnNotFound'
+
 }
 
 /** Which message to show for an error: by our stable code, never by the server's English text. */

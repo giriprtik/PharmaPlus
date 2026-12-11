@@ -7,8 +7,8 @@ import { requestOverride, type OverrideAction } from './salesApi'
 interface Values { username: string; password: string; reason: string }
 
 /** The supervisor types their own credentials here; the token comes back for this cart only. */
-export function OverrideModal({ action, clientRef, locationId, onCancel, onApproved }: {
-  action: OverrideAction; clientRef: string; locationId: number; onCancel: () => void; onApproved: (token: string) => void
+export function OverrideModal({ action, targetRef, locationId, onCancel, onApproved }: {
+  action: OverrideAction; targetRef: string; locationId: number; onCancel: () => void; onApproved: (token: string) => void
 }) {
   const { t } = useTranslation()
   const [form] = Form.useForm<Values>()
@@ -20,7 +20,7 @@ export function OverrideModal({ action, clientRef, locationId, onCancel, onAppro
     setBusy(true)
     setError(undefined)
     try {
-      onApproved(await requestOverride({ action, clientRef, locationId, reason: v.reason,
+      onApproved(await requestOverride({ action, targetRef, locationId, reason: v.reason,
         supervisorUsername: v.username, supervisorPassword: v.password }))
     } catch (e) {
       setError(e)

@@ -41,7 +41,7 @@ class IdentitySeedIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void cashierReadsOrganizationAndCatalogueAndSells() {
-        assertThat(permissionsOf("CASHIER")).containsExactly("catalog.read", "inventory.read", "organization.read", "sales.read", "sales.sell");
+        assertThat(permissionsOf("CASHIER")).containsExactly("catalog.read", "inventory.read", "organization.read", "sales.read", "sales.return", "sales.sell");
     }
 
     @Test

@@ -22,7 +22,7 @@ export function InvoicePage() {
       <Space style={{ marginBottom: 16, justifyContent: 'space-between', width: '100%' }}>
         <Typography.Title level={3} style={{ margin: 0 }}>{t('sales.invoice.title', { docNo: inv.docNo })}</Typography.Title>
         <Space>
-          <Button onClick={() => navigate('/sales/invoices')}>{t('sales.invoice.back')}</Button>
+        <Button onClick={() => navigate(`/sales/invoices/${loc}/${id}/return`)}>{t('sales.returns.open')}</Button>
           <PrintButton primary locationId={loc} invoiceId={id} />
         </Space>
       </Space>

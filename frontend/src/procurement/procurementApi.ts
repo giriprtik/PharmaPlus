@@ -136,3 +136,56 @@ export function useOpenOrders(locationId: number) {
   const partial = useOrders(locationId, 'PARTIAL', 0)
   return { items: [...(ordered.data?.items ?? []), ...(partial.data?.items ?? [])], loading: ordered.isFetching || partial.isFetching }
 }
+
+// ---- supplier returns (ADR-024 R9–R11) ----
+
+export type SupplierReturnView = S['SupplierReturnView']
+export type SupplierReturnSummary = S['SupplierReturnSummary']
+export type SupplierReturnStatus = NonNullable<SupplierReturnView['status']>
+export type SupplierReturnLineRequest = S['SupplierReturnLineRequest']
+export type ReturnableReceiptView = S['ReturnableReceiptView']
+export type ReturnableReceiptLine = NonNullable<ReturnableReceiptView['lines']>[number]
+
+export function useReceiptReturnable(locationId: number, receiptId: number) {
+  return useQuery({
+    queryKey: ['procurement', 'receipt-returnable', locationId, receiptId] as const,
+    queryFn: () => call(() => api.GET('/api/v1/procurement/locations/{locationId}/receipts/{receiptId}/returnable', {
+      params: { path: { locationId, receiptId } } })),
+    enabled: receiptId > 0,
+  })
+}
+
+export function useSupplierReturns(locationId: number | undefined, status: SupplierReturnStatus | undefined, page: number) {
+  return useQuery({
+    queryKey: ['procurement', 'supplier-returns', locationId ?? 0, status, page] as const,
+    queryFn: () => call(() => api.GET('/api/v1/procurement/locations/{locationId}/supplier-returns', { params: {
+      path: { locationId: locationId ?? 0 }, query: { status, page, size: PAGE_SIZE } } })),
+    enabled: locationId != null,
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useSupplierReturn(locationId: number, returnId: number) {
+  return useQuery({
+    queryKey: ['procurement', 'supplier-return', locationId, returnId] as const,
+    queryFn: () => call(() => api.GET('/api/v1/procurement/locations/{locationId}/supplier-returns/{returnId}', {
+      params: { path: { locationId, returnId } } })),
+    enabled: returnId > 0,
+  })
+}
+
+export const useCreateSupplierReturn = (locationId: number) => useProcurementMutation((body: S['CreateSupplierReturnRequest']) =>
+  call(() => api.POST('/api/v1/procurement/locations/{locationId}/supplier-returns', { params: { path: { locationId } }, body })))
+
+export const useUpdateSupplierReturn = (locationId: number) =>
+  useProcurementMutation(({ id, body }: { id: number; body: S['UpdateSupplierReturnRequest'] }) =>
+    call(() => api.PUT('/api/v1/procurement/locations/{locationId}/supplier-returns/{returnId}', {
+      params: { path: { locationId, returnId: id } }, body })))
+
+export const useSupplierReturnAction = (locationId: number) =>
+  useProcurementMutation(({ id, action, version }: { id: number; action: 'post' | 'cancel'; version: number }) =>
+    action === 'post'
+      ? call(() => api.POST('/api/v1/procurement/locations/{locationId}/supplier-returns/{returnId}/post', {
+          params: { path: { locationId, returnId: id } }, body: { version } }))
+      : call(() => api.POST('/api/v1/procurement/locations/{locationId}/supplier-returns/{returnId}/cancel', {
+          params: { path: { locationId, returnId: id } }, body: { version } })))
