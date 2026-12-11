@@ -185,3 +185,7 @@ F65: "Five copies of principal/scope AuthorizationManager helpers (organization,
 - **F90** — `money()` in `sales/salesApi.ts` duplicates `procurement/format.ts`. Move both to `src/shared/format.ts`.
 - **F91** — Invoice seller block is read live from the organization. Snapshot seller name/address onto `sales_invoice` at issue if Q-SAL 7 says reprints must show the issuer as it was.
 - **F92** — Frontend suite: try Vitest `isolate: false` (~3 s faster) after checking no tests share module state.
+
+- **F97** — `GoodsReceiptRepository.lockById` uses PESSIMISTIC_WRITE: a lines-only edit doesn't bump the version, so a
+  stale second editor can overwrite the first. Switch to PESSIMISTIC_FORCE_INCREMENT (+ `version + 1` check) and add a
+  two-editors test. Check `PurchaseOrderRepository` for the same.

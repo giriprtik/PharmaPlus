@@ -53,9 +53,9 @@ class DefaultStockService implements StockService {
     static final String MRP_MISMATCH = "MRP_MISMATCH";
 
     private static final Set<MovementType> RECEIVE_TYPES = EnumSet.of(OPENING, RECEIPT, ADJUSTMENT_IN);
-    private static final Set<MovementType> ISSUE_TYPES = EnumSet.of(ISSUE, ADJUSTMENT_OUT);
+    private static final Set<MovementType> ISSUE_TYPES = EnumSet.of(ISSUE, ADJUSTMENT_OUT, SUPPLIER_RETURN);
     private static final Set<MovementType> RETURN_IN_TYPES = EnumSet.of(MovementType.CUSTOMER_RETURN);
-
+    
     private final BatchRepository batches;
     private final StockBalanceRepository balances;
     private final StockLedgerRepository ledger;
@@ -158,7 +158,7 @@ class DefaultStockService implements StockService {
         return new Result(batch.getId(), batch.getBatchNo(), after);
     }
 
-        @Override
+    @Override
     public Result returnInto(ReturnIn c) {
         List<String> violations = new ArrayList<>();
         if (!RETURN_IN_TYPES.contains(c.type())) violations.add(MOVEMENT_TYPE_INVALID);

@@ -22,6 +22,8 @@ class ProcurementAccessRules implements HttpAuthorizationRules {
     private static final String ORDERS = PROCUREMENT + "/locations/{locationId}/orders";
     static final String RECEIVE = "procurement.receive";
     private static final String RECEIPTS = PROCUREMENT + "/locations/{locationId}/receipts";
+    static final String RETURN_MANAGE = "procurement.return";
+    private static final String SUPPLIER_RETURNS = PROCUREMENT + "/locations/{locationId}/supplier-returns";
 
     private final OrganizationHierarchy hierarchy;
 
@@ -48,6 +50,14 @@ class ProcurementAccessRules implements HttpAuthorizationRules {
                 .access(ScopedAccess.covering(RECEIVE, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
             .requestMatchers(HttpMethod.PUT, RECEIPTS + "/{receiptId}")
                 .access(ScopedAccess.covering(RECEIVE, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
+            .requestMatchers(HttpMethod.GET, RECEIPTS + "/{receiptId}/returnable")
+                .access(ScopedAccess.covering(RETURN_MANAGE, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
+            .requestMatchers(HttpMethod.GET, SUPPLIER_RETURNS, SUPPLIER_RETURNS + "/{returnId}")
+                .access(ScopedAccess.covering(READ, Mode.READ, hierarchy, ScopedAccess.LOCATION_ID))
+            .requestMatchers(HttpMethod.POST, SUPPLIER_RETURNS, SUPPLIER_RETURNS + "/{returnId}/*")
+                .access(ScopedAccess.covering(RETURN_MANAGE, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
+            .requestMatchers(HttpMethod.PUT, SUPPLIER_RETURNS + "/{returnId}")
+                .access(ScopedAccess.covering(RETURN_MANAGE, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
             .requestMatchers(PROCUREMENT, PROCUREMENT + "/**").denyAll();     // closed until a rule exists
     }
 }
