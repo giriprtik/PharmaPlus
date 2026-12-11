@@ -219,7 +219,7 @@ class PurchaseOrderService {
     /** Row lock + the caller's version (409 if stale) + force a version bump (line-only edits don't dirty the parent). */
     private PurchaseOrder lockForChange(long locationId, long id, Long version) {
         PurchaseOrder order = orders.lockById(id).filter(o -> o.getLocationId() == locationId).orElseThrow(this::notFound);
-        if (version == null || order.getVersion() != version) {
+        if (version == null || order.getVersion() != version + 1) {   // FORCE_INCREMENT bumps as it locks
             throw new ObjectOptimisticLockingFailureException(PurchaseOrder.class, id);
         }
         em.lock(order, LockModeType.PESSIMISTIC_FORCE_INCREMENT);

@@ -13,7 +13,7 @@ import java.util.Optional;
 
 interface PurchaseOrderRepository extends JpaRepository<PurchaseOrder, Long> {
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Lock(LockModeType.PESSIMISTIC_FORCE_INCREMENT)
     @Query("select o from PurchaseOrder o where o.id = :id")
     Optional<PurchaseOrder> lockById(@Param("id") long id);
 

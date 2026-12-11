@@ -119,3 +119,9 @@ Does the shop use 80 mm thermal or A5 printers?
 - **Q-SAL 6** — A supervisor approval is bound to the cart, not the amount. If the cashier raises the discount after approval, it still passes. Should the approval carry the approved percentage?
 - **Q-SAL 7** — Printed invoice vs current IRD billing rules: heading ("Tax Invoice" / "Invoice" / abbreviated), mandatory fields, the amount above which the buyer's PAN is required, and whether reprints must show issuer details as of the invoice date. Today: "INVOICE", every field we hold, "COPY n" on reprints.
 - **Q-SAL 8** — Counter printers: 80 mm thermal, A5, or both (per location)?
+
+## Returns (Step 12, ADR-024)
+- **Q-RET 1** — Is 7 days the right return window, and should prescription items have a different one?
+- **Q-RET 2** — Are any items never returnable even with approval (cold-chain, opened controlled drugs)?
+- **Q-RET 3** — Supplier returns: do suppliers usually give credit, replace the goods, or refuse expired stock (then it is a write-off)?
+- **Q-RET 4** — Items sold at a 100 % discount: should a zero-value return be allowed just to bring the stock back? Today it is refused (`NOTHING_TO_REFUND`).

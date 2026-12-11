@@ -189,3 +189,9 @@ F65: "Five copies of principal/scope AuthorizationManager helpers (organization,
 - **F97** — `GoodsReceiptRepository.lockById` uses PESSIMISTIC_WRITE: a lines-only edit doesn't bump the version, so a
   stale second editor can overwrite the first. Switch to PESSIMISTIC_FORCE_INCREMENT (+ `version + 1` check) and add a
   two-editors test. Check `PurchaseOrderRepository` for the same.
+
+  - **F93** — Invoice and credit-note prints share the same counter logic (`InvoicePrintService`, `ReturnPrintService`). Fold into one `PrintLog` helper when a third document prints.
+- **F94** — Invoice page shows "Return items" to everyone with `sales.read`; hide it with `can(me, SALES_RETURN)` as the goods-receipt page now does.
+- **F95** — (not needed: `BaseEntity.getUpdatedBy()` exists, so the last editor can't post either.)
+- **F96** — Procurement HTTP tests copy receipt helpers (`supplier`, `product`, `pack`, `series`, receipt posting). Extract `ProcurementTestData` when a third test needs them.
+- **F97** — ✅ Closed in Step 12 (7): goods receipts lock with FORCE_INCREMENT; two-editors test.

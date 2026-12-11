@@ -359,7 +359,7 @@ class GoodsReceiptService {
 
     private GoodsReceipt lockForChange(long locationId, long id, Long version) {
         GoodsReceipt grn = receipts.lockById(id).filter(g -> g.getLocationId() == locationId).orElseThrow(this::notFound);
-        if (version == null || grn.getVersion() != version) {
+        if (version == null || grn.getVersion() != version + 1) {   // FORCE_INCREMENT bumps as it locks
             throw new ObjectOptimisticLockingFailureException(GoodsReceipt.class, id);
         }
         em.lock(grn, LockModeType.PESSIMISTIC_FORCE_INCREMENT);

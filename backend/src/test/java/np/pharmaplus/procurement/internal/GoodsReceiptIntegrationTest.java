@@ -145,6 +145,17 @@ class GoodsReceiptIntegrationTest extends AbstractIntegrationTest {
         assertThat(receipts("GET", "/" + id, null, elsewhere).statusCode()).isEqualTo(403);
     }
 
+    @Test
+    void twoEditsFromTheSameVersion_theSecondIsRefused() throws Exception {
+        String body = grn(null, invoice(), line(null, "F97", "300", "1", "0", "200"));
+        var draft = receipts("POST", "", body, clerk);
+        long v = ((Number) JsonPath.read(draft.body(), "$.version")).longValue();
+        String edit = body.substring(0, body.length() - 1) + ",\"version\":" + v + "}";   // same lines, same header
+
+        assertThat(receipts("PUT", "/" + id(draft), edit, clerk).statusCode()).isEqualTo(200);
+        assertThat(receipts("PUT", "/" + id(draft), edit, clerk).statusCode()).isEqualTo(409);   // stale: must not overwrite
+    }
+
     // ---- helpers ----
 
     private static String line(Long poLine, String batch, String mrp, String qty, String free, String rate) {

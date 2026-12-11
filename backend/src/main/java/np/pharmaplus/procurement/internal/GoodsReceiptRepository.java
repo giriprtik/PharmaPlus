@@ -13,7 +13,7 @@ import java.util.Optional;
 
 interface GoodsReceiptRepository extends JpaRepository<GoodsReceipt, Long> {
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Lock(LockModeType.PESSIMISTIC_FORCE_INCREMENT)
     @Query("select g from GoodsReceipt g where g.id = :id")
     Optional<GoodsReceipt> lockById(@Param("id") long id);
 
