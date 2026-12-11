@@ -21,6 +21,8 @@ export const Permission = {
   PROCUREMENT_SUPPLIER_MANAGE: 'procurement.supplier.manage',
   PROCUREMENT_ORDER_MANAGE: 'procurement.order.manage',
   PROCUREMENT_RECEIVE: 'procurement.receive',
+  SALES_SELL: 'sales.sell',
+  SALES_READ: 'sales.read',
 } as const
 
 export type PermissionCode = (typeof Permission)[keyof typeof Permission]

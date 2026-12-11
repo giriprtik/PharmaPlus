@@ -28,16 +28,28 @@ class ProductCatalogService implements ProductCatalog {
                 .map(p -> new ProductFacts(p.getId(), p.getKind(), p.isExpiryTracked(), p.isActive()));
     }
 
+    private static final String PACK_SQL = """
+        SELECT pu.id, pu.product_id, pu.name, pu.base_qty, pu.purchasable, pu.is_active, pu.sellable,
+               p.is_active AS product_active, p.vat_category, p.prescription_required
+        FROM dbo.pack_unit pu JOIN dbo.product p ON p.id = pu.product_id
+        """;
+
+    private static PackFacts packFacts(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
+        return new PackFacts(rs.getLong("id"), rs.getLong("product_id"), rs.getString("name"), rs.getBigDecimal("base_qty"),
+                rs.getBoolean("purchasable"), rs.getBoolean("is_active"), rs.getBoolean("product_active"),
+                VatCategory.valueOf(rs.getString("vat_category")), rs.getBoolean("sellable"),
+                rs.getBoolean("prescription_required"));
+    }
+
     @Override
     public Optional<PackFacts> pack(long productId, long packId) {
-        return jdbc.query("""
-                SELECT pu.id, pu.product_id, pu.name, pu.base_qty, pu.purchasable, pu.is_active,
-                       p.is_active AS product_active, p.vat_category
-                FROM dbo.pack_unit pu JOIN dbo.product p ON p.id = pu.product_id
-                WHERE pu.id = ? AND pu.product_id = ?""",
-                (rs, i) -> new PackFacts(rs.getLong("id"), rs.getLong("product_id"), rs.getString("name"),
-                        rs.getBigDecimal("base_qty"), rs.getBoolean("purchasable"), rs.getBoolean("is_active"),
-                        rs.getBoolean("product_active"), VatCategory.valueOf(rs.getString("vat_category"))),
+        return jdbc.query(PACK_SQL + "WHERE pu.id = ? AND pu.product_id = ?", ProductCatalogService::packFacts,
                 packId, productId).stream().findFirst();
+    }
+
+    @Override
+    public Optional<PackFacts> basePack(long productId) {
+        return jdbc.query(PACK_SQL + "WHERE pu.product_id = ? AND pu.is_base = 1", ProductCatalogService::packFacts,
+                productId).stream().findFirst();
     }
 }

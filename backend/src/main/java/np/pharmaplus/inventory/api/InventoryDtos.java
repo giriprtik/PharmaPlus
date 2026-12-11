@@ -33,5 +33,5 @@ public final class InventoryDtos {
 
     /** A location the caller may view stock at (inventory.read covers it). */
     public record LocationOption(long id, String code, String name, String type, long branchId, String branchName,
-        long companyId, String companyName) {}
+        long companyId, String companyName, boolean allowsSale) {}
 }

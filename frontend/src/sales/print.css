@@ -1,0 +1,22 @@
+/* 80 mm thermal paper (≈72 mm printable). On screen the printout is hidden; when printing, only it shows. */
+@media screen {
+    .pp-print-area { display: none; }
+  }
+  
+  @media print {
+    @page { size: 80mm auto; margin: 4mm; }
+    body * { visibility: hidden; }
+    .pp-print-area, .pp-print-area * { visibility: visible; }
+    .pp-print-area {
+      position: absolute; left: 0; top: 0; width: 72mm;
+      font: 11px/1.35 "Courier New", monospace; color: #000;
+    }
+    .pp-print-area h1 { font-size: 14px; margin: 4px 0; text-align: center; }
+    .pp-print-area .center { text-align: center; }
+    .pp-print-area .copy { text-align: center; font-weight: bold; border: 1px solid #000; margin: 4px 0; }
+    .pp-print-area table { width: 100%; border-collapse: collapse; }
+    .pp-print-area td { vertical-align: top; padding: 1px 0; }
+    .pp-print-area td.r { text-align: right; white-space: nowrap; }
+    .pp-print-area .rule { border-top: 1px dashed #000; margin: 4px 0; }
+    .pp-print-area .small { font-size: 9px; }
+  }

@@ -22,4 +22,7 @@ public interface StockService {
 
     /** As receive(command), also valuing the batch (weighted average cost, MRP set once). Used by goods receipts. */
     Result receive(Receive command, Valuation valuation);
+
+    /** Take every product's stock lock now, in id order (ADR-021 S5). Callers that plan then issue (sales) use it. */
+    void lockProducts(java.util.Collection<Long> productIds);
 }

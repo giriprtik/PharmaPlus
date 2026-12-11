@@ -154,3 +154,14 @@ docker exec -it pp-sql bash -c '/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa
 
 > If `backend/src/main/resources/application-local.yml` is missing (fresh clone, or after the commit that stopped
 > tracking it): `cp application-local.example.yml application-local.yml`. It is git-ignored and holds dev-only passwords.
+
+
+run cmds:
+open -a Docker
+until docker info >/dev/null 2>&1; do sleep 2; done; echo "Docker up"
+./mvnw clean test
+
+docker start pp-sql
+cd ~/Documents/PharmaPlus/backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+
+cd ~/Documents/PharmaPlus/frontend && npm run api:types && npm run dev

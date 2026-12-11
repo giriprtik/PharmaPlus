@@ -450,3 +450,5 @@ Create → 201 + Location, list shows `nextNumber` for today's fiscal year; bran
 duplicate → 409; pattern without fiscal year → 422 `FISCAL_YEAR_COUNT`; unknown type → 400; change allowed until the first
 number, then 409 `SERIES_IN_USE`; stale version → 409; audited; access by the company in the URL (own 200, other 403, none 403,
 anonymous 401, unknown URL 403, non-numeric id 400).
+
+testing.md: "Need a real user (password, role, scope) from another module's test? new IdentityTestUsers(applicationContext).create(prefix, roleCode, scope)."

@@ -86,7 +86,9 @@ describe('App', () => {
         'platform.audit.read': GLOBAL,                                        // ← new
         'platform.numbering.manage': GLOBAL,
         'catalog.read': GLOBAL,
-        'catalog.manage': GLOBAL
+        'catalog.manage': GLOBAL,
+        'sales.read': GLOBAL,
+        'inventory.read': GLOBAL,
       },
     })
     fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
@@ -100,6 +102,7 @@ describe('App', () => {
       if (url.includes('/api/v1/catalog/units')) return json(200, [])
       if (url.includes('/api/v1/catalog/products')) return json(200, { items: [], page: 0, size: 20, total: 0 })
       if (url.includes('/api/v1/catalog/categories')) return json(200, [])
+      if (url.includes('/api/v1/sales/')) return json(200, { date: '2026-12-11', items: [], page: 0, size: 20, total: 0, dayTotal: 0 })
         
       return json(200, [])                                   // the /users and /settings lists
     })
@@ -137,5 +140,12 @@ describe('App', () => {
     renderApp('/products')
     expect(await screen.findByRole('heading', { name: 'Products' })).toBeTruthy()
     expect(screen.queryByText('Page not found')).toBeNull()
+
+
+    cleanup()
+    renderApp('/sales/invoices')
+    expect(await screen.findByRole('heading', { name: 'Sales invoices' })).toBeTruthy()
+    expect(screen.queryByText('Page not found')).toBeNull()
+
   })
 })
