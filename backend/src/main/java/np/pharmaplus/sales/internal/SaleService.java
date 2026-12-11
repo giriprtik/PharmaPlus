@@ -310,11 +310,11 @@ class SaleService {
         return PAN.matcher(pan).matches() ? pan : null;
     }
 
-    private static boolean blank(String s) {
+    static boolean blank(String s) {
         return s == null || s.isBlank();
     }
 
-    private static String clean(String s) {
+    static String clean(String s) {
         return blank(s) ? null : s.strip();
     }
 
@@ -322,13 +322,13 @@ class SaleService {
         return LocalDate.now(clock.withZone(NEPAL));
     }
 
-    private static PharmaUserPrincipal currentUser() {
+    static PharmaUserPrincipal currentUser() {
         var auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.getPrincipal() instanceof PharmaUserPrincipal p) return p;
         throw new IllegalStateException("Sales need a signed-in user");
     }
 
-    private static BusinessException violations(List<Problem> problems, List<Shortage> shortages) {
+    static BusinessException violations(List<Problem> problems, List<Shortage> shortages) {
         return new BusinessException(SalesErrors.SALES_RULES_VIOLATED, "The sale can't be completed.",
                 Map.of("violations", problems.stream().map(Problem::code).distinct().toList(),
                         "lines", problems.stream().map(p -> Map.of("line", p.line(), "code", p.code())).toList(),

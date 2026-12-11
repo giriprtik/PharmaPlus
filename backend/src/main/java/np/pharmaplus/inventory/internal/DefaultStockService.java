@@ -9,6 +9,7 @@ import np.pharmaplus.inventory.api.StockCommands.DocRef;
 import np.pharmaplus.inventory.api.StockCommands.Issue;
 import np.pharmaplus.inventory.api.StockCommands.Receive;
 import np.pharmaplus.inventory.api.StockCommands.Result;
+import np.pharmaplus.inventory.api.StockCommands.ReturnIn;
 import np.pharmaplus.inventory.api.StockCommands.Transfer;
 import np.pharmaplus.inventory.api.StockCommands.TransferResult;
 import np.pharmaplus.inventory.api.StockCommands.Valuation;
@@ -53,6 +54,7 @@ class DefaultStockService implements StockService {
 
     private static final Set<MovementType> RECEIVE_TYPES = EnumSet.of(OPENING, RECEIPT, ADJUSTMENT_IN);
     private static final Set<MovementType> ISSUE_TYPES = EnumSet.of(ISSUE, ADJUSTMENT_OUT);
+    private static final Set<MovementType> RETURN_IN_TYPES = EnumSet.of(MovementType.CUSTOMER_RETURN);
 
     private final BatchRepository batches;
     private final StockBalanceRepository balances;
@@ -151,6 +153,23 @@ class DefaultStockService implements StockService {
         StockBalance balance = lockBalance(c.locationId(), batch);
         requireAvailable(balance, c.qty());
         Qty after = balance.remove(c.qty());
+        balances.save(balance);
+        append(balance, c.type(), c.qty(), after, c.doc(), c.reason(), batch.getUnitCost());
+        return new Result(batch.getId(), batch.getBatchNo(), after);
+    }
+
+        @Override
+    public Result returnInto(ReturnIn c) {
+        List<String> violations = new ArrayList<>();
+        if (!RETURN_IN_TYPES.contains(c.type())) violations.add(MOVEMENT_TYPE_INVALID);
+        if (c.qty() == null || !c.qty().isPositive()) violations.add(QTY_REQUIRED);
+        Batch batch = loadBatch(c.batchId());
+        requireLocation(c.locationId());
+        reject(violations);
+
+        lockProductStock(batch.getProductId());     // the balance row may be new (first time in quarantine), as in receive
+        StockBalance balance = lockBalance(c.locationId(), batch);
+        Qty after = balance.add(c.qty());
         balances.save(balance);
         append(balance, c.type(), c.qty(), after, c.doc(), c.reason(), batch.getUnitCost());
         return new Result(batch.getId(), batch.getBatchNo(), after);

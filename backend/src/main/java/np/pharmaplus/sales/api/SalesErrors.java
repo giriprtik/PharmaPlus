@@ -10,7 +10,9 @@ public enum SalesErrors implements ErrorCode {
     /** A supervisor approval is needed (or the token was not valid for this sale). Details: "action". */
     OVERRIDE_REQUIRED(HttpStatus.FORBIDDEN),
     /** No such invoice at this location. */
-    SALES_INVOICE_NOT_FOUND(HttpStatus.NOT_FOUND);
+    SALES_INVOICE_NOT_FOUND(HttpStatus.NOT_FOUND),
+    /** No such credit note at this location. */
+    SALES_RETURN_NOT_FOUND(HttpStatus.NOT_FOUND);
 
     private final HttpStatus status;
 

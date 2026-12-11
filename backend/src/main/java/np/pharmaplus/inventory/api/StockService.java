@@ -25,4 +25,7 @@ public interface StockService {
 
     /** Take every product's stock lock now, in id order (ADR-021 S5). Callers that plan then issue (sales) use it. */
     void lockProducts(java.util.Collection<Long> productIds);
+
+    /** Back into an existing batch, at its current unit cost (average unchanged). Expired batches allowed. */
+    Result returnInto(StockCommands.ReturnIn command);
 }
