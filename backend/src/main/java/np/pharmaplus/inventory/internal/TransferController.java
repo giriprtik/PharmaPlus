@@ -83,4 +83,9 @@ class TransferController {
     DiscrepancyView confirm(@PathVariable long locationId, @PathVariable long id, @Valid @RequestBody ConfirmRequest body) {
         return discrepancies.confirm(locationId, id, body);
     }
+
+    @GetMapping("/peer-locations")
+    List<np.pharmaplus.inventory.api.InventoryDtos.LocationOption> peers(@PathVariable long locationId) {
+        return transfers.peers(locationId);
+    }
 }

@@ -5,7 +5,7 @@ export interface NavItem {
   path: string
   labelKey: 'nav.home' | 'nav.organization' | 'nav.users' | 'nav.settings' | 'nav.audit' | 'nav.calendar' | 'nav.numbering' 
   | 'nav.catalog' | 'nav.products' | 'nav.stock' | 'nav.stockDocuments' | 'nav.suppliers' | 'nav.purchaseOrders' | 'nav.goodsReceipts'
-  | 'nav.pos' | 'nav.salesInvoices' | 'nav.supplierReturns'
+  | 'nav.pos' | 'nav.salesInvoices' | 'nav.supplierReturns'| 'nav.transfers' | 'nav.discrepancies'
   permission?: PermissionCode
   global?: boolean  // permission must be held at GLOBAL scope
 }
@@ -28,4 +28,6 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/sales/pos', labelKey: 'nav.pos', permission: Permission.SALES_SELL },
   { path: '/sales/invoices', labelKey: 'nav.salesInvoices', permission: Permission.SALES_READ },
   { path: '/supplier-returns', labelKey: 'nav.supplierReturns', permission: Permission.PROCUREMENT_READ },
+  { path: '/transfers', labelKey: 'nav.transfers', permission: Permission.INVENTORY_READ },
+  { path: '/discrepancies', labelKey: 'nav.discrepancies', permission: Permission.INVENTORY_ADJUST },
 ]

@@ -140,6 +140,13 @@ class TransferHttpIntegrationTest extends AbstractIntegrationTest {
         assertThat(((Number) JsonPath.read(draft.body(), "$.toLocationId")).longValue()).isEqualTo(shopB);
     }
 
+    @Test
+    void peerLocationsListTheCompanysOtherPlaces() throws Exception {
+        var peers = send("GET", store, "/peer-locations", null, sender);
+        assertThat(peers.statusCode()).isEqualTo(200);
+        assertThat((List<Integer>) JsonPath.read(peers.body(), "$[*].id")).contains((int) shopB).doesNotContain((int) store);
+    }
+
     // ---- helpers ----
 
     private long shortReceipt() throws Exception {

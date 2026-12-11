@@ -351,4 +351,20 @@ class StockTransferService {
                 t.getRequisitionId(), t.getNote(), t.getCreatedBy(), t.getCreatedAt(), t.getDispatchedBy(), t.getDispatchedAt(),
                 t.getReceivedBy(), t.getReceivedAt(), t.getVersion(), lines);
     }
+
+    /** Same-company active locations other than this one: destinations / suppliers to pick from (names only). */
+    @Transactional(readOnly = true)
+    public List<np.pharmaplus.inventory.api.InventoryDtos.LocationOption> peers(long locationId) {
+        Place here = place(locationId).orElseThrow(this::notFound);
+        return jdbc.query("""
+                SELECT l.id, l.code, l.name, l.location_type, b.id AS branch_id, b.name AS branch_name, c.id AS company_id,
+                        c.name AS company_name, l.allows_sale
+                FROM dbo.location l JOIN dbo.branch b ON b.id = l.branch_id JOIN dbo.company c ON c.id = b.company_id
+                WHERE c.id = ? AND l.id <> ? AND l.is_active = 1 AND b.is_active = 1
+                ORDER BY b.name, l.name""",
+                (rs, i) -> new np.pharmaplus.inventory.api.InventoryDtos.LocationOption(rs.getLong("id"), rs.getString("code"),
+                        rs.getString("name"), rs.getString("location_type"), rs.getLong("branch_id"), rs.getString("branch_name"),
+                        rs.getLong("company_id"), rs.getString("company_name"), rs.getBoolean("allows_sale")),
+                here.companyId(), here.id());
+    }
 }

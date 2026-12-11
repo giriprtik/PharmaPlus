@@ -57,7 +57,7 @@ class InventoryAccessRules implements HttpAuthorizationRules {
             .requestMatchers(HttpMethod.GET, INVENTORY + "/locations").access(anyScope(READ))
             // ADR-025: {locationId} is where the user acts (source, destination, requester or supplier)
             .requestMatchers(HttpMethod.GET, TRANSFERS, TRANSFERS + "/{id}", DISCREPANCIES, DISCREPANCIES + "/{id}",
-                    REQUISITIONS, REQUISITIONS + "/{id}")
+                REQUISITIONS, REQUISITIONS + "/{id}", AT + "/peer-locations")
                 .access(ScopedAccess.covering(READ, Mode.READ, hierarchy, ScopedAccess.LOCATION_ID))
             .requestMatchers(HttpMethod.POST, TRANSFERS, TRANSFERS + "/{id}/*", REQUISITIONS + "/{id}/fill")
                 .access(ScopedAccess.covering(TRANSFER, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))

@@ -3,13 +3,13 @@ import type { components } from '../api/schema'
 export type DocType = NonNullable<components['schemas']['SeriesView']['docType']>
 
 export const DOC_TYPES = [
-  'SALES_INVOICE', 'SALES_RETURN', 'DELIVERY_CHALLAN', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'STOCK_TRANSFER', 'STOCK_ADJUSTMENT', 'STOCK_OPENING', 'PURCHASE_ORDER',
+  'SALES_INVOICE', 'SALES_RETURN', 'DELIVERY_CHALLAN', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'STOCK_TRANSFER', 'STOCK_ADJUSTMENT', 'STOCK_OPENING', 'PURCHASE_ORDER', 'STOCK_REQUISITION',
 ] as const satisfies readonly DocType[]
 
 /** Suggested prefixes when a type is picked; the admin can change them. */
 export const DEFAULT_PREFIX: Record<DocType, string> = {
   SALES_INVOICE: 'SI', SALES_RETURN: 'CN', DELIVERY_CHALLAN: 'DC', PURCHASE_RECEIPT: 'GRN',
-  PURCHASE_RETURN: 'PR', STOCK_TRANSFER: 'ST', STOCK_ADJUSTMENT: 'SA', STOCK_OPENING: 'OS', PURCHASE_ORDER: 'PO',
+  PURCHASE_RETURN: 'PR', STOCK_TRANSFER: 'ST', STOCK_ADJUSTMENT: 'SA', STOCK_OPENING: 'OS', PURCHASE_ORDER: 'PO', STOCK_REQUISITION: 'RQ',
 }
 
 export const MAX_PATTERN_LENGTH = 40

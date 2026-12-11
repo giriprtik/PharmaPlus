@@ -29,6 +29,10 @@ import { ReturnPage } from './sales/ReturnPage'
 import { SupplierReturnEditPage } from './procurement/SupplierReturnEditPage'
 import { SupplierReturnPage } from './procurement/SupplierReturnPage'
 import { SupplierReturnsPage } from './procurement/SupplierReturnsPage'
+import { DiscrepanciesPage } from './inventory/DiscrepanciesPage'
+import { TransferEditPage } from './inventory/TransferEditPage'
+import { TransferPage } from './inventory/TransferPage'
+import { TransfersPage } from './inventory/TransfersPage'
 
 // Screens load on first visit (F-FE3). Named exports → map to `default` for React.lazy.
 const CompaniesPage = lazy(() => import('./organization/CompaniesPage').then((m) => ({ default: m.CompaniesPage })))
@@ -145,6 +149,11 @@ export default function App() {
             </RequirePermission>
           }
       />
+      <Route path="transfers" element={<RequirePermission permission={Permission.INVENTORY_READ}><TransfersPage /></RequirePermission>} />
+      <Route path="transfers/:locationId/new" element={<RequirePermission permission={Permission.INVENTORY_TRANSFER}><TransferEditPage /></RequirePermission>} />
+      <Route path="transfers/:locationId/:id/edit" element={<RequirePermission permission={Permission.INVENTORY_TRANSFER}><TransferEditPage /></RequirePermission>} />
+      <Route path="transfers/:locationId/:id" element={<RequirePermission permission={Permission.INVENTORY_READ}><TransferPage /></RequirePermission>} />
+      <Route path="discrepancies" element={<RequirePermission permission={Permission.INVENTORY_ADJUST}><DiscrepanciesPage /></RequirePermission>} />
       <Route path="supplier-returns" element={<RequirePermission permission={Permission.PROCUREMENT_READ}><SupplierReturnsPage /></RequirePermission>} />
       <Route path="supplier-returns/:locationId/new" element={<RequirePermission permission={Permission.PROCUREMENT_RETURN}><SupplierReturnEditPage /></RequirePermission>} />
       <Route path="supplier-returns/:locationId/:returnId/edit" element={<RequirePermission permission={Permission.PROCUREMENT_RETURN}><SupplierReturnEditPage /></RequirePermission>} />
