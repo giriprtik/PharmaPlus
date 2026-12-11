@@ -117,12 +117,19 @@ class SaleService {
 
     // ---- complete ----
 
+    record Outcome(InvoiceView invoice, boolean created) {}
+
     public InvoiceView complete(long locationId, SaleRequest r) {
+        return completeSale(locationId, r).invoice();
+    }
+
+    /** S2: created=false when this cart was already issued (the API answers 200 instead of 201). */
+    public Outcome completeSale(long locationId, SaleRequest r) {
         String clientRef = r.clientRef() == null ? "" : r.clientRef().strip();
         if (!CLIENT_REF.matcher(clientRef).matches()) throw violations(List.of(new Problem(0, CLIENT_REF_INVALID)), List.of());
         lockClientRef(locationId, clientRef);
         Optional<SalesInvoice> done = invoices.findByLocationIdAndClientRef(locationId, clientRef);
-        if (done.isPresent()) return view(done.get());                  // S2: a retry returns what was issued
+        if (done.isPresent()) return new Outcome(view(done.get()), false);                  // S2: a retry returns what was issued
 
         ScopeTarget target = hierarchy.targetOf(AccessScope.location(locationId))
                 .orElseThrow(() -> violations(List.of(new Problem(0, LOCATION_NOT_FOR_SALE)), List.of()));
@@ -164,7 +171,7 @@ class SaleService {
         after.put("lines", lines.size());
         if (!used.isEmpty()) after.put("overrides", used);
         audit.record(AuditEvent.of(AuditAction.SALES_INVOICE_ISSUED).entity("SalesInvoice", invoice.getId()).after(after));
-        return view(invoice);
+        return new Outcome(view(invoice), true);
     }
 
     @Transactional(readOnly = true)

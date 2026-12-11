@@ -48,4 +48,12 @@ public final class SaleDtos {
                               String customerName, String customerPan, String prescriberName, String prescriberNmcNo,
                               String patientName, BigDecimal vatRatePercent, List<SaleLineView> lines, Totals totals,
                               List<PaymentView> payments, BigDecimal paid, BigDecimal change, String overridesUsed) {}
+
+    /** One row of the day list. paymentMethods in tender order, e.g. [CASH, QR]. */
+    public record InvoiceSummary(long id, String docNo, Instant issuedAt, String cashier, String customerName,
+        BigDecimal total, List<String> paymentMethods) {}
+
+    /** total = matching invoices; dayTotal = their sum (the whole filtered day, not just this page). */
+    public record DayListView(LocalDate date, List<InvoiceSummary> items, int page, int size, long total,
+        BigDecimal dayTotal) {}
 }
