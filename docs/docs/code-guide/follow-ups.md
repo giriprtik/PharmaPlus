@@ -168,22 +168,20 @@ F65: "Five copies of principal/scope AuthorizationManager helpers (organization,
 | F55 | Write login success, failure and lock events to `audit_log`; then remove `AppUser.recordFailedLogin` duplication | Step 7, File 4b (`LOGIN_SUCCEEDED` / `LOGIN_FAILED`; `ACCOUNT_LOCKED` → F68) |
 | F56 | Admin "unlock user" + view lock status in user management | Step 6, File 5 (unlock + lock status in user admin) |
 | — | `backend/target/` was tracked by git → removed, `.gitignore` updated | Step 7, File 4b |
-F65 (helpers and SearchText: do this next)
-F80 (Excel import of opening stock)
-F81 (location check through the organization API)
-F82 (opening window race)
-F83 (inventory product lookup without catalog.read)
-F84 (zero-balance batches in the adjustment picker)
-the deployment note about application-local.yml
-F85: unit cost on opening-stock lines, so opening stock has a value.
-F86: move page / checkVersion / saveChecked from catalogue MasterSupport and SupplierService into shared.persistence.
-Add F87 to follow-ups.md: "Procurement location picker reuses inventory's location list (inventory.read). Add a procurement-scoped list if a role ever has procurement rights without inventory.read."
-F85: cost on opening stock
-F86: MasterSupport helpers into shared.persistence
-F87: procurement location picker
-the identity-test reminder ("add new permissions to the expected list")
-F88: an end-to-end test of a valid override token through /api/v1/overrides, which needs a seeded supervisor with a password. That comes with File 3's HTTP tests.
 
-In follow-ups.md, add F82:
-The opening window check counts ledger rows, so a sale committing at the same moment can slip past it. That's acceptable, because opening is a one-time setup step. If it ever matters, take a location app lock.
-Product and batch names in document views come in File 7 (read join, S13).
+### Since Step 9
+
+- **F65** — ✅ Closed (merged before Step 10): `ScopedAccess` helpers in `identity.api`, public `shared.text.SearchText`; the five access-rule classes are now URL tables.
+- **F80** — Excel import of opening stock (bulk entry for a new shop instead of typing every batch).
+- **F81** — Inventory checks locations with its own SQL; route that check through the organization module's API instead.
+- **F82** — The opening-window check counts ledger rows, so a sale committing at the same moment can slip past it. Acceptable: opening is a one-time setup step. If it ever matters, take a location app lock.
+- **F83** — Inventory screens look products up through catalogue endpoints, so a role with `inventory.read` but no `catalog.read` can't search. Add an inventory-scoped lookup if such a role appears.
+- **F84** — The adjustment picker lists batches with zero balance. Hide them (or sort them last) unless the adjustment adds stock.
+- **F85** — Unit cost on opening-stock lines, so opening stock has a value.
+- **F86** — Move `page` / `checkVersion` / `saveChecked` from catalogue `MasterSupport` and `SupplierService` into `shared.persistence`.
+- **F87** — Procurement and sales reuse `GET /api/v1/inventory/locations` (filtered by `inventory.read`). Add a module-scoped list if a role ever gets procurement or sales rights without `inventory.read`.
+- **F88** — ✅ Closed in Step 11 (3): real supervisor override end-to-end (`SalesHttpIntegrationTest`, `IdentityTestUsers`).
+- **F89** — App-lock SQL is duplicated (inventory, sales). Move to `shared.db.AppLocks.exclusive(resource)` with the implicit-transaction table read built in. Done when both call sites use it.
+- **F90** — `money()` in `sales/salesApi.ts` duplicates `procurement/format.ts`. Move both to `src/shared/format.ts`.
+- **F91** — Invoice seller block is read live from the organization. Snapshot seller name/address onto `sales_invoice` at issue if Q-SAL 7 says reprints must show the issuer as it was.
+- **F92** — Frontend suite: try Vitest `isolate: false` (~3 s faster) after checking no tests share module state.

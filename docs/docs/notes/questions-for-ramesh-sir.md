@@ -100,3 +100,22 @@ Who may approve discount overrides, and is there a per-day cap?
 
 Nepal's billing rules decide the exact wording ("Tax Invoice" or "Invoice" / "Abbreviated Tax Invoice"), the amount above which the buyer's PAN is mandatory, and the required fields. I'll build the layout with every field we hold and a heading driven by settings, and log these as questions to confirm against current IRD rules. They won't be hard-coded from memory.
 Does the shop use 80 mm thermal or A5 printers?
+
+- **Q-SAL 6** — A supervisor approval is bound to the cart (`SALE:<clientRef>`), not to the amount. If the cashier
+  raises the discount after approval, the same approval still covers it. Should the approval carry the approved
+  percentage (refuse anything higher)?
+- **Q-SAL 7** — Printed invoice: please confirm against the current IRD billing rules — the heading ("Tax Invoice" /
+  "Invoice" / abbreviated), mandatory fields, the amount above which the buyer's PAN is required, and whether reprints
+  must show the issuer details as they were on the invoice date. Today: "INVOICE", every field we hold, "COPY n" on reprints.
+- **Q-SAL 8** — Counter printers: 80 mm thermal, A5, or both (per location)?
+
+## Sales (Step 11, ADR-023)
+
+- **Q-SAL 1** — MRP includes VAT: for STANDARD products we take VAT out of the price, vat = round2(net × r ÷ (100 + r)), and store the rate on the invoice. Is that how the shop's MRPs are printed and taxed?
+- **Q-SAL 2** *(draft)* — The cashier discount limit defaults to 5 % (`sales.discount.max-without-override-percent`); above it a supervisor must approve. Is 5 % right, and should it differ per branch or per product category?
+- **Q-SAL 3** — Does the business need real-time invoice sync with IRD (CBMS)? If so, from when, and does it apply to every branch?
+- **Q-SAL 4** — Bill rounding: should totals round (e.g. to the nearest rupee) on the invoice, and if so how is the rounding shown?
+- **Q-SAL 5** *(draft)* — Prescription items: we require prescriber name and NMC number for every Rx line. Should that apply to all prescription medicines, or only to controlled ones (psychotropic / narcotic), and must a prescription copy be kept?
+- **Q-SAL 6** — A supervisor approval is bound to the cart, not the amount. If the cashier raises the discount after approval, it still passes. Should the approval carry the approved percentage?
+- **Q-SAL 7** — Printed invoice vs current IRD billing rules: heading ("Tax Invoice" / "Invoice" / abbreviated), mandatory fields, the amount above which the buyer's PAN is required, and whether reprints must show issuer details as of the invoice date. Today: "INVOICE", every field we hold, "COPY n" on reprints.
+- **Q-SAL 8** — Counter printers: 80 mm thermal, A5, or both (per location)?
