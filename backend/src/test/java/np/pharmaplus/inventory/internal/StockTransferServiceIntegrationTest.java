@@ -1,0 +1,186 @@
+package np.pharmaplus.inventory.internal;
+
+import np.pharmaplus.identity.api.AccessScope;
+import np.pharmaplus.identity.api.PharmaUserPrincipal;
+import np.pharmaplus.inventory.api.MovementType;
+import np.pharmaplus.inventory.api.StockCommands.DocRef;
+import np.pharmaplus.inventory.api.StockCommands.Receive;
+import np.pharmaplus.inventory.api.StockCommands.Valuation;
+import np.pharmaplus.inventory.api.StockService;
+import np.pharmaplus.inventory.api.TransferDtos.*;
+import np.pharmaplus.inventory.api.TransferStatus;
+import np.pharmaplus.shared.domain.Qty;
+import np.pharmaplus.shared.error.BusinessException;
+import np.pharmaplus.support.AbstractIntegrationTest;
+import np.pharmaplus.support.OrganizationTestData;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.*;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/** ADR-025 T1–T3 through the service. */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+class StockTransferServiceIntegrationTest extends AbstractIntegrationTest {
+
+    private static final String AUDIT = "SYSUTCDATETIME(), 'test', SYSUTCDATETIME(), 'test'";
+
+    @LocalServerPort int port;
+    @Autowired StockTransferService transfers;
+    @Autowired StockService stock;
+    @Autowired JdbcTemplate jdbc;
+
+    private long store;       // branch A
+    private long shopA;       // branch A
+    private long transitA;    // branch A
+    private long shopB;       // branch B (no IN_TRANSIT of its own)
+    private long product;
+    private long batch;
+
+    @BeforeEach
+    void data() throws Exception {
+        var org = new OrganizationTestData(port, this::asAdmin);
+        long company = org.createCompany();
+        long branchA = org.createBranch(company);
+        long branchB = org.createBranch(company);
+        store = org.createLocation(company, branchA, "WAREHOUSE", false);
+        shopA = org.createLocation(company, branchA, "RETAIL_STORE", true);
+        transitA = org.createLocation(company, branchA, "IN_TRANSIT", false);
+        shopB = org.createLocation(company, branchB, "RETAIL_STORE", true);
+        jdbc.update("""
+                INSERT INTO dbo.doc_series (company_id, branch_id, doc_type, pattern, seq_width, created_at, created_by, updated_at, updated_by)
+                VALUES (?, NULL, 'STOCK_TRANSFER', 'TR-{FY_SHORT}-{SEQ}', 5, %s)""".formatted(AUDIT), company);
+        product = product();
+        batch = stock.receive(new Receive(store, product, "T1", null, LocalDate.now().plusYears(1), Qty.of("100"), MovementType.RECEIPT,
+                DocRef.of("TEST"), null), new Valuation(new BigDecimal("2.0000"), new BigDecimal("3.0000"))).batchId();
+        signIn("ram");
+    }
+
+    @AfterEach
+    void signOut() {
+        SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    void withinABranchStockMovesAtOnce() {
+        var draft = transfers.create(store, new CreateTransferRequest(shopA, "to the shelf", List.of(new TransferLineRequest(batch, new BigDecimal("30")))));
+        var posted = transfers.post(store, draft.id(), draft.version());
+
+        assertThat(posted.status()).isEqualTo(TransferStatus.POSTED);
+        assertThat(posted.docNo()).startsWith("TR-");
+        assertThat(onHand(store)).isEqualByComparingTo("70");
+        assertThat(onHand(shopA)).isEqualByComparingTo("30");
+    }
+
+    @Test
+    void betweenBranches_dispatchGoesInTransit_andACleanReceiptLandsAll() {
+        var draft = transfers.create(store, new CreateTransferRequest(shopB, null, List.of(new TransferLineRequest(batch, new BigDecimal("40")))));
+        var sent = transfers.dispatch(store, draft.id(), draft.version());
+        assertThat(sent.status()).isEqualTo(TransferStatus.DISPATCHED);
+        assertThat(onHand(transitA)).isEqualByComparingTo("40");
+
+        signIn("sita");
+        var got = transfers.receive(shopB, sent.id(), new ReceiveRequest(List.of(new ReceiveLineRequest(sent.lines().get(0).id(), new BigDecimal("40"))), sent.version()));
+        assertThat(got.status()).isEqualTo(TransferStatus.RECEIVED);
+        assertThat(got.receivedBy()).isEqualTo(username("sita"));
+        assertThat(onHand(shopB)).isEqualByComparingTo("40");
+        assertThat(onHand(transitA)).isEqualByComparingTo("0");
+        assertThat(got.lines().get(0).discrepancyKind()).isNull();
+    }
+
+    @Test
+    void aShortReceiptLeavesTheRestInTransitAsADiscrepancy() {
+        var sent = dispatched("40");
+        signIn("sita");
+        var got = transfers.receive(shopB, sent.id(), new ReceiveRequest(List.of(new ReceiveLineRequest(sent.lines().get(0).id(), new BigDecimal("35"))), sent.version()));
+
+        assertThat(onHand(shopB)).isEqualByComparingTo("35");
+        assertThat(onHand(transitA)).isEqualByComparingTo("5");
+        assertThat(got.lines().get(0).discrepancyKind()).isEqualTo("SHORT");
+        assertThat(got.lines().get(0).discrepancyQty()).isEqualByComparingTo("5");
+        assertThat(got.lines().get(0).discrepancyStatus()).isEqualTo("OPEN");
+    }
+
+    @Test
+    void theDispatcherCannotReceive_andABranchWithoutTransitCannotDispatch() {
+        var sent = dispatched("10");
+        assertThat(codes(() -> transfers.receive(shopB, sent.id(), new ReceiveRequest(
+                List.of(new ReceiveLineRequest(sent.lines().get(0).id(), new BigDecimal("10"))), sent.version()))))
+                .contains("RECEIVER_IS_DISPATCHER");
+
+        stock.receive(new Receive(shopB, product, "T2", null, LocalDate.now().plusYears(1), Qty.of("5"), MovementType.RECEIPT,
+                DocRef.of("TEST"), null), new Valuation(new BigDecimal("2.0000"), new BigDecimal("3.0000")));
+        long batchB = jdbc.queryForObject("SELECT id FROM dbo.batch WHERE product_id = ? AND batch_no = 'T2'", Long.class, product);
+        var back = transfers.create(shopB, new CreateTransferRequest(store, null, List.of(new TransferLineRequest(batchB, new BigDecimal("5")))));
+        assertThat(codes(() -> transfers.dispatch(shopB, back.id(), back.version()))).contains("TRANSIT_LOCATION_MISSING");
+    }
+
+    @Test
+    void notEnoughStockRollsEverythingBack() {
+        var draft = transfers.create(store, new CreateTransferRequest(shopA, null, List.of(new TransferLineRequest(batch, new BigDecimal("1000")))));
+        assertThatThrownBy(() -> transfers.post(store, draft.id(), draft.version())).isInstanceOf(BusinessException.class);
+        assertThat(jdbc.queryForObject("SELECT status FROM dbo.stock_transfer WHERE id = ?", String.class, draft.id())).isEqualTo("DRAFT");
+        assertThat(onHand(store)).isEqualByComparingTo("100");
+    }
+
+    // ---- helpers ----
+
+    private TransferView dispatched(String qty) {
+        var draft = transfers.create(store, new CreateTransferRequest(shopB, null, List.of(new TransferLineRequest(batch, new BigDecimal(qty)))));
+        return transfers.dispatch(store, draft.id(), draft.version());
+    }
+
+    private final Map<String, String> usernames = new HashMap<>();
+
+    private String username(String name) {
+        return usernames.computeIfAbsent(name, n -> unique(n));
+    }
+
+    private void signIn(String name) {
+        var principal = new PharmaUserPrincipal(1L, username(name), name, null, true, false, false,
+                Map.of("inventory.transfer", Set.of(AccessScope.global())));
+        SecurityContextHolder.getContext().setAuthentication(UsernamePasswordAuthenticationToken.authenticated(principal, null, List.of()));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<String> codes(Runnable action) {
+        try {
+            action.run();
+        } catch (BusinessException e) {
+            return (List<String>) e.details().get("violations");
+        }
+        throw new AssertionError("expected a refusal");
+    }
+
+    private BigDecimal onHand(long locationId) {
+        return jdbc.queryForObject("""
+                SELECT COALESCE(SUM(sb.qty_on_hand), 0) FROM dbo.stock_balance sb JOIN dbo.batch b ON b.id = sb.batch_id
+                WHERE sb.location_id = ? AND b.product_id = ?""", BigDecimal.class, locationId, product);
+    }
+
+    private long product() {
+        String code = "TRF-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT);
+        jdbc.update("""
+                INSERT INTO dbo.product (code, name, kind, base_unit_id, vat_category, prescription_required, controlled_class,
+                                         expiry_tracked, is_active, version, created_at, created_by, updated_at, updated_by)
+                VALUES (?, ?, 'MEDICINE', (SELECT id FROM dbo.unit_of_measure WHERE code = 'TABLET'), 'EXEMPT', 0, 'NONE',
+                        1, 1, 0, %s)""".formatted(AUDIT), code, "Movol " + code);
+        long id = jdbc.queryForObject("SELECT id FROM dbo.product WHERE code = ?", Long.class, code);
+        jdbc.update("""
+                INSERT INTO dbo.pack_unit (product_id, name, base_qty, is_base, sellable, purchasable, is_default_sale,
+                                           is_default_purchase, is_active, created_at, created_by, updated_at, updated_by)
+                VALUES (?, 'Tablet', 1, 1, 1, 0, 1, 0, 1, %s)""".formatted(AUDIT), id);
+        return id;
+    }
+}
