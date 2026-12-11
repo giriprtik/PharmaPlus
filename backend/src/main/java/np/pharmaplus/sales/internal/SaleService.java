@@ -374,12 +374,12 @@ class SaleService {
         return new Totals(t.gross(), t.discount(), t.taxable(), t.exempt(), t.vat(), t.total());
     }
 
-    private String bs(LocalDate ad) {
+    String bs(LocalDate ad) {
         BsDate d = calendar.toBs(ad);
         return "%04d-%02d-%02d".formatted(d.year(), d.month(), d.day());
     }
 
-    private Seller seller(long locationId) {
+    Seller seller(long locationId) {
         return jdbc.queryForObject("""
                 SELECT c.name AS company_name, c.legal_name, c.pan_vat_no, c.address AS company_address, c.phone AS company_phone,
                        b.name AS branch_name, b.address AS branch_address, b.phone AS branch_phone, l.name AS location_name

@@ -305,6 +305,8 @@ const en = {
           GOODS_RECEIPT_CANCELLED: 'Goods receipt cancelled',
           SALES_INVOICE_ISSUED: 'Sales invoice issued',
           SALES_INVOICE_PRINTED: 'Sales invoice printed',
+          SALES_RETURN_ISSUED: 'Credit note issued',
+          SALES_RETURN_PRINTED: 'Credit note printed',
         },
         entities: {
           AppUser: 'User', Company: 'Company', Branch: 'Branch', Location: 'Location', Setting: 'Setting',

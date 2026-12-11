@@ -155,6 +155,25 @@ class SalesReturnHttpIntegrationTest extends AbstractIntegrationTest {
         assertThat((String) JsonPath.read(done.body(), "$.overridesUsed")).isEqualTo("RETURN");
     }
 
+    @Test
+    void creditNotePrintsAreCounted_andCarryTheSellerAndWords() throws Exception {
+        long product = product(false);
+        long invoice = sell(cashier, product, "1", null);
+        var cn = post(cashier, sales(shop) + "/returns", body(UUID.randomUUID().toString(), invoice, lineOf(invoice), "1", null));
+        String print = sales(shop) + "/returns/" + id(cn) + "/print";
+
+        var first = post(cashier, print, "");
+        assertThat((Integer) JsonPath.read(first.body(), "$.copyNo")).isEqualTo(1);
+        assertThat((Boolean) JsonPath.read(first.body(), "$.original")).isTrue();
+        assertThat((String) JsonPath.read(first.body(), "$.amountInWords")).isEqualTo("Rupees Three Only");
+        assertThat((String) JsonPath.read(first.body(), "$.seller.panVatNo")).matches("\\d{9}");
+        assertThat((String) JsonPath.read(first.body(), "$.creditNote.invoiceDocNo")).startsWith("SI-");
+
+        var again = post(reader, print, "");
+        assertThat((Integer) JsonPath.read(again.body(), "$.copyNo")).isEqualTo(2);
+        assertThat(post(otherCashier, print, "").statusCode()).isEqualTo(403);
+    }
+
     // ---- helpers ----
 
     private String body(String ref, long invoice, long line, String qty, String token) {

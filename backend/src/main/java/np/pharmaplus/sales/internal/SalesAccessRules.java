@@ -38,6 +38,8 @@ class SalesAccessRules implements HttpAuthorizationRules {
                 .access(ScopedAccess.covering(RETURN, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
             .requestMatchers(HttpMethod.POST, LOCATION + "/returns/quote", LOCATION + "/returns")
                 .access(ScopedAccess.covering(RETURN, Mode.MANAGE, hierarchy, ScopedAccess.LOCATION_ID))
+            .requestMatchers(HttpMethod.POST, LOCATION + "/returns/{returnId}/print")
+                .access(ScopedAccess.covering(READ, Mode.READ, hierarchy, ScopedAccess.LOCATION_ID))
             .requestMatchers(HttpMethod.GET, LOCATION + "/returns/{returnId}")
                 .access(ScopedAccess.covering(READ, Mode.READ, hierarchy, ScopedAccess.LOCATION_ID))
             // reading and printing invoices

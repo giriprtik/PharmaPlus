@@ -13,9 +13,11 @@ import java.net.URI;
 class SalesReturnController {
 
     private final SalesReturnService returns;
+    private final ReturnPrintService prints;
 
-    SalesReturnController(SalesReturnService returns) {
+    SalesReturnController(SalesReturnService returns, ReturnPrintService prints) {
         this.returns = returns;
+        this.prints = prints;
     }
 
     @GetMapping("/invoices/{invoiceId}/returnable")
@@ -40,5 +42,10 @@ class SalesReturnController {
     @GetMapping("/returns/{returnId}")
     ReturnView get(@PathVariable long locationId, @PathVariable long returnId) {
         return returns.get(locationId, returnId);
+    }
+
+    @PostMapping("/returns/{returnId}/print")
+    CreditNotePrintView print(@PathVariable long locationId, @PathVariable long returnId) {
+        return prints.print(locationId, returnId);
     }
 }

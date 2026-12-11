@@ -47,4 +47,8 @@ public final class ReturnDtos {
    public record ReturnQuoteView(List<ReturnLineView> lines, SaleDtos.Totals totals, boolean approvalRequired,
                                  List<RefundView> proposedRefunds, List<SaleDtos.Problem> problems,
                                  List<SaleDtos.Shortage> shortages) {}
+
+    /** copyNo 1 = the original; later prints must be marked as copies. */
+    public record CreditNotePrintView(int copyNo, boolean original, String printedBy, ReturnView creditNote,
+        String returnDateBs, String amountInWords, SaleDtos.Seller seller) {}
 }
