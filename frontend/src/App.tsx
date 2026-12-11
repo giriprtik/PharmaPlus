@@ -33,6 +33,9 @@ import { DiscrepanciesPage } from './inventory/DiscrepanciesPage'
 import { TransferEditPage } from './inventory/TransferEditPage'
 import { TransferPage } from './inventory/TransferPage'
 import { TransfersPage } from './inventory/TransfersPage'
+import { RequisitionEditPage } from './inventory/RequisitionEditPage'
+import { RequisitionPage } from './inventory/RequisitionPage'
+import { RequisitionsPage } from './inventory/RequisitionsPage'
 
 // Screens load on first visit (F-FE3). Named exports → map to `default` for React.lazy.
 const CompaniesPage = lazy(() => import('./organization/CompaniesPage').then((m) => ({ default: m.CompaniesPage })))
@@ -149,6 +152,9 @@ export default function App() {
             </RequirePermission>
           }
       />
+      <Route path="requisitions" element={<RequirePermission permission={Permission.INVENTORY_READ}><RequisitionsPage /></RequirePermission>} />
+      <Route path="requisitions/:locationId/new" element={<RequirePermission permission={Permission.INVENTORY_REQUISITION}><RequisitionEditPage /></RequirePermission>} />
+      <Route path="requisitions/:locationId/:id" element={<RequirePermission permission={Permission.INVENTORY_READ}><RequisitionPage /></RequirePermission>} />
       <Route path="transfers" element={<RequirePermission permission={Permission.INVENTORY_READ}><TransfersPage /></RequirePermission>} />
       <Route path="transfers/:locationId/new" element={<RequirePermission permission={Permission.INVENTORY_TRANSFER}><TransferEditPage /></RequirePermission>} />
       <Route path="transfers/:locationId/:id/edit" element={<RequirePermission permission={Permission.INVENTORY_TRANSFER}><TransferEditPage /></RequirePermission>} />
