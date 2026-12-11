@@ -8,7 +8,8 @@ public enum TransferErrors implements ErrorCode {
     /** Details: "violations", "lines" ({line, code}; line 0 = the whole document). */
     TRANSFER_RULES_VIOLATED(HttpStatus.UNPROCESSABLE_CONTENT),
     TRANSFER_NOT_FOUND(HttpStatus.NOT_FOUND),
-    DISCREPANCY_NOT_FOUND(HttpStatus.NOT_FOUND);
+    DISCREPANCY_NOT_FOUND(HttpStatus.NOT_FOUND),
+    REQUISITION_NOT_FOUND(HttpStatus.NOT_FOUND);
 
     private final HttpStatus status;
 

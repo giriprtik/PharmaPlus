@@ -66,9 +66,10 @@ class StockTransferService {
     private final AuditLog audit;
     private final JdbcTemplate jdbc;
     private final Clock clock;
+    private final RequisitionStatusRefresher refresher;
 
     StockTransferService(StockTransferRepository transfers, StockService stock, DocumentNumbers numbers, BsCalendar calendar,
-                         AuditLog audit, JdbcTemplate jdbc, Clock clock) {
+                         AuditLog audit, JdbcTemplate jdbc, Clock clock, RequisitionStatusRefresher refresher) {
         this.transfers = transfers;
         this.stock = stock;
         this.numbers = numbers;
@@ -76,6 +77,7 @@ class StockTransferService {
         this.audit = audit;
         this.jdbc = jdbc;
         this.clock = clock;
+        this.refresher = refresher;
     }
 
     // ---- drafts (at the source) ----
@@ -118,7 +120,9 @@ class StockTransferService {
         requireDraft(t);
         t.cancel();
         audit.record(AuditEvent.of(AuditAction.STOCK_TRANSFER_CANCELLED).entity("StockTransfer", t.getId()).after(Map.of("lines", t.getLines().size())));
-        return view(transfers.saveAndFlush(t));
+        StockTransfer saved = transfers.saveAndFlush(t);
+        if (saved.getRequisitionId() != null) refresher.refresh(saved.getRequisitionId());   // T5: the request may reopen
+        return view(saved);
     }
 
     // ---- moving stock ----

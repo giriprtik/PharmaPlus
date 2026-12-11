@@ -3,6 +3,9 @@ package np.pharmaplus.inventory.internal;
 import np.pharmaplus.identity.api.AccessScope;
 import np.pharmaplus.identity.api.PharmaUserPrincipal;
 import np.pharmaplus.inventory.api.MovementType;
+import np.pharmaplus.inventory.api.RequisitionDtos.CreateRequisitionRequest;
+import np.pharmaplus.inventory.api.RequisitionDtos.FillRequest;
+import np.pharmaplus.inventory.api.RequisitionDtos.RequisitionLineRequest;
 import np.pharmaplus.inventory.api.StockCommands.DocRef;
 import np.pharmaplus.inventory.api.StockCommands.Receive;
 import np.pharmaplus.inventory.api.StockCommands.Valuation;
@@ -41,6 +44,7 @@ class StockTransferServiceIntegrationTest extends AbstractIntegrationTest {
     @Autowired StockService stock;
     @Autowired JdbcTemplate jdbc;
     @Autowired TransferDiscrepancyService discrepancies;
+    @Autowired RequisitionService requisitions;
 
     private long store;       // branch A
     private long shopA;       // branch A
@@ -62,6 +66,9 @@ class StockTransferServiceIntegrationTest extends AbstractIntegrationTest {
         jdbc.update("""
                 INSERT INTO dbo.doc_series (company_id, branch_id, doc_type, pattern, seq_width, created_at, created_by, updated_at, updated_by)
                 VALUES (?, NULL, 'STOCK_TRANSFER', 'TR-{FY_SHORT}-{SEQ}', 5, %s)""".formatted(AUDIT), company);
+        jdbc.update("""
+                INSERT INTO dbo.doc_series (company_id, branch_id, doc_type, pattern, seq_width, created_at, created_by, updated_at, updated_by)
+                VALUES (?, NULL, 'STOCK_REQUISITION', 'RQ-{FY_SHORT}-{SEQ}', 5, %s)""".formatted(AUDIT), company);
         product = product();
         batch = stock.receive(new Receive(store, product, "T1", null, LocalDate.now().plusYears(1), Qty.of("100"), MovementType.RECEIPT,
                 DocRef.of("TEST"), null), new Valuation(new BigDecimal("2.0000"), new BigDecimal("3.0000"))).batchId();
@@ -179,7 +186,48 @@ class StockTransferServiceIntegrationTest extends AbstractIntegrationTest {
         assertThat(onHand(transitA)).isEqualByComparingTo("0");
     }
 
+        @Test
+    void aRequisitionIsFilledFefo_intoATransferDraft_andBecomesFilled() {
+        long early = stock.receive(new Receive(store, product, "T0", null, LocalDate.now().plusMonths(3), Qty.of("20"), MovementType.RECEIPT,
+                DocRef.of("TEST"), null), new Valuation(new BigDecimal("2.0000"), new BigDecimal("3.0000"))).batchId();
+        var asked = requisitions.create(shopB, new CreateRequisitionRequest(store, "weekly", List.of(new RequisitionLineRequest(product, tablet(), new BigDecimal("60")))));
+        assertThat(asked.docNo()).startsWith("RQ-");
+        assertThat(asked.status()).isEqualTo(np.pharmaplus.inventory.api.RequisitionStatus.OPEN);
+
+        var draft = requisitions.fill(store, asked.id(), new FillRequest(null, asked.version()));
+        assertThat(draft.toLocationId()).isEqualTo(shopB);
+        assertThat(draft.requisitionId()).isEqualTo(asked.id());
+        assertThat(draft.lines()).extracting(TransferLineView::batchId).containsExactly(early, batch);      // earliest expiry first
+        assertThat(draft.lines()).extracting(l -> l.qty().stripTrailingZeros().toPlainString()).containsExactly("20", "40");
+        assertThat(requisitions.get(shopB, asked.id()).status()).isEqualTo(np.pharmaplus.inventory.api.RequisitionStatus.FILLED);
+    }
+
+    @Test
+    void aPartFillLeavesItPartial_andCancellingTheTransferReopensIt() {
+        var asked = requisitions.create(shopB, new CreateRequisitionRequest(store, null, List.of(new RequisitionLineRequest(product, tablet(), new BigDecimal("150")))));
+        var draft = requisitions.fill(store, asked.id(), new FillRequest(null, asked.version()));        // only 100 in the store
+        assertThat(requisitions.get(shopB, asked.id()).status()).isEqualTo(np.pharmaplus.inventory.api.RequisitionStatus.PARTIAL);
+        assertThat(requisitions.get(shopB, asked.id()).lines().get(0).outstanding()).isEqualByComparingTo("50");
+
+        transfers.cancel(store, draft.id(), draft.version());
+        assertThat(requisitions.get(shopB, asked.id()).status()).isEqualTo(np.pharmaplus.inventory.api.RequisitionStatus.OPEN);
+    }
+
+    @Test
+    void aRequisitionCanBeCancelledOnlyWhileNothingWasSent() {
+        var sent = requisitions.create(shopB, new CreateRequisitionRequest(store, null, List.of(new RequisitionLineRequest(product, tablet(), new BigDecimal("10")))));
+        requisitions.fill(store, sent.id(), new FillRequest(null, sent.version()));
+        var now = requisitions.get(shopB, sent.id());
+        assertThat(codes(() -> requisitions.cancel(shopB, sent.id(), now.version()))).contains("ALREADY_SENT");
+
+        var fresh = requisitions.create(shopB, new CreateRequisitionRequest(store, null, List.of(new RequisitionLineRequest(product, tablet(), new BigDecimal("10")))));
+        assertThat(requisitions.cancel(shopB, fresh.id(), fresh.version()).status()).isEqualTo(np.pharmaplus.inventory.api.RequisitionStatus.CANCELLED);
+    }
+
     // ---- helpers ----
+    private long tablet() {
+        return jdbc.queryForObject("SELECT id FROM dbo.pack_unit WHERE product_id = ? AND is_base = 1", Long.class, product);
+    }
 
     /** Dispatch `sent` (as ram), receive `arrived` (as sita); returns the discrepancy id. */
     private long shortBy(String sent, String arrived) {
@@ -189,7 +237,7 @@ class StockTransferServiceIntegrationTest extends AbstractIntegrationTest {
         signIn("ram");
         return got.lines().get(0).discrepancyId();
     }
-    
+
     private TransferView dispatched(String qty) {
         var draft = transfers.create(store, new CreateTransferRequest(shopB, null, List.of(new TransferLineRequest(batch, new BigDecimal(qty)))));
         return transfers.dispatch(store, draft.id(), draft.version());
